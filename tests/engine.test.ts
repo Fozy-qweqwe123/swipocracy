@@ -1,0 +1,420 @@
+import { describe, expect, it } from 'vitest';
+import { CONTENT_DB, validateContentDb } from '../src/content/decks';
+import { getDisplayCharacterId, pickNextCard } from '../src/engine/deckSelector';
+import {
+  activateTrump,
+  createInitialMetaState,
+  dismissYearReport,
+  performCabinetAction,
+  resolveSwipe,
+  resolveWarOffer,
+  startRun
+} from '../src/engine/gameReducer';
+import {
+  checkLeaderUnlocks,
+  computeEffectiveDeltas,
+  getEffectiveCrisisEscalationMax,
+  getEffectiveFogMode,
+  getEffectivePolicyDuration,
+  getEffectiveTrumpCooldown
+} from '../src/engine/rules';
+
+describe('Content database integrity (expanded 300+ card Russia/Runet + War + Neighbors + World)', () => {
+  it('passes full schema validation with 12 leaders, 14 characters, 9 crises, and 14 endings', () => {
+    const errors = validateContentDb(CONTENT_DB);
+    expect(errors).toEqual([]);
+    expect(CONTENT_DB.leaders).toHaveLength(12);
+    expect(Object.keys(CONTENT_DB.characters)).toHaveLength(14);
+    expect(Object.keys(CONTENT_DB.crises)).toHaveLength(9);
+    expect(Object.keys(CONTENT_DB.endings)).toHaveLength(14);
+    expect(CONTENT_DB.cards.length).toBeGreaterThanOrEqual(275);
+    expect(CONTENT_DB.cards.filter((c) => c.isOpening).length).toBeGreaterThanOrEqual(22);
+  });
+
+  it('keeps mobile copy lengths, crisis branching, and startCrisis triggers clean across all cards', () => {
+    const issues: string[] = [];
+    for (const card of CONTENT_DB.cards) {
+      if (card.prompt.length > 185) {
+        issues.push(`${card.id}: prompt too long (${card.prompt.length})`);
+      }
+      for (const [side, choice] of [
+        ['left', card.left] as const,
+        ['right', card.right] as const
+      ]) {
+        if (choice.label.length > 40) {
+          issues.push(`${card.id}.${side}: label too long (${choice.label.length})`);
+        }
+        const hasStartCrisis = choice.effects.some((e) => e.type === 'startCrisis');
+        if (hasStartCrisis && choice.nextCardId) {
+          issues.push(`${card.id}.${side}: has both startCrisis and nextCardId`);
+        }
+        if (card.kind === 'crisis') {
+          const hasCrisisAdvance = choice.effects.some(
+            (e) => e.type === 'advanceCrisis' || e.type === 'resolveCrisis'
+          );
+          if (!hasCrisisAdvance) {
+            issues.push(`${card.id}.${side}: crisis card missing advanceCrisis/resolveCrisis`);
+          }
+        }
+      }
+      if (card.consequenceOf && card.consequenceOf.startsWith('card_')) {
+        issues.push(`${card.id}: consequenceOf leaks raw card id (${card.consequenceOf})`);
+      }
+    }
+    expect(issues).toEqual([]);
+  });
+
+  it('has 8 starter unlocked leaders and 4 unlockable leaders', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    expect(meta.unlockedLeaderIds).toHaveLength(8);
+    expect(CONTENT_DB.leaders.filter((l) => !l.unlockedByDefault)).toHaveLength(4);
+  });
+});
+
+describe('Anti-repetition engine & war/union story arcs', () => {
+  it('avoids repeating standard/story cards within a 25-turn run and keeps consecutive runs fresh', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state: run1Start, nextMeta: m1 } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 4242);
+    let state = run1Start;
+    meta = m1;
+    const storySeenInRun: string[] = [];
+
+    for (let i = 0; i < 25 && state.status === 'playing'; i++) {
+      const card = CONTENT_DB.cardsById[state.currentCardId!];
+      if (card.kind === 'standard' || card.kind === 'story') {
+        storySeenInRun.push(card.id);
+      }
+      const r = resolveSwipe(state, i % 2 === 0 ? 'left' : 'right', CONTENT_DB, meta);
+      state = r.nextState;
+      meta = r.nextMeta;
+      // Поддерживаем шкалы подальше от края для чистоты замера повторов
+      state.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+    }
+    expect(new Set(storySeenInRun).size).toBe(storySeenInRun.length);
+
+    // 3 последовательных забега по 12 ходов — минимум 80% уникальных карт
+    const allCrossRunCards: string[] = [];
+    let crossMeta = createInitialMetaState(CONTENT_DB.leaders);
+    for (let runIdx = 0; runIdx < 3; runIdx++) {
+      const started = startRun('char_vladimir_derzhavin', CONTENT_DB, crossMeta, 8000 + runIdx * 131);
+      let s = started.state;
+      crossMeta = started.nextMeta;
+      for (let t = 0; t < 12 && s.status === 'playing'; t++) {
+        allCrossRunCards.push(s.currentCardId!);
+        const r = resolveSwipe(s, t % 2 === 0 ? 'right' : 'left', CONTENT_DB, crossMeta);
+        s = r.nextState;
+        crossMeta = r.nextMeta;
+        s.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+      }
+    }
+    const freshness = new Set(allCrossRunCards).size / allCrossRunCards.length;
+    expect(freshness).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('auto-queues crisis_war_campaign start card when declaring war via card_war_ultimatum', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 515, {
+      forcedQueue: ['card_war_ultimatum']
+    });
+    expect(state.currentCardId).toBe('card_war_ultimatum');
+    const r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+    expect(r.nextState.flags['AT_WAR']).toBe(true);
+    expect(r.nextState.activeCrisis?.crisisId).toBe('crisis_war_campaign');
+    expect(r.nextState.currentCardId).toBe('card_crisis_war_1');
+  });
+
+  it('supports Grand Union federation ending and independent continuation', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 919, {
+      forcedQueue: ['card_nbr_arc_charter']
+    });
+    state.flags['NEIGHBOR_PACT'] = true;
+    const indep = resolveSwipe(state, 'left', CONTENT_DB, meta);
+    expect(indep.nextState.status).toBe('playing');
+
+    const union = resolveSwipe(state, 'right', CONTENT_DB, meta);
+    expect(union.nextState.status).toBe('ended');
+    expect(union.nextState.endingId).toBe('union_federation');
+  });
+});
+
+describe('Nations mode, War Theater, Cabinet, Reputation, Year Newspaper & World Legacy', () => {
+  it('validates 6 playable nations and initializes nation mode with diplomacy', () => {
+    expect(CONTENT_DB.nations).toHaveLength(6);
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 101, {
+      mode: 'nation',
+      nationId: 'nation_steppe'
+    });
+    expect(state.mode).toBe('nation');
+    expect(state.nationId).toBe('nation_steppe');
+    expect(state.capitalName).toBe('Алатау');
+    expect(state.diplomacy['nation_mediana']).toBeDefined();
+    expect(state.diplomacy['nation_south_strait']).toBeDefined();
+  });
+
+  it('tracks War Theater frontline, claims the Strait at +3, and signs peace', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 202, {
+      forcedQueue: ['card_war_ultimatum'],
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    const r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+    state = r.nextState;
+    meta = r.nextMeta;
+    expect(state.warTheater).toBeTruthy();
+    expect(state.warTheater?.enemyNationId).toBe('nation_south_strait');
+    expect(state.diplomacy['nation_south_strait'].status).toBe('war');
+
+    // Продвигаем фронт до +3 и забираем трофей
+    state.warTheater!.frontline = 3;
+    const claim = resolveWarOffer(state, 'claim_strait', CONTENT_DB, meta);
+    expect(claim.executed).toBe(true);
+    expect(claim.nextState.warTheater).toBeNull();
+    expect(claim.nextState.straitController).toBe('player');
+    expect(claim.nextState.controlledTerritories).toContain('Спорный Пролив');
+  });
+
+  it('executes all 4 Cabinet actions and respects the 7-turn cooldown', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 303, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    const adv = performCabinetAction(state, 'summon_advisor', 'char_general_gromov', CONTENT_DB, meta);
+    expect(adv.executed).toBe(true);
+    expect(adv.nextState.cabinetActionCooldown).toBe(7);
+    const blocked = performCabinetAction(adv.nextState, 'snap_drills', undefined, CONTENT_DB, meta);
+    expect(blocked.executed).toBe(false);
+
+    const envoy = performCabinetAction(state, 'diplomatic_envoy', 'nation_west_bloc', CONTENT_DB, meta);
+    expect(envoy.executed).toBe(true);
+    const drills = performCabinetAction(state, 'snap_drills', undefined, CONTENT_DB, meta);
+    expect(drills.executed).toBe(true);
+    const audit = performCabinetAction(state, 'secret_audit', undefined, CONTENT_DB, meta);
+    expect(audit.executed).toBe(true);
+  });
+
+  it('earns reputation traits, triggers yearly newspaper on turn 13, and inherits World Legacy', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 404, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    state.reputationScores.hawk = 4;
+    for (let i = 0; i < 12 && state.status === 'playing'; i++) {
+      state.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+      const r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+      state = r.nextState;
+      meta = r.nextMeta;
+    }
+    expect(state.pendingYearReport).toBeTruthy();
+    expect(state.pendingYearReport?.year).toBe(2025);
+    state = dismissYearReport(state);
+    expect(state.pendingYearReport).toBeNull();
+
+    // Симулируем финал с трофеем и проверяем перенос в следующий забег («Мир помнит»)
+    state.capitalName = 'Икс-Сити';
+    state.controlledTerritories = ['Спорный Пролив'];
+    state.meters.public = 0;
+    const endRes = resolveSwipe(state, 'left', CONTENT_DB, meta);
+    expect(endRes.nextMeta.worldLegacy).toBeTruthy();
+    expect(endRes.nextMeta.worldLegacy?.capitalName).toBe('Икс-Сити');
+    expect(endRes.nextMeta.worldLegacy?.controlledTerritories).toContain('Спорный Пролив');
+
+    const nextRun = startRun('char_elvira_key', CONTENT_DB, endRes.nextMeta, 505, {
+      mode: 'nation',
+      nationId: 'nation_steppe',
+      inheritWorld: true
+    });
+    expect(nextRun.state.capitalName).toBe('Икс-Сити');
+    expect(nextRun.state.controlledTerritories).toContain('Спорный Пролив');
+    expect(nextRun.state.inheritedLegacyFrom).toBeTruthy();
+  });
+});
+
+describe('Varied Day-1 openings (no repetitive identical starts!)', () => {
+  it('draws diverse opening cards across consecutive runs with no back-to-back repeats', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    const seenOpenings: string[] = [];
+    for (let i = 0; i < 15; i++) {
+      const leaderId = i < 8 ? 'char_vladimir_derzhavin' : CONTENT_DB.leaders[i % 12].id;
+      const { state, nextMeta } = startRun(leaderId, CONTENT_DB, meta, 5000 + i * 97);
+      meta = nextMeta;
+      expect(state.currentCardId).toBeTruthy();
+      expect(CONTENT_DB.cardsById[state.currentCardId!].isOpening).toBe(true);
+      if (seenOpenings.length > 0) {
+        expect(state.currentCardId).not.toBe(seenOpenings[seenOpenings.length - 1]);
+      }
+      seenOpenings.push(state.currentCardId!);
+    }
+    expect(new Set(seenOpenings).size).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('Multi-stage consequences: X-City & Crypto-Siberia', () => {
+  it('renames capital to Икс-Сити and triggers staged rebellion in the future', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 42, {
+      forcedQueue: ['card_onboard_karaoke', 'card_onboard_x_city']
+    });
+    expect(state.capitalName).toBe('Медиана');
+
+    let r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+    state = r.nextState;
+    meta = r.nextMeta;
+    expect(state.currentCardId).toBe('card_onboard_x_city');
+
+    r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+    state = r.nextState;
+    meta = r.nextMeta;
+    expect(state.capitalName).toBe('Икс-Сити');
+    expect(state.delayedEvents.some((e) => e.payloadCardId === 'card_xcity_stage1')).toBe(true);
+
+    let sawStage1 = false;
+    let sawRebellion = false;
+    for (let i = 0; i < 14 && state.status === 'playing'; i++) {
+      const card = CONTENT_DB.cardsById[state.currentCardId!];
+      if (card.id === 'card_xcity_stage1') {
+        sawStage1 = true;
+        expect(card.consequenceOf).toBeTruthy();
+        r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+      } else if (card.id === 'card_xcity_rebellion') {
+        sawRebellion = true;
+        expect(card.consequenceOf).toContain('ИКС-СИТИ');
+        r = resolveSwipe(state, 'left', CONTENT_DB, meta);
+      } else {
+        r = resolveSwipe(state, 'left', CONTENT_DB, meta);
+      }
+      state = r.nextState;
+      meta = r.nextMeta;
+    }
+
+    expect(sawStage1).toBe(true);
+    expect(sawRebellion).toBe(true);
+    expect(state.capitalName).toBe('Медиана');
+  });
+
+  it('triggers Crypto-Siberia world tag and multi-stage payoff', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 77, {
+      forcedQueue: ['card_ch2_crypto_city']
+    });
+    const r = resolveSwipe(state, 'right', CONTENT_DB, meta);
+    state = r.nextState;
+    expect(state.worldTags.some((t) => t.tag === 'crypto')).toBe(true);
+    expect(state.delayedEvents.some((e) => e.payloadCardId === 'card_crypto_stage1')).toBe(true);
+  });
+});
+
+describe('Loyalty climaxes, objectives, and Term 1 victory', () => {
+  it('triggers betrayal card at loyalty -3 and ally card at loyalty +3', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 12);
+    state.turn = 8;
+    state.forcedQueue = [];
+    state.loyalty['char_general_gromov'] = -3;
+    const betrayal = pickNextCard(state, CONTENT_DB, meta);
+    expect(betrayal.cardId).toBe('card_betray_gromov');
+
+    state.loyalty['char_general_gromov'] = 0;
+    state.loyalty['char_elvira_key'] = 3;
+    const ally = pickNextCard(state, CONTENT_DB, meta);
+    expect(ally.cardId).toBe('card_ally_key');
+  });
+
+  it('creates 3 run objectives and awards legacy points upon completion', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 333);
+    expect(state.objectives).toHaveLength(3);
+    const beforePts = meta.legacyPoints;
+    state.objectives[0] = {
+      id: 'obj_two_trumps',
+      title: 'Картёжник власти',
+      description: 'Активируй Козырь 2 раза',
+      kind: 'use_trump',
+      target: 1,
+      progress: 0,
+      completed: false,
+      rewardPoints: 15
+    };
+    const res = activateTrump(state, CONTENT_DB, meta);
+    expect(res.activated).toBe(true);
+    expect(res.nextState.objectives[0].completed).toBe(true);
+    expect(res.nextMeta.legacyPoints).toBe(beforePts + 15);
+  });
+
+  it('queues Summit 2035 finale upon surviving Term 1 without AI_IN_GOV', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 99, {
+      forcedQueue: ['card_election_day']
+    });
+    state.turn = 48;
+    state.meters = { public: 60, economy: 55, security: 55, tech: 50 };
+    state.electionActive = true;
+    const r = resolveSwipe(state, 'left', CONTENT_DB, meta);
+    expect(r.nextState.term).toBe(2);
+    expect(r.nextState.currentCardId).toBe('card_summit_2035_finale');
+    const win = resolveSwipe(r.nextState, 'left', CONTENT_DB, r.nextMeta);
+    expect(win.nextState.status).toBe('ended');
+    expect(win.nextState.endingId).toBe('victory_summit');
+  });
+});
+
+describe('Playable hero buffs & trumps (all 12 heroes)', () => {
+  it('Vladimir Derzhavin buff cuts foreign/crisis penalties by 30%', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 42);
+    const card = CONTENT_DB.cardsById['card_gold_tariffs'];
+    const deltas = computeEffectiveDeltas({ economy: -10 }, state, CONTENT_DB, card, true);
+    expect(deltas.economy).toBe(-7);
+  });
+
+  it('Artem Siniy buff boosts design/media gains by +25%', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_artem_siniy', CONTENT_DB, meta, 42);
+    const card = CONTENT_DB.cardsById['card_lyam_stream_cityhall'];
+    const deltas = computeEffectiveDeltas({ public: 16 }, state, CONTENT_DB, card, true);
+    expect(deltas.public).toBe(20);
+  });
+
+  it('Marcus X, Wei, and Pavel Cipher buffs work accurately', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const marcus = startRun('char_marcus_x', CONTENT_DB, meta, 42).state;
+    expect(getEffectiveTrumpCooldown(8, marcus, CONTENT_DB)).toBe(6);
+
+    const wei = startRun('char_chairman_wei', CONTENT_DB, meta, 42).state;
+    expect(getEffectivePolicyDuration(8, wei, CONTENT_DB)).toBe(11);
+    expect(getEffectiveCrisisEscalationMax(3, wei, CONTENT_DB)).toBe(4);
+
+    const cipher = startRun('char_pavel_cipher', CONTENT_DB, meta, 42).state;
+    const foggyCard = { ...CONTENT_DB.cards[0], fogOverride: 'full_fog' as const };
+    expect(getEffectiveFogMode(cipher, foggyCard, CONTENT_DB)).toBe('none');
+  });
+
+  it('activates all 12 leader trumps cleanly', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    for (const leader of CONTENT_DB.leaders) {
+      const { state } = startRun(leader.id, CONTENT_DB, meta, 100);
+      const res = activateTrump(state, CONTENT_DB, meta);
+      expect(res.activated).toBe(true);
+      expect(res.nextState.activeTrump.cooldownRemaining).toBeGreaterThan(0);
+    }
+  });
+
+  it('substitutes speaker normally and keeps leader on Self-Deepfake', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_marcus_x', CONTENT_DB, meta, 7);
+    expect(getDisplayCharacterId(CONTENT_DB.cardsById['card_onboard_x_city'], state)).toBe('char_alisa');
+    expect(getDisplayCharacterId(CONTENT_DB.cardsById['card_deepfake_self'], state)).toBe('char_marcus_x');
+  });
+
+  it('unlocks all 4 locked heroes when conditions are met', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    meta.discoveredEndingIds = ['economy_min', 'tech_max', 'public_min'];
+    meta.deepfakesCaught = 2;
+    const { unlockedLeaderIds } = checkLeaderUnlocks(meta, CONTENT_DB.leaders);
+    expect(unlockedLeaderIds).toHaveLength(12);
+  });
+});

@@ -1,0 +1,212 @@
+import { useEffect, useRef, useState } from 'react';
+import { soundEngine } from './audio/soundEngine';
+import { CONTENT_DB } from './content/decks';
+import { getDisplayCharacterId } from './engine/deckSelector';
+import { METER_KEYS } from './engine/rules';
+import type { SwipePreview } from './engine/types';
+import { useGameStore } from './store/useGameStore';
+import { SwipeCardStage } from './ui/card/SwipeCardStage';
+import { BottomBar } from './ui/hud/BottomBar';
+import { NewsTicker } from './ui/hud/NewsTicker';
+import { TopMetricsBar } from './ui/hud/TopMetricsBar';
+import { WarFrontBar } from './ui/hud/WarFrontBar';
+import { PhoneShell } from './ui/layout/PhoneShell';
+import { ArchiveModal } from './ui/screens/ArchiveModal';
+import { CabinetActionModal } from './ui/screens/CabinetActionModal';
+import { ChapterBanner } from './ui/screens/ChapterBanner';
+import { CutsceneModal } from './ui/screens/CutsceneModal';
+import { LeaderSelectScreen } from './ui/screens/LeaderSelectScreen';
+import { LegacyScreen } from './ui/screens/LegacyScreen';
+import { TitleScreen } from './ui/screens/TitleScreen';
+import { WorldMapModal } from './ui/screens/WorldMapModal';
+import { YearNewspaperModal } from './ui/screens/YearNewspaperModal';
+
+export function App() {
+  const {
+    screen,
+    gameState,
+    lastToast,
+    shakeKey,
+    activeCutscene,
+    worldMapOpen,
+    cabinetOpen,
+    settings,
+    swipe,
+    useTrump,
+    clearToast,
+    closeCutscene,
+    setWorldMapOpen,
+    setCabinetOpen,
+    runCabinetAction,
+    runWarOffer,
+    closeYearReport
+  } = useGameStore();
+  const [preview, setPreview] = useState<SwipePreview | null>(null);
+  const [chapterBanner, setChapterBanner] = useState<{
+    order: number;
+    eraLabel: string;
+    name: string;
+    accentHex: string;
+  } | null>(null);
+  const prevChapterRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!lastToast) return;
+    const t = window.setTimeout(() => clearToast(), 2800);
+    return () => window.clearTimeout(t);
+  }, [lastToast, clearToast]);
+
+  // Показываем изящный баннер главы при переходе в новую главу без кат-сцены и смерти
+  useEffect(() => {
+    if (screen !== 'playing' || !gameState || gameState.status !== 'playing') {
+      prevChapterRef.current = null;
+      setChapterBanner(null);
+      return;
+    }
+    const curId = gameState.chapterId;
+    if (prevChapterRef.current && prevChapterRef.current !== curId && !activeCutscene) {
+      const ch = CONTENT_DB.chapters.find((c) => c.id === curId);
+      if (ch) {
+        setChapterBanner({
+          order: ch.order,
+          eraLabel: ch.eraLabel,
+          name: ch.name,
+          accentHex: ch.themeAccentHex
+        });
+        const t = window.setTimeout(() => setChapterBanner(null), 2450);
+        prevChapterRef.current = curId;
+        return () => window.clearTimeout(t);
+      }
+    }
+    prevChapterRef.current = curId;
+  }, [screen, gameState?.chapterId, gameState?.status, activeCutscene, gameState]);
+
+  // Горячая клавиша T для Козыря
+  useEffect(() => {
+    if (screen !== 'playing') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 't' || e.key === 'T' || e.key === 'е' || e.key === 'Е') {
+        useTrump();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [screen, useTrump]);
+
+  const currentCard =
+    gameState?.currentCardId ? CONTENT_DB.cardsById[gameState.currentCardId] : null;
+  const speakerId =
+    gameState && currentCard ? getDisplayCharacterId(currentCard, gameState) : 'char_alisa';
+  const speaker = CONTENT_DB.characters[speakerId] ?? CONTENT_DB.characters.char_alisa;
+  const chapter = gameState
+    ? CONTENT_DB.chapters.find((c) => c.id === gameState.chapterId)
+    : undefined;
+  const isCritical =
+    screen === 'playing' &&
+    Boolean(gameState && METER_KEYS.some((k) => gameState.meters[k] <= 15 || gameState.meters[k] >= 85));
+  const isCrisis = screen === 'playing' && Boolean(gameState?.activeCrisis);
+  const nationName = gameState?.nationId
+    ? CONTENT_DB.nations.find((n) => n.id === gameState.nationId)?.name ?? null
+    : null;
+
+  // Синхронизация адаптивного саундтрека и ducking во время видео-катсцен
+  useEffect(() => {
+    soundEngine.setMusicEnabled(settings.musicEnabled);
+    soundEngine.setMusicDucked(Boolean(activeCutscene));
+    if (screen !== 'playing') {
+      soundEngine.setMusicMood('calm');
+    } else if (gameState?.warTheater) {
+      soundEngine.setMusicMood('war');
+    } else if (isCrisis || isCritical) {
+      soundEngine.setMusicMood('tension');
+    } else {
+      soundEngine.setMusicMood('calm');
+    }
+  }, [screen, settings.musicEnabled, activeCutscene, gameState?.warTheater, isCrisis, isCritical]);
+
+  return (
+    <PhoneShell
+      shakeKey={shakeKey}
+      criticalVignette={isCritical}
+      chapterAccentHex={screen === 'playing' ? (chapter?.themeAccentHex ?? '#E6B85C') : '#E6B85C'}
+      isCrisis={isCrisis}
+    >
+      {screen === 'title' && <TitleScreen />}
+      {screen === 'leader_select' && <LeaderSelectScreen />}
+      {screen === 'playing' && gameState && currentCard && (
+        <>
+          <TopMetricsBar
+            meters={gameState.meters}
+            preview={preview}
+            lastDeltas={gameState.lastDeltas}
+            lastShiftId={gameState.lastShiftId}
+          />
+          <NewsTicker gameState={gameState} />
+          {gameState.warTheater && (
+            <WarFrontBar
+              warTheater={gameState.warTheater}
+              onOfferPeace={(act) => runWarOffer(act)}
+            />
+          )}
+          <SwipeCardStage
+            gameState={gameState}
+            card={currentCard}
+            onPreviewChange={setPreview}
+            onSwipeCommit={(dir) => swipe(dir)}
+          />
+          <BottomBar
+            gameState={gameState}
+            speaker={speaker}
+            isSelfDeepfake={Boolean(currentCard.kind === 'deepfake' && currentCard.allowSelfDeepfake)}
+          />
+        </>
+      )}
+      {screen === 'legacy' && <LegacyScreen />}
+
+      {chapterBanner && !activeCutscene && <ChapterBanner {...chapterBanner} />}
+
+      {/* Всплывающий тост событий */}
+      {lastToast && !activeCutscene && (
+        <div className="pointer-events-none fixed sm:absolute top-[118px] left-4 right-4 z-50 flex justify-center">
+          <div className="px-3.5 py-2 rounded-full bg-[#1C1824]/95 border border-[#E6B85C]/60 shadow-2xl font-ui text-[11px] font-semibold text-[#E6B85C] text-center">
+            {lastToast}
+          </div>
+        </div>
+      )}
+
+      <ArchiveModal />
+      {gameState && (
+        <>
+          <WorldMapModal
+            open={worldMapOpen}
+            gameState={gameState}
+            onClose={() => setWorldMapOpen(false)}
+            onOpenCabinet={() => setCabinetOpen(true)}
+          />
+          <CabinetActionModal
+            open={cabinetOpen}
+            gameState={gameState}
+            onClose={() => setCabinetOpen(false)}
+            onExecute={(act, tid) => runCabinetAction(act, tid)}
+          />
+          {settings.yearNewspaperEnabled && !activeCutscene && !worldMapOpen && !cabinetOpen && (
+            <YearNewspaperModal
+              report={gameState.pendingYearReport}
+              capitalName={gameState.capitalName}
+              nationName={nationName}
+              straitController={gameState.straitController}
+              onClose={closeYearReport}
+            />
+          )}
+        </>
+      )}
+      <CutsceneModal
+        cutscene={activeCutscene}
+        defaultMuted={settings.muted}
+        onClose={closeCutscene}
+      />
+    </PhoneShell>
+  );
+}
+
+export default App;

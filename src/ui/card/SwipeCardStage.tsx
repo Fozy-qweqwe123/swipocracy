@@ -32,9 +32,17 @@ function TarotCorners({ color = '#E6B85C' }: { color?: string }) {
 }
 
 /** Позолоченная рубашка следующей карты в колоде */
-function TarotCardBack() {
+function TarotCardBack({ ref }: { ref?: React.Ref<HTMLDivElement> }) {
   return (
-    <div className="absolute w-[min(78vw,298px,35dvh)] aspect-[4/4.3] rounded-[22px] bg-gradient-to-br from-[#231E2E] via-[#181420] to-[#1D1827] border border-[#E6B85C]/25 translate-y-3 scale-[0.94] opacity-85 shadow-xl overflow-hidden flex items-center justify-center">
+    <div
+      ref={ref}
+      className="absolute h-full max-h-[348px] max-w-[min(82vw,324px)] aspect-[4/4.3] w-auto rounded-[22px] bg-gradient-to-br from-[#231E2E] via-[#181420] to-[#1D1827] border border-[#E6B85C]/25 shadow-xl overflow-hidden flex items-center justify-center"
+      style={{
+        transform: 'translate3d(0, 12px, 0) scale(0.94)',
+        opacity: 0.85,
+        willChange: 'transform, opacity'
+      }}
+    >
       <svg className="w-[82%] h-[82%] opacity-25" viewBox="0 0 120 140" fill="none">
         <rect x="4" y="4" width="112" height="132" rx="10" stroke="#E6B85C" strokeWidth="1" />
         <rect x="12" y="12" width="96" height="116" rx="6" stroke="#E6B85C" strokeWidth="0.6" strokeDasharray="3 3" />
@@ -73,6 +81,20 @@ export function SwipeCardStage({
   const emotion = choice?.emotion ?? 'neutral';
   const stageBadge = getCardStageBadge(card, gameState);
 
+  const isWarCard = Boolean(
+    gameState.warTheater &&
+      (card.tags.includes('war') || card.tags.includes('military'))
+  );
+  const rawSecurityDelta =
+    isWarCard && choice
+      ? choice.effects.reduce((sum, effect) => {
+          if (effect.type === 'meter' && typeof effect.deltas.security === 'number') {
+            return sum + effect.deltas.security;
+          }
+          return sum;
+        }, 0)
+      : 0;
+
   const handleDirChange = useCallback(
     (dir: SwipeDirection | null) => {
       setPreviewDir(dir);
@@ -106,7 +128,7 @@ export function SwipeCardStage({
     onPreviewChange(null);
   }, [card.id, gameState.lastShiftId, onPreviewChange]);
 
-  const { cardRef, overlayRef, sheenRef, handlers, triggerCommit } = useSwipePhysics({
+  const { cardRef, backCardRef, overlayRef, sheenRef, handlers, triggerCommit } = useSwipePhysics({
     cardKey: `${card.id}_${gameState.lastShiftId}`,
     onDirectionChange: handleDirChange,
     onThresholdCross: handleThresholdCross,
@@ -117,9 +139,9 @@ export function SwipeCardStage({
   return (
     <main className="relative z-10 flex-1 flex flex-col px-4 pt-1.5 pb-1.5 min-h-0 overflow-hidden">
       {/* Текст ситуации над картой в духе Reigns */}
-      <div className="min-h-[72px] sm:min-h-[90px] max-h-[126px] flex flex-col justify-center mb-1.5 shrink-0">
+      <div className="min-h-[54px] sm:min-h-[82px] max-h-[120px] flex flex-col justify-center mb-1.5 shrink-0">
         {stageBadge && (
-          <div className="flex justify-center mb-1.5">
+          <div className="flex justify-center mb-1">
             <span
               className="px-2.5 py-0.5 rounded-full font-ui text-[9px] font-bold tracking-wider uppercase border"
               style={{
@@ -135,7 +157,7 @@ export function SwipeCardStage({
           </div>
         )}
 
-        <p className="font-body text-[14.5px] sm:text-[15px] leading-[1.36] text-center text-[#F6F2EA] font-normal px-1">
+        <p className="font-body text-[14.5px] sm:text-[15px] leading-[1.35] text-center text-[#F6F2EA] font-normal px-1">
           {card.prompt}
         </p>
 
@@ -147,15 +169,83 @@ export function SwipeCardStage({
       </div>
 
       {/* Сцена стопки и тактильной карты Reigns */}
-      <div className="flex-1 flex items-center justify-center relative min-h-0 touch-none">
-        <TarotCardBack />
+      <div className="flex-1 flex items-center justify-center relative min-h-0 py-1 touch-none">
+        {/* Центрированный плавающий баннер предпросмотра выбора (никогда не уезжает за экран) */}
+        {previewDir !== null && choice && (
+          <div className="pointer-events-none absolute top-1 left-2 right-2 z-30 flex justify-center">
+            <div
+              className={`max-w-full px-3.5 py-2 rounded-2xl bg-[#110F16]/94 backdrop-blur-md border shadow-[0_12px_30px_rgba(0,0,0,0.68)] transition-colors ${
+                preview.isLethal
+                  ? 'border-[#FF4757]/80'
+                  : preview.safeHint
+                    ? 'border-[#3EC98A]/75'
+                    : previewDir === 'right'
+                      ? 'border-[#3EC98A]/55'
+                      : 'border-[#E5536A]/55'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                <span
+                  className={`font-ui text-[11px] font-bold shrink-0 ${
+                    previewDir === 'right' ? 'text-[#3EC98A]' : 'text-[#E5536A]'
+                  }`}
+                >
+                  {previewDir === 'right' ? '→' : '←'}
+                </span>
+                <span className="font-serif-title text-[15px] sm:text-[16px] font-bold text-center text-[#F6F2EA] leading-tight">
+                  {choice.label}
+                </span>
+                {preview.showEchoHint && (
+                  <span className="text-[12px] text-[#E6B85C] shrink-0" title="Аукнется в будущем">
+                    ↺
+                  </span>
+                )}
+                {preview.loyaltyDelta !== 0 && (
+                  <span
+                    className={`text-[11px] font-bold shrink-0 ${
+                      preview.loyaltyDelta > 0 ? 'text-[#3EC98A]' : 'text-[#E5536A]'
+                    }`}
+                  >
+                    {preview.loyaltyDelta > 0 ? '▲' : '▼'}
+                  </span>
+                )}
+              </div>
+              {(preview.isLethal || (!preview.isLethal && preview.safeHint) || rawSecurityDelta !== 0) && (
+                <div className="flex items-center justify-center gap-2 mt-0.5 flex-wrap">
+                  {preview.isLethal && (
+                    <span className="font-ui text-[9.5px] font-bold text-[#FF4757] tracking-wider uppercase">
+                      Риск свержения
+                    </span>
+                  )}
+                  {!preview.isLethal && preview.safeHint && (
+                    <span className="font-ui text-[9.5px] font-bold text-[#3EC98A] tracking-wider uppercase">
+                      Безопасный вариант
+                    </span>
+                  )}
+                  {rawSecurityDelta > 0 && (
+                    <span className="font-ui text-[9.5px] font-bold text-[#3EC98A] tracking-wide">
+                      ⚔ Фронт ↑
+                    </span>
+                  )}
+                  {rawSecurityDelta < 0 && (
+                    <span className="font-ui text-[9.5px] font-bold text-[#E5536A] tracking-wide">
+                      ⚔ Фронт ↓
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <TarotCardBack ref={backCardRef} />
 
         {/* Активная свайп-карта */}
         <div
           ref={cardRef}
           {...handlers}
           key={`${card.id}_${gameState.lastShiftId}`}
-          className="card-enter relative w-[min(78vw,298px,35dvh)] aspect-[4/4.3] rounded-[22px] overflow-hidden bg-[#1B1822] border cursor-grab active:cursor-grabbing select-none touch-none"
+          className="card-enter relative h-full max-h-[348px] max-w-[min(82vw,324px)] aspect-[4/4.3] w-auto rounded-[22px] overflow-hidden bg-[#1B1822] border cursor-grab active:cursor-grabbing select-none touch-none"
           style={{
             transformOrigin: '50% 138%',
             borderColor:
@@ -204,42 +294,27 @@ export function SwipeCardStage({
             }}
           />
 
-          {/* Фирменная верхняя плашка выбора Reigns при наклоне */}
+          {/* Деликатное направленное свечение/виньетка внутри карты при наклоне */}
           <div
             ref={overlayRef}
-            className="pointer-events-none absolute top-0 left-0 right-0 z-20 px-4 py-3.5 bg-gradient-to-b from-[#110F16]/95 via-[#110F16]/85 to-transparent"
-            style={{ opacity: 0 }}
-          >
-            <div className="flex items-center justify-center gap-1.5">
-              <span className="font-serif-title text-[16.5px] font-bold text-center text-[#F6F2EA] leading-tight drop-shadow">
-                {choice?.label ?? ''}
-              </span>
-              {preview.showEchoHint && (
-                <span className="text-[12px] text-[#E6B85C] shrink-0" title="Аукнется в будущем">
-                  ↺
-                </span>
-              )}
-              {preview.loyaltyDelta !== 0 && (
-                <span
-                  className={`text-[11px] font-bold shrink-0 ${
-                    preview.loyaltyDelta > 0 ? 'text-[#3EC98A]' : 'text-[#E5536A]'
-                  }`}
-                >
-                  {preview.loyaltyDelta > 0 ? '▲' : '▼'}
-                </span>
-              )}
-            </div>
-            {preview.isLethal && (
-              <div className="text-center font-ui text-[10px] font-semibold text-[#FF4757] mt-1 tracking-wider uppercase">
-                Риск свержения
-              </div>
-            )}
-            {!preview.isLethal && preview.safeHint && (
-              <div className="text-center font-ui text-[10px] font-semibold text-[#3EC98A] mt-1 tracking-wider uppercase">
-                Безопасный вариант
-              </div>
-            )}
-          </div>
+            className="pointer-events-none absolute inset-0 z-20"
+            style={{
+              opacity: 0,
+              background:
+                previewDir === 'right'
+                  ? 'linear-gradient(to left, rgba(62, 201, 138, 0.28) 0%, rgba(17, 15, 22, 0) 58%)'
+                  : previewDir === 'left'
+                    ? 'linear-gradient(to right, rgba(229, 83, 106, 0.28) 0%, rgba(17, 15, 22, 0) 58%)'
+                    : 'none',
+              boxShadow: preview.isLethal
+                ? 'inset 0 0 36px rgba(255, 71, 87, 0.48)'
+                : previewDir === 'right'
+                  ? 'inset 0 0 30px rgba(62, 201, 138, 0.28)'
+                  : previewDir === 'left'
+                    ? 'inset 0 0 30px rgba(229, 83, 106, 0.28)'
+                    : 'none'
+            }}
+          />
 
           {/* Досье персонажа по тапу на чип лояльности */}
           {showBio && (
@@ -327,7 +402,7 @@ export function SwipeCardStage({
                   setShowBio((v) => !v);
                 }}
                 aria-label="Досье и отношения"
-                className={`pointer-events-auto px-2.5 py-1 rounded-full font-ui text-[10px] font-bold border border-[#E6B85C]/35 bg-[#141218]/85 shrink-0 cursor-pointer hover:border-[#E6B85C] ${
+                className={`pointer-events-auto h-7 px-2.5 rounded-full font-ui text-[10.5px] font-bold border border-[#E6B85C]/40 bg-[#141218]/88 shrink-0 cursor-pointer hover:border-[#E6B85C] flex items-center gap-1 leading-none ${
                   loyalty > 0
                     ? 'text-[#3EC98A]'
                     : loyalty < 0
@@ -335,29 +410,37 @@ export function SwipeCardStage({
                       : 'text-[#E6B85C]'
                 }`}
               >
-                {loyalty > 0 ? `+${loyalty}` : loyalty}
+                <svg
+                  className="w-2.5 h-2.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+                <span className="tabular-nums">{loyalty > 0 ? `+${loyalty}` : loyalty}</span>
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Аккуратные скруглённые кнопки выбора (до 2 строк без обрезки!) */}
-      <div className="grid grid-cols-2 gap-2.5 mt-2 shrink-0">
+      {/* Аккуратные скруглённые кнопки выбора (перенос строк без обрезки!) */}
+      <div className="grid grid-cols-2 gap-2 mt-2 shrink-0">
         <button
           type="button"
           onClick={() => triggerCommit('left')}
-          className="reigns-btn py-2 px-3 min-h-[42px] bg-[#211D2B] border border-[#F6F2EA]/12 hover:border-[#E5536A]/45 text-[#F6F2EA] font-ui text-[10.5px] font-medium leading-[1.22] text-left cursor-pointer flex items-center gap-1.5"
+          className="reigns-btn py-2 px-2.5 min-h-[46px] bg-[#211D2B] border border-[#F6F2EA]/12 hover:border-[#E5536A]/45 text-[#F6F2EA] font-ui text-[10.5px] font-medium leading-[1.2] text-left cursor-pointer flex items-center gap-1.5"
         >
           <span className="text-[#E5536A] font-bold shrink-0">←</span>
-          <span className="line-clamp-2">{card.left.label}</span>
+          <span className="min-w-0 break-words">{card.left.label}</span>
         </button>
         <button
           type="button"
           onClick={() => triggerCommit('right')}
-          className="reigns-btn py-2 px-3 min-h-[42px] bg-[#211D2B] border border-[#F6F2EA]/12 hover:border-[#3EC98A]/45 text-[#F6F2EA] font-ui text-[10.5px] font-medium leading-[1.22] text-right cursor-pointer flex items-center justify-end gap-1.5"
+          className="reigns-btn py-2 px-2.5 min-h-[46px] bg-[#211D2B] border border-[#F6F2EA]/12 hover:border-[#3EC98A]/45 text-[#F6F2EA] font-ui text-[10.5px] font-medium leading-[1.2] text-right cursor-pointer flex items-center justify-end gap-1.5"
         >
-          <span className="line-clamp-2">{card.right.label}</span>
+          <span className="min-w-0 break-words">{card.right.label}</span>
           <span className="text-[#3EC98A] font-bold shrink-0">→</span>
         </button>
       </div>

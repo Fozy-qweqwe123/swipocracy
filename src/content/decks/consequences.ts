@@ -20,7 +20,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'setCapitalName', name: 'Медиана' },
+        { type: 'setCapitalName', name: '__RESTORE_DEFAULT__' },
         { type: 'setFlag', flag: 'renamed_x_city', value: false },
         { type: 'meter', deltas: { public: 8, economy: -8, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -1 }
@@ -65,7 +65,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'shock',
       effects: [
-        { type: 'setCapitalName', name: 'Медиана' },
+        { type: 'setCapitalName', name: '__RESTORE_DEFAULT__' },
         { type: 'meter', deltas: { public: 12, economy: -14, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -2 }
       ],
@@ -110,7 +110,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'reject',
       effects: [
-        { type: 'setCapitalName', name: 'Медиана' },
+        { type: 'setCapitalName', name: '__RESTORE_DEFAULT__' },
         { type: 'meter', deltas: { public: 10, security: 6, economy: -10 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Вы выкупили вывески обратно — Икс-Сити стал легендой учебников истории.'

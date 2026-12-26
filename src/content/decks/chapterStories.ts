@@ -16,11 +16,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 50,
     left: {
       label: 'Сначала покажите прототип',
+      tone: 'diplomatic',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { economy: 6, tech: -5 } }]
     },
     right: {
       label: 'Раздать гранты авансом',
+      tone: 'tech',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { tech: 10, public: 4, economy: -8 } }]
     }
@@ -36,11 +38,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Государство не шутит',
+      tone: 'hawk',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { security: 6, public: -6 } }]
     },
     right: {
       label: 'Пусть молодёжь смеётся!',
+      tone: 'populist',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { public: 10, economy: 4, security: -6 } }]
     }
@@ -56,11 +60,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Без рекламы при входе',
+      tone: 'populist',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { public: 8, economy: -6 } }]
     },
     right: {
       label: 'Ставь заставку на 10 секунд',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { tech: 8, economy: 6, public: -7 } }]
     }
@@ -76,11 +82,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Пусть бегают кросс!',
+      tone: 'hawk',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { security: 5, public: -5 } }]
     },
     right: {
       label: 'Ввести турниры по Dota в школах',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 10, tech: 6, security: -6 } }]
     }
@@ -96,11 +104,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Оставьте бухгалтеров',
+      tone: 'diplomatic',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { public: 6, economy: -4 } }]
     },
     right: {
       label: 'Даёшь налоговые вычеты за котов!',
+      tone: 'populist',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { public: 12, tech: 6, economy: -10 } }]
     }
@@ -119,11 +129,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 60,
     left: {
       label: 'Электричество нужнее домам',
+      tone: 'populist',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { public: 6, security: 4, economy: -6 } }]
     },
     right: {
       label: 'Даёшь Крипто-Сибирь!',
+      tone: 'tech',
       emotion: 'smug',
       showEchoHint: true,
       effects: [
@@ -153,11 +165,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 55,
     left: {
       label: 'Никакого срока годности!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 10, economy: -6 } }]
     },
     right: {
       label: 'Ввести пилотный район',
+      tone: 'tech',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { economy: 14, tech: 6, public: -12 } }]
     }
@@ -173,11 +187,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 50,
     left: {
       label: 'Пошлина 15% на посылки',
+      tone: 'hawk',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { economy: 12, public: -10 } }]
     },
     right: {
       label: 'Оставить бесплатный шопинг',
+      tone: 'populist',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { public: 10, economy: -9 } }]
     }
@@ -193,11 +209,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Главное, чтобы не промокали',
+      tone: 'populist',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { economy: 6, public: 4, tech: -4 } }]
     },
     right: {
       label: 'Лимитированный дроп за 30к!',
+      tone: 'cynical',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { economy: 10, public: -6, tech: 4 } }]
     }
@@ -213,11 +231,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 50,
     left: {
       label: 'Субсидии — пусть покупают!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 10, economy: -12 } }]
     },
     right: {
       label: 'Жёстко охладить рынок',
+      tone: 'diplomatic',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { economy: 12, public: -10 } }]
     }
@@ -236,11 +256,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 60,
     left: {
       label: 'Судить должны только люди',
+      tone: 'diplomatic',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { public: 6, security: 4, tech: -6 } }]
     },
     right: {
       label: 'Запустить Нейро-Суд!',
+      tone: 'tech',
       emotion: 'smug',
       showEchoHint: true,
       effects: [
@@ -270,11 +292,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 60,
     left: {
       label: 'Нельзя складывать всё в одно',
+      tone: 'tech',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { tech: 6, public: 6, security: -8 } }]
     },
     right: {
       label: 'Включить Единое Супер-Апп!',
+      tone: 'hawk',
       emotion: 'approve',
       showEchoHint: true,
       effects: [
@@ -303,11 +327,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 50,
     left: {
       label: 'Не душите творчество',
+      tone: 'tech',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { tech: 8, security: -6 } }]
     },
     right: {
       label: 'Обязательная маркировка ИИ',
+      tone: 'hawk',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { security: 10, public: 4, tech: -6 } }]
     }
@@ -323,11 +349,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Лучше живых артистов',
+      tone: 'populist',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { public: 6, tech: -4 } }]
     },
     right: {
       label: 'Контракт с голограммой!',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { tech: 8, economy: 8, public: -8 } }]
     }
@@ -343,11 +371,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Вернуть бумажные тетрадки!',
+      tone: 'hawk',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { security: 6, public: 4, tech: -8 } }]
     },
     right: {
       label: 'Учить промпт-инжинирингу',
+      tone: 'tech',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { tech: 10, economy: 4, security: -6 } }]
     }
@@ -362,22 +392,24 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     tags: ['deepfake', 'bigtech', 'tech'],
     deepfakeArtifact: 'accessory_glitch',
     deepfakeHintText: 'Шифр: логотип X на футболке зеркальный — это подделка!',
-    isDeepfakeTrapSide: 'right',
+    isDeepfakeTrapSide: 'left',
     prompt:
       '«СРОЧНО! Даю тебе 10 000 спутников бесплатно — только кликни подтверждение в этом письме!»',
     weight: 65,
     cooldownTurns: 20,
     left: {
-      label: 'Отправить в карантин',
-      emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { tech: 10, security: 8 }, ignoreScaling: true }],
-      outcomeTicker: 'ДИПФЕЙК РАСКРЫТ! Фишинг под видом Маркуса заблокирован.'
-    },
-    right: {
       label: 'Кликнуть «Принять спутники»',
+      tone: 'cynical',
       emotion: 'shock',
       effects: [{ type: 'meter', deltas: { tech: -18, security: -12 }, ignoreScaling: true }],
       outcomeTicker: 'ЛОВУШКА! Это был скрипт-вымогатель!'
+    },
+    right: {
+      label: 'Отправить в карантин',
+      tone: 'tech',
+      emotion: 'reject',
+      effects: [{ type: 'meter', deltas: { tech: 10, security: 8 }, ignoreScaling: true }],
+      outcomeTicker: 'ДИПФЕЙК РАСКРЫТ! Фишинг под видом Маркуса заблокирован.'
     }
   },
   {
@@ -395,11 +427,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     cooldownTurns: 20,
     left: {
       label: 'Проверить через МИД',
+      tone: 'diplomatic',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { economy: 8, security: 10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Перевести транш мгновенно',
+      tone: 'cynical',
       emotion: 'shock',
       effects: [{ type: 'meter', deltas: { economy: -20, security: -10 }, ignoreScaling: true }]
     }
@@ -419,11 +453,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     cooldownTurns: 20,
     left: {
       label: 'Позвонить Алисе вживую',
+      tone: 'diplomatic',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 8, security: 10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Лайкнуть и подтвердить!',
+      tone: 'populist',
       emotion: 'shock',
       effects: [{ type: 'meter', deltas: { public: -16, security: -14 }, ignoreScaling: true }]
     }
@@ -436,20 +472,22 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     tags: ['deepfake', 'tech', 'security'],
     deepfakeArtifact: 'accessory_glitch',
     deepfakeHintText: 'Шифр: настоящий Павел НИКОГДА не попросил бы отключить шифрование!',
-    isDeepfakeTrapSide: 'right',
+    isDeepfakeTrapSide: 'left',
     prompt:
       '«Я передумал! Отключаем сквозное шифрование ради удобства — пришлите мастер-ключ прямо сейчас!»',
     weight: 65,
     cooldownTurns: 20,
     left: {
-      label: 'Стоп — это стопроцентный фейк',
-      emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 12, security: 8 }, ignoreScaling: true }]
-    },
-    right: {
       label: 'Выслать мастер-ключ',
+      tone: 'hawk',
       emotion: 'shock',
       effects: [{ type: 'meter', deltas: { tech: -20, public: -10 }, ignoreScaling: true }]
+    },
+    right: {
+      label: 'Стоп — это стопроцентный фейк',
+      tone: 'tech',
+      emotion: 'smug',
+      effects: [{ type: 'meter', deltas: { tech: 12, security: 8 }, ignoreScaling: true }]
     }
   },
   {
@@ -467,11 +505,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     cooldownTurns: 20,
     left: {
       label: 'Сначала аудит инженеров',
+      tone: 'tech',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { tech: 10, economy: 6 }, ignoreScaling: true }]
     },
     right: {
       label: 'Стереть бэкапы немедленно',
+      tone: 'hawk',
       emotion: 'shock',
       effects: [{ type: 'meter', deltas: { tech: -22, economy: -10 }, ignoreScaling: true }]
     }
@@ -490,11 +530,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 60,
     left: {
       label: 'Строить медленно, но сами',
+      tone: 'hawk',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { security: 10, economy: -8 } }]
     },
     right: {
       label: 'Подписать мегапорт!',
+      tone: 'diplomatic',
       emotion: 'approve',
       showEchoHint: true,
       effects: [
@@ -524,11 +566,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 60,
     left: {
       label: 'Земные дороги важнее',
+      tone: 'populist',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { public: 8, economy: 4, tech: -6 } }]
     },
     right: {
       label: 'Вложиться в Космический Лифт!',
+      tone: 'tech',
       emotion: 'smug',
       showEchoHint: true,
       effects: [
@@ -558,11 +602,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 55,
     left: {
       label: 'Параллельный импорт дешевле',
+      tone: 'cynical',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { economy: 10, tech: -6, security: -6 } }]
     },
     right: {
       label: 'Своя фабрика любой ценой!',
+      tone: 'tech',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { tech: 12, security: 10, economy: -14 } }]
     }
@@ -578,11 +624,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 50,
     left: {
       label: 'Урезать квоты для ИИ',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 10, tech: -10 } }]
     },
     right: {
       label: 'Новый реактор без пауз!',
+      tone: 'tech',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { tech: 12, economy: -8, public: -8 } }]
     }
@@ -600,11 +648,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 60,
     left: {
       label: 'Гонка без тормозов!',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { tech: 14, economy: 6, security: -12 } }]
     },
     right: {
       label: 'Подписать глобальный пакт',
+      tone: 'diplomatic',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { security: 10, public: 8, tech: -10 } }]
     }
@@ -620,11 +670,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 55,
     left: {
       label: 'Старое доброе золото',
+      tone: 'diplomatic',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { economy: 10, security: 6, tech: -6 } }]
     },
     right: {
       label: 'Вложиться в энерго-токены',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { tech: 12, economy: 6, public: -8 } }]
     }
@@ -640,11 +692,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 50,
     left: {
       label: 'Марс — наш регион!',
+      tone: 'hawk',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { security: 10, economy: 4, tech: -8 } }]
     },
     right: {
       label: 'Признать Свободный Марс',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { tech: 12, public: 6, security: -10 } }]
     }
@@ -661,11 +715,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 100,
     left: {
       label: 'Уйти легендой (Победа!)',
+      tone: 'diplomatic',
       emotion: 'approve',
       effects: [{ type: 'endRun', endingId: 'victory_summit', isVictory: true }]
     },
     right: {
       label: 'Остаться на 2-й срок!',
+      tone: 'populist',
       emotion: 'smug',
       effects: [
         { type: 'meter', deltas: { public: 6, economy: 4, security: 4, tech: 4 }, ignoreScaling: true },
@@ -682,11 +738,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     characterId: 'char_ekaterina_censor',
     chapterIds: ['*'],
     tags: ['deepfake', 'scandal', 'media'],
+    fogOverride: 'magnitude_hidden',
     prompt:
       '«ТРЕВОГА! По всем каналам одновременно крутят три твоих разных двойника с противоположными указами!»',
     weight: 10,
     left: {
       label: 'Отключить эфир на час',
+      tone: 'hawk',
       emotion: 'reject',
       effects: [
         { type: 'meter', deltas: { security: 6, public: -8 }, ignoreScaling: true },
@@ -695,9 +753,11 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     },
     right: {
       label: 'Выйти с табличкой даты!',
+      tone: 'populist',
       emotion: 'shock',
       effects: [
         { type: 'meter', deltas: { public: 4, tech: -4 }, ignoreScaling: true },
+        { type: 'addModifier', modifierId: 'mod_media_fog' },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ]
     }
@@ -709,16 +769,19 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     characterId: 'char_pavel_cipher',
     chapterIds: ['*'],
     tags: ['deepfake', 'tech'],
+    fogOverride: 'magnitude_hidden',
     prompt:
       '«Я могу мгновенно разослать крипто-ключ подлинности всем гражданам, но серверы задымятся!»',
     weight: 10,
     left: {
       label: 'Подождать расследования',
+      tone: 'diplomatic',
       emotion: 'neutral',
       effects: [{ type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }]
     },
     right: {
       label: 'Разослать криптоподпись!',
+      tone: 'tech',
       emotion: 'approve',
       effects: [
         { type: 'meter', deltas: { tech: 8, economy: -6 }, ignoreScaling: true },
@@ -738,11 +801,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 10,
     left: {
       label: 'Рискнуть и выждать',
+      tone: 'cynical',
       emotion: 'neutral',
       effects: [{ type: 'resolveCrisis', outcome: 'fail' }]
     },
     right: {
       label: 'Включить фильтр немедленно!',
+      tone: 'tech',
       emotion: 'approve',
       effects: [{ type: 'resolveCrisis', outcome: 'success' }]
     }
@@ -761,6 +826,7 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 10,
     left: {
       label: 'Включить резервные генераторы',
+      tone: 'populist',
       emotion: 'approve',
       effects: [
         { type: 'meter', deltas: { economy: -8, public: 6 }, ignoreScaling: true },
@@ -769,6 +835,7 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     },
     right: {
       label: 'Посоветовать всем свитера',
+      tone: 'cynical',
       emotion: 'smug',
       effects: [
         { type: 'meter', deltas: { public: -10 }, ignoreScaling: true },
@@ -788,11 +855,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 10,
     left: {
       label: 'Торговые центры не трогать',
+      tone: 'cynical',
       emotion: 'reject',
       effects: [{ type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }]
     },
     right: {
       label: 'Всё тепло — людям!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [
         { type: 'meter', deltas: { public: 8, economy: -6 }, ignoreScaling: true },
@@ -812,11 +881,13 @@ export const CHAPTER_STORY_CARDS: Card[] = [
     weight: 10,
     left: {
       label: 'Экономить резервы',
+      tone: 'cynical',
       emotion: 'reject',
       effects: [{ type: 'resolveCrisis', outcome: 'fail' }]
     },
     right: {
       label: 'Открыть резервный транш!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'resolveCrisis', outcome: 'success' }]
     }

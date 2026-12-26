@@ -34,9 +34,12 @@ export function TopMetricsBar({
       <div className="grid grid-cols-4 gap-2">
         {METERS.map((m) => {
           const val = meters[m.key];
-          const isEdgeDanger = val <= 15 || val >= 85;
+          const isDepleted = val <= 15;
+          const isOverheat = val >= 85;
+          const isEdgeDanger = isDepleted || isOverheat;
           const dot = preview?.dots[m.key];
           const delta = flashDeltas[m.key] ?? 0;
+          const isPreviewActive = Boolean(dot && dot.size !== 'none');
 
           return (
             <div key={m.key} className="flex flex-col items-center">
@@ -51,7 +54,7 @@ export function TopMetricsBar({
                   >
                     {delta > 0 ? `+${delta}` : delta}
                   </span>
-                ) : dot && dot.size !== 'none' ? (
+                ) : isPreviewActive && dot ? (
                   dot.size === 'hidden' ? (
                     <span
                       className={`font-ui text-[11px] font-bold leading-none ${
@@ -74,10 +77,10 @@ export function TopMetricsBar({
                         dot.danger ? 'bg-[#FF4757] danger-pulse' : 'bg-[#F6F2EA]'
                       } ${
                         dot.size === 'critical'
-                          ? 'w-3 h-3 shadow-[0_0_8px_rgba(246,242,234,0.8)]'
+                          ? 'w-3.5 h-3.5 shadow-[0_0_10px_rgba(246,242,234,0.85)]'
                           : dot.size === 'large'
-                            ? 'w-2.5 h-2.5'
-                            : 'w-1.5 h-1.5'
+                            ? 'w-3 h-3 shadow-[0_0_6px_rgba(246,242,234,0.45)]'
+                            : 'w-2 h-2'
                       }`}
                     />
                   )
@@ -85,24 +88,42 @@ export function TopMetricsBar({
               </div>
 
               {/* Заполняющийся силуэт Reigns */}
-              <div className="relative flex items-center justify-center">
-                {isEdgeDanger && (
+              <div
+                className={`relative flex items-center justify-center transition-transform duration-150 ${
+                  isPreviewActive ? 'scale-105' : ''
+                }`}
+              >
+                {isOverheat && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-1 rounded-full danger-pulse"
+                    className="pointer-events-none absolute -inset-1.5 rounded-full danger-pulse"
                     style={{
-                      boxShadow: '0 0 14px rgba(229, 83, 106, 0.55)',
+                      boxShadow:
+                        '0 -3px 12px rgba(245, 158, 11, 0.6), 0 0 0 1px rgba(255, 71, 87, 0.65), 0 0 14px rgba(255, 71, 87, 0.4)',
                       background:
-                        'radial-gradient(circle, rgba(229, 83, 106, 0.22) 0%, transparent 72%)'
+                        'radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.4) 0%, rgba(255, 71, 87, 0.16) 58%, transparent 78%)'
+                    }}
+                  />
+                )}
+                {isDepleted && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-1.5 rounded-full danger-pulse"
+                    style={{
+                      boxShadow: '0 0 16px rgba(229, 83, 106, 0.72)',
+                      background:
+                        'radial-gradient(circle, rgba(229, 83, 106, 0.34) 0%, transparent 72%)'
                     }}
                   />
                 )}
                 <div
                   className={`relative ${isEdgeDanger || dot?.danger ? 'danger-pulse' : ''}`}
                   style={
-                    isEdgeDanger
-                      ? { filter: 'drop-shadow(0 0 6px rgba(229, 83, 106, 0.65))' }
-                      : undefined
+                    isOverheat
+                      ? { filter: 'drop-shadow(0 0 6px rgba(245, 158, 11, 0.72))' }
+                      : isDepleted
+                        ? { filter: 'drop-shadow(0 0 6px rgba(229, 83, 106, 0.78))' }
+                        : undefined
                   }
                 >
                   <ReignsMeterIcon
@@ -130,7 +151,11 @@ export function TopMetricsBar({
                 </span>
                 <span
                   className={`font-ui text-[10px] font-bold tabular-nums ${
-                    isEdgeDanger ? 'text-[#FF4757]' : 'text-[#F6F2EA]/85'
+                    isOverheat
+                      ? 'text-[#F59E0B]'
+                      : isDepleted
+                        ? 'text-[#FF4757]'
+                        : 'text-[#F6F2EA]/85'
                   }`}
                 >
                   {val}

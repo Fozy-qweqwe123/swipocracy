@@ -755,7 +755,7 @@ export const useGameStore = create<StoreState>()(
       },
 
       runWarOffer: (action) => {
-        const { gameState, metaState } = get();
+        const { gameState, metaState, history, newlyUnlockedLeaders } = get();
         if (!gameState || gameState.status !== 'playing') return false;
         soundEngine.unlock();
         const res = resolveWarOffer(gameState, action, CONTENT_DB, metaState);
@@ -763,20 +763,48 @@ export const useGameStore = create<StoreState>()(
           set({ lastToast: res.message });
           return false;
         }
+        const { nextState, nextMeta } = res;
         const endingCs =
-          res.nextState.status === 'ended' && res.nextState.endingId
-            ? ENDING_CUTSCENES[res.nextState.endingId]
+          nextState.status === 'ended' && nextState.endingId
+            ? ENDING_CUTSCENES[nextState.endingId]
             : undefined;
         const triggeredCutscene =
           get().settings.autoCutscenes && endingCs ? AVAILABLE_CUTSCENES[endingCs] : null;
-        if (!triggeredCutscene) soundEngine.milestoneFanfare();
+
+        let nextHistory = history;
+        let nextUnlocks = newlyUnlockedLeaders;
+
+        if (nextState.status === 'ended') {
+          const ending = nextState.endingId ? CONTENT_DB.endings[nextState.endingId] : null;
+          if (!triggeredCutscene) soundEngine.gameOverMarch(Boolean(ending?.isVictory));
+          const entry: RunHistoryEntry = {
+            id: nextState.runId,
+            leaderId: nextState.leaderId,
+            endingId: nextState.endingId ?? 'war_victory',
+            titleLabel: generateEpochTitle(nextState.turn, nextState.meters),
+            turns: nextState.turn,
+            term: nextState.term,
+            dateIso: new Date().toLocaleDateString('ru-RU')
+          };
+          nextHistory = [entry, ...history].slice(0, 15);
+          const unlocked =
+            (res as { newlyUnlockedLeaders?: string[] }).newlyUnlockedLeaders ?? [];
+          if (unlocked.length > 0) {
+            nextUnlocks = Array.from(new Set([...newlyUnlockedLeaders, ...unlocked]));
+          }
+        } else if (!triggeredCutscene) {
+          soundEngine.milestoneFanfare();
+        }
+
         haptics.warning();
         set((s) => ({
-          gameState: res.nextState,
-          metaState: res.nextMeta,
+          gameState: nextState,
+          metaState: nextMeta,
+          history: nextHistory,
+          newlyUnlockedLeaders: nextUnlocks,
           lastToast: res.message,
           activeCutscene: triggeredCutscene ?? s.activeCutscene,
-          screen: res.nextState.status === 'ended' ? 'legacy' : s.screen,
+          screen: nextState.status === 'ended' ? 'legacy' : s.screen,
           shakeKey: s.shakeKey + 1
         }));
         return true;

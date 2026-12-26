@@ -9,18 +9,18 @@ interface NewsTickerProps {
 }
 
 const MONTH_NAMES = [
-  'Январь',
-  'Февраль',
-  'Март',
-  'Апрель',
+  'Янв',
+  'Фев',
+  'Мар',
+  'Апр',
   'Май',
-  'Июнь',
-  'Июль',
-  'Август',
-  'Сентябрь',
-  'Октябрь',
-  'Ноябрь',
-  'Декабрь'
+  'Июн',
+  'Июл',
+  'Авг',
+  'Сен',
+  'Окт',
+  'Ноя',
+  'Дек'
 ];
 
 export function NewsTicker({ gameState }: NewsTickerProps) {
@@ -44,14 +44,16 @@ export function NewsTicker({ gameState }: NewsTickerProps) {
   const combined =
     [...echoTexts, ...feedTexts].join('   •   ') || 'В республике пока спокойно…';
 
-  const isRenamed = gameState.capitalName !== 'Медиана';
+  const defaultCapitalName =
+    CONTENT_DB.nations.find((n) => n.id === gameState.nationId)?.capitalName ?? 'Медиана';
+  const isRenamed = gameState.capitalName !== defaultCapitalName;
   const worldTags = (gameState.worldTags ?? []).filter((t) => t.label !== gameState.capitalName.toUpperCase()).slice(0, 2);
 
   return (
     <div className="relative z-10 shrink-0 bg-[#18151F]/90 border-b border-[#F6F2EA]/8">
       {/* Верхняя строка: столица, дата, кнопки */}
-      <div className="h-9 px-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="min-h-[44px] py-1 px-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           {leaderChar && (
             <img
               src={leaderChar.portraitUrl}
@@ -59,7 +61,7 @@ export function NewsTicker({ gameState }: NewsTickerProps) {
               className="w-6 h-6 rounded-full object-cover object-top border border-[#E6B85C]/50 shrink-0"
             />
           )}
-          <div className="truncate leading-none flex items-center gap-1.5 min-w-0">
+          <div className="truncate leading-none flex items-center gap-1 min-w-0">
             <span className="font-ui text-[11px] font-semibold text-[#F6F2EA] shrink-0">
               {dateLabel}
             </span>
@@ -82,7 +84,7 @@ export function NewsTicker({ gameState }: NewsTickerProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {firstTrait && (
             <span
               className="hidden sm:inline-block font-ui text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border"
@@ -106,9 +108,9 @@ export function NewsTicker({ gameState }: NewsTickerProps) {
             onClick={() => setWorldMapOpen(true)}
             aria-label="Карта региона"
             title="Карта региона и соседей"
-            className="relative w-7 h-7 rounded-full flex items-center justify-center bg-[#262230] border border-[#E6B85C]/25 text-[#E6B85C] hover:brightness-110 cursor-pointer"
+            className="relative w-9 h-9 rounded-full flex items-center justify-center bg-[#262230] border border-[#E6B85C]/25 text-[#E6B85C] hover:brightness-110 active:scale-95 transition-transform cursor-pointer"
           >
-            <SmallPixelIcon name="map" color="#E6B85C" size={13} />
+            <SmallPixelIcon name="map" color="#E6B85C" size={15} />
             {gameState.warTheater && (
               <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#E5536A] danger-pulse" />
             )}
@@ -117,17 +119,17 @@ export function NewsTicker({ gameState }: NewsTickerProps) {
             type="button"
             onClick={toggleMute}
             aria-label="Звук"
-            className="w-7 h-7 rounded-full flex items-center justify-center bg-[#262230] text-[#F6F2EA] hover:brightness-110 cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-[#262230] text-[#F6F2EA] hover:brightness-110 active:scale-95 transition-transform cursor-pointer"
           >
-            <SmallPixelIcon name={settings.muted ? 'sound_off' : 'sound_on'} size={13} />
+            <SmallPixelIcon name={settings.muted ? 'sound_off' : 'sound_on'} size={15} />
           </button>
           <button
             type="button"
             onClick={() => setArchiveOpen(true)}
             aria-label="Архив и меню"
-            className="w-7 h-7 rounded-full flex items-center justify-center bg-[#262230] text-[#F6F2EA] hover:brightness-110 cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-[#262230] text-[#F6F2EA] hover:brightness-110 active:scale-95 transition-transform cursor-pointer"
           >
-            <SmallPixelIcon name="menu" size={13} />
+            <SmallPixelIcon name="menu" size={15} />
           </button>
         </div>
       </div>
@@ -149,7 +151,15 @@ export function NewsTicker({ gameState }: NewsTickerProps) {
               ? 'ВЫБОРЫ'
               : 'СВОДКА'}
         </span>
-        <div className="flex-1 overflow-hidden">
+        <div
+          className="flex-1 overflow-hidden"
+          style={{
+            maskImage:
+              'linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%)'
+          }}
+        >
           <div className="ticker-track font-body text-[11px] text-[#E6DFD3]/85">
             <span className="pr-12">{combined}</span>
             <span className="pr-12">{combined}</span>

@@ -4,13 +4,10 @@ import { clamp, DEFAULT_COOLDOWN_TURNS, METER_KEYS, willChoiceKill } from './rul
 import type { Card, ContentDatabase, GameState, MetaState } from './types';
 
 export function getDisplayCharacterId(card: Card, state: GameState): string {
-  if (state.mode === 'nation') {
-    return card.characterId;
-  }
   if (card.kind === 'deepfake' && card.allowSelfDeepfake) {
     return state.leaderId;
   }
-  if (card.kind !== 'deepfake' && card.characterId === state.leaderId) {
+  if (card.characterId === state.leaderId) {
     return card.substituteCharacterId ?? 'char_alisa';
   }
   return card.characterId;

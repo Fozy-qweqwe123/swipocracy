@@ -237,8 +237,9 @@ function evaluateObjectives(
         break;
       case 'meter_high':
         if (obj.meter) {
-          progress = Math.min(obj.target, state.meters[obj.meter]);
-          done = state.meters[obj.meter] >= obj.target;
+          const currentVal = Math.round(state.meters[obj.meter]);
+          progress = Math.min(obj.target, Math.max(obj.progress, currentVal));
+          done = currentVal >= obj.target;
         }
         break;
     }
@@ -334,35 +335,56 @@ function checkThresholdAndAllySaves(
     state.activeModifiers = state.activeModifiers.filter((m) => !toConsume.includes(m.modifierId));
   }
 
-  // 2. Авто-щит Лукаса Линка (1 раз за срок переводит падение < 15 в Техно)
+  // 2. Авто-щит Екатерины Цензор (1 раз за срок переводит крах <=0 или >=100 в Техно)
   const mods = getActiveModifierDefs(state, content);
   if (!state.techShieldUsedThisTerm && mods.some((m) => m.autoTechShieldOnce)) {
     const lowKey = METER_KEYS.find((k) => k !== 'tech' && state.meters[k] <= 0);
-    if (lowKey && state.meters.tech >= 25) {
+    const highKey = !lowKey
+      ? METER_KEYS.find((k) => k !== 'tech' && state.meters[k] >= 100)
+      : undefined;
+    if ((lowKey || highKey) && state.meters.tech >= 25) {
       state.techShieldUsedThisTerm = true;
-      state.meters[lowKey] = 20;
+      if (lowKey) {
+        state.meters[lowKey] = 22;
+      } else if (highKey) {
+        state.meters[highKey] = 78;
+      }
       state.meters.tech = clamp(state.meters.tech - 18, 5, 100);
-      savedMessage = 'Щит Екатерины Цензор перехватил крах, перекинув удар в Техно!';
+      savedMessage = lowKey
+        ? 'Щит Екатерины Цензор перехватил крах, перекинув удар в Техно!'
+        : 'Щит Екатерины Цензор остудил перегрев, перекинув удар в Техно!';
       pushNews(state, makeNews(state.turn, savedMessage, 'alert'));
     }
   }
 
   // 3. Страховка союзника (лояльность === +3)
+  const meterLabelsGenitive: Record<MeterKey, string> = {
+    public: 'Народа',
+    economy: 'Казны',
+    security: 'Силы',
+    tech: 'Техно'
+  };
   for (const char of Object.values(content.characters)) {
     if (!char.allySaveConfig || state.allySaveUsed[char.id]) continue;
     if ((state.loyalty[char.id] ?? 0) < 3) continue;
     const { triggerMeter, triggerEdge, restoreTo, costEffects, headline } = char.allySaveConfig;
-    const triggered =
-      triggerEdge === 'low'
-        ? state.meters[triggerMeter] <= 0
-        : state.meters[triggerMeter] >= 100;
-    if (triggered) {
+    const val = state.meters[triggerMeter];
+    const hitLow = (triggerEdge === 'low' || triggerEdge === 'both') && val <= 0;
+    const hitHigh = (triggerEdge === 'high' || triggerEdge === 'both') && val >= 100;
+    if (hitLow || hitHigh) {
       state.allySaveUsed[char.id] = true;
-      state.meters[triggerMeter] = restoreTo;
+      state.meters[triggerMeter] = hitHigh
+        ? (restoreTo > 50 ? restoreTo : 100 - restoreTo)
+        : restoreTo;
       state.loyalty[char.id] = 0;
       applyEffectsInternal(state, costEffects, content, null, { ignoreScaling: true });
-      savedMessage = headline;
-      pushNews(state, makeNews(state.turn, headline, 'alert'));
+      const isFemale = FEMALE_CHAR_IDS.has(char.id);
+      const resolvedHeadline =
+        hitHigh && triggerEdge === 'both'
+          ? `${char.name} ${isFemale ? 'остудила' : 'остудил'} перегрев ${meterLabelsGenitive[triggerMeter]} и ${isFemale ? 'спасла' : 'спас'} кабинет от краха!`
+          : headline;
+      savedMessage = resolvedHeadline;
+      pushNews(state, makeNews(state.turn, resolvedHeadline, 'alert'));
     }
   }
 
@@ -562,9 +584,26 @@ function applyEffectsInternal(
         break;
       }
       case 'setCapitalName': {
-        state.capitalName = eff.name;
-        state.keyHighlights.push(`Столица переименована: «${eff.name}»`);
-        pushNews(state, makeNews(state.turn, `ОФИЦИАЛЬНО: столица теперь зовётся «${eff.name}»!`, 'alert'));
+        const nationList = content.nations.length > 0 ? content.nations : NATIONS;
+        const defaultCap =
+          (state.nationId
+            ? nationList.find((n) => n.id === state.nationId)?.capitalName
+            : undefined) ?? 'Медиана';
+        const resolvedName = eff.name === '__RESTORE_DEFAULT__' ? defaultCap : eff.name;
+        state.capitalName = resolvedName;
+        if (eff.name === '__RESTORE_DEFAULT__') {
+          state.keyHighlights.push(`Столице возвращено имя: «${resolvedName}»`);
+          pushNews(
+            state,
+            makeNews(state.turn, `ОФИЦИАЛЬНО: столице возвращено имя «${resolvedName}»!`, 'neutral')
+          );
+        } else {
+          state.keyHighlights.push(`Столица переименована: «${resolvedName}»`);
+          pushNews(
+            state,
+            makeNews(state.turn, `ОФИЦИАЛЬНО: столица теперь зовётся «${resolvedName}»!`, 'alert')
+          );
+        }
         break;
       }
       case 'addWorldTag': {
@@ -677,6 +716,15 @@ export function startRun(
   // 3 случайные задачи забега
   const objRoll = pickRunObjectives(prng, 3);
   prng = objRoll.nextPrngState;
+  const initializedObjectives = objRoll.objectives.map((obj) => {
+    if (obj.kind === 'meter_high' && obj.meter) {
+      return {
+        ...obj,
+        progress: Math.min(obj.target, Math.round(startingMeters[obj.meter]))
+      };
+    }
+    return obj;
+  });
 
   const state: GameState = {
     runId: `run_${seed}_${Math.random().toString(36).slice(2, 6)}`,
@@ -714,7 +762,7 @@ export function startRun(
     policiesAppliedThisRun: [],
     crisesSurvivedThisRun: 0,
     openingCardId: null,
-    objectives: objRoll.objectives,
+    objectives: initializedObjectives,
     activeModifiers: [
       {
         modifierId: selectionBuffModifierId,
@@ -859,6 +907,7 @@ export function resolveSwipe(
   // 1. Применить эффекты выбора
   applyEffectsInternal(state, choice.effects, content, currentCard, { events });
   state.patchSoftenNextSwipe = false;
+  state.flags['__MEDIA_STORM_ACTIVE'] = false;
 
   if (events.didTriggerCrisis) {
     pushYearlyHighlight(state, `Кризис: ${events.didTriggerCrisis}`);
@@ -917,6 +966,32 @@ export function resolveSwipe(
       newlyUnlockedLeaders: unlockCheck.newlyUnlocked,
       events
     };
+  }
+
+  // Трофей войны (по флагу из карт кампании) — обрабатываем ДО сброса warTheater
+  if (state.flags['WAR_TROPHY_CLAIMED'] === true) {
+    const enemyId = state.warTheater?.enemyNationId ?? SOUTH_STRAIT_META.id;
+    const isSouthStrait = enemyId === SOUTH_STRAIT_META.id;
+    const nationList = content.nations.length > 0 ? content.nations : NATIONS;
+    const enemyNation = nationList.find((n) => n.id === enemyId);
+    const trophyName = isSouthStrait
+      ? 'Спорный Пролив'
+      : (enemyNation?.territoryName ??
+        `Округ ${state.warTheater?.enemyName ?? SOUTH_STRAIT_META.name}`);
+    if (!state.controlledTerritories.includes(trophyName)) {
+      state.controlledTerritories.push(trophyName);
+      events.didClaimTerritory = trophyName;
+      state.keyHighlights.push(`Присоединена территория: ${trophyName}`);
+      pushNews(
+        state,
+        makeNews(state.turn, `ТРОФЕЙ: ${trophyName} перешёл под наш контроль!`, 'meme')
+      );
+      pushYearlyHighlight(state, `${trophyName} включён в состав державы`);
+    }
+    if (isSouthStrait) {
+      state.straitController = 'player';
+    }
+    state.flags['WAR_TROPHY_CLAIMED'] = false;
   }
 
   // Военный театр (Спорный Пролив)
@@ -1093,6 +1168,16 @@ export function resolveSwipe(
     state.lastDeltas.public = (state.lastDeltas.public ?? 0) - 2;
   }
 
+  // Мягкий дрейф к равновесию (каждый 2-й ход шкалы > 74 остывают на -1)
+  if (state.turn % 2 === 0) {
+    for (const k of METER_KEYS) {
+      if (state.meters[k] > 74) {
+        state.meters[k] -= 1;
+        state.lastDeltas[k] = (state.lastDeltas[k] ?? 0) - 1;
+      }
+    }
+  }
+
   // Проверка крупного сдвига для screen shake
   if (METER_KEYS.some((k) => Math.abs(state.lastDeltas[k] ?? 0) >= 18)) {
     events.bigShift = true;
@@ -1143,11 +1228,17 @@ export function resolveSwipe(
 
   // Проверка созревших отложенных событий (Медиа-шторм при 2+ одновременно)
   const due = state.delayedEvents.filter((ev) => ev.triggerTurn <= state.turn);
-  if (due.length >= 2) {
+  const dueInstant = due.filter((ev) => !ev.payloadCardId && ev.instantEffects);
+  const resolvedPayloads = state.delayedEvents.filter(
+    (ev) => ev.triggerTurn <= state.turn && ev.payloadCardId === currentCard.id
+  );
+  const didFireDueEvent = dueInstant.length > 0 || resolvedPayloads.length > 0;
+  if (due.length >= 2 && didFireDueEvent) {
     events.mediaStorm = true;
+    state.flags['__MEDIA_STORM_ACTIVE'] = true;
     pushNews(
       state,
-      makeNews(state.turn, 'МЕДИА-ШТОРМ! Скандалы наложились друг на друга (×1.35)!', 'alert')
+      makeNews(state.turn, 'МЕДИА-ШТОРМ! Скандалы наложились друг на друга (×1.25)!', 'alert')
     );
   }
   for (const ev of state.delayedEvents) {
@@ -1159,7 +1250,6 @@ export function resolveSwipe(
       }
     }
   }
-  const dueInstant = due.filter((ev) => !ev.payloadCardId && ev.instantEffects);
   for (const ev of dueInstant) {
     if (ev.instantEffects) {
       applyEffectsInternal(state, ev.instantEffects, content, null, { ignoreScaling: true });
@@ -1171,9 +1261,6 @@ export function resolveSwipe(
 
   // Удаляем из очереди только что сыгранную карту или созревшее payload-событие
   state.forcedQueue = state.forcedQueue.filter((id) => id !== currentCard.id);
-  const resolvedPayloads = state.delayedEvents.filter(
-    (ev) => ev.triggerTurn <= state.turn && ev.payloadCardId === currentCard.id
-  );
   if (resolvedPayloads.length > 0) {
     state.delayedEvents = state.delayedEvents.filter(
       (ev) => !resolvedPayloads.includes(ev)
@@ -1432,8 +1519,27 @@ export function activateTrump(
         state.activeModifiers = state.activeModifiers.filter((m) => m !== debuff);
         message = 'Ледяная купель: снят негативный дебафф!';
       } else if (state.currentCardId) {
+        const curCard = content.cardsById[state.currentCardId];
+        if (
+          curCard &&
+          (curCard.kind === 'election' || curCard.kind === 'crisis' || curCard.kind === 'death')
+        ) {
+          return {
+            nextState: prevState,
+            nextMeta: prevMeta,
+            activated: false,
+            message: 'Эту судьбоносную карту нельзя отложить!'
+          };
+        }
         const skipped = state.currentCardId;
         state.lastSeenTurn[skipped] = state.turn;
+        if (curCard?.kind === 'delayed_payoff') {
+          for (const ev of state.delayedEvents) {
+            if (ev.payloadCardId === curCard.id) {
+              ev.triggerTurn = Math.max(ev.triggerTurn, state.turn) + 4;
+            }
+          }
+        }
         const next = pickNextCard(state, content, nextMeta);
         state.currentCardId = next.cardId;
         state.prngState = next.nextPrngState;
@@ -1442,9 +1548,28 @@ export function activateTrump(
       break;
     }
     case 'red_folder_veto': {
+      const curCard = state.currentCardId ? content.cardsById[state.currentCardId] : undefined;
+      if (
+        curCard &&
+        (curCard.kind === 'election' || curCard.kind === 'crisis' || curCard.kind === 'death')
+      ) {
+        return {
+          nextState: prevState,
+          nextMeta: prevMeta,
+          activated: false,
+          message: 'Эту судьбоносную карту нельзя отложить!'
+        };
+      }
       if (state.currentCardId) {
         const skipped = state.currentCardId;
         state.lastSeenTurn[skipped] = state.turn;
+        if (curCard?.kind === 'delayed_payoff') {
+          for (const ev of state.delayedEvents) {
+            if (ev.payloadCardId === curCard.id) {
+              ev.triggerTurn = Math.max(ev.triggerTurn, state.turn) + 4;
+            }
+          }
+        }
         const next = pickNextCard(state, content, nextMeta);
         state.currentCardId = next.cardId;
         state.prngState = next.nextPrngState;
@@ -1558,12 +1683,14 @@ export function performCabinetAction(
       }
       const rel = state.diplomacy[resolvedTargetId];
       rel.score = clamp(rel.score + 1, -3, 3);
-      let endedWar = false;
-      if (state.warTheater?.enemyNationId === resolvedTargetId) {
-        state.flags['AT_WAR'] = false;
-        state.warTheater = null;
-        rel.status = scoreToNeighborStatus(rel.score, false);
-        endedWar = true;
+      const isAtWarWithTarget = state.warTheater?.enemyNationId === resolvedTargetId;
+      if (isAtWarWithTarget && state.warTheater) {
+        state.warTheater.warExhaustion = Math.max(0, state.warTheater.warExhaustion - 20);
+        rel.status = scoreToNeighborStatus(rel.score, true);
+        state.warTheater.battleLog = [
+          'Дипломаты добились передышки (-20% усталости)',
+          ...state.warTheater.battleLog
+        ].slice(0, 6);
       } else {
         rel.status = scoreToNeighborStatus(rel.score, rel.status === 'war');
       }
@@ -1574,8 +1701,8 @@ export function performCabinetAction(
       state.meters.public = clamp(state.meters.public + pubDelta, 5, 95);
       state.lastDeltas.economy = econDelta;
       state.lastDeltas.public = pubDelta;
-      message = endedWar
-        ? `Мирная миссия в ${rel.shortName}: война окончена! (${econDelta} Казна, +${pubDelta} Народ)`
+      message = isAtWarWithTarget
+        ? `Переговорщики в ${rel.shortName}: передышка (-20% усталости, +1 отношения, ${econDelta} Казна, +${pubDelta} Народ)`
         : `Посланец в ${rel.shortName}: отношения +1 (${econDelta} Казна, +${pubDelta} Народ)`;
       break;
     }
@@ -1721,8 +1848,10 @@ export function declareWarOnNation(
       neighborCandidates[Math.floor(pickRoll.value * neighborCandidates.length)];
     affected.score = clamp(affected.score - 1, -3, 3);
     affected.status = scoreToNeighborStatus(affected.score, false);
+    const FEMININE_NATION_IDS = new Set(['nation_mediana', 'nation_mountain']);
+    const condemnedVerb = FEMININE_NATION_IDS.has(affected.nationId) ? 'осудила' : 'осудил';
     state.warTheater.battleLog.push(
-      `${affected.shortName} осудил эскалацию (-1 к отношениям)`
+      `${affected.shortName} ${condemnedVerb} эскалацию (-1 к отношениям)`
     );
   }
 
@@ -1740,7 +1869,13 @@ export function resolveWarOffer(
   action: 'claim_strait' | 'sign_peace' | 'victory_end',
   content: ContentDatabase,
   prevMeta: MetaState
-): { nextState: GameState; nextMeta: MetaState; executed: boolean; message: string } {
+): {
+  nextState: GameState;
+  nextMeta: MetaState;
+  executed: boolean;
+  message: string;
+  newlyUnlockedLeaders?: string[];
+} {
   const state: GameState = structuredClone(prevState);
   const nextMeta: MetaState = structuredClone(prevMeta);
 
@@ -1821,6 +1956,32 @@ export function resolveWarOffer(
         state.keyHighlights.push(`Тяжёлое перемирие с «${enemyName}»`);
         pushNews(state, makeNews(state.turn, `ПЕРЕМИРИЕ: ${message}`, 'alert'));
         pushYearlyHighlight(state, `Тяжёлое перемирие: ${enemyName} (-10 Казна, -8 Народ)`);
+
+        const fatalKey = METER_KEYS.find(
+          (k) => state.meters[k] <= 0 || state.meters[k] >= 100
+        );
+        if (fatalKey) {
+          const endingId = getDeathEndingForMeter(fatalKey, state.meters[fatalKey]);
+          state.endingId = endingId;
+          state.status = 'ended';
+          if (!nextMeta.discoveredEndingIds.includes(endingId)) {
+            nextMeta.discoveredEndingIds.push(endingId);
+            nextMeta.legacyPoints += 25;
+          }
+          nextMeta.legacyPoints += Math.max(5, Math.floor(state.turn / 2));
+          nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
+          recordWorldLegacy(state, nextMeta, content);
+          const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
+          nextMeta.unlockedLeaderIds = unlockCheck.unlockedLeaderIds;
+          return {
+            nextState: state,
+            nextMeta,
+            executed: true,
+            message: `${message} Кабинет не выдержал удара!`,
+            newlyUnlockedLeaders: unlockCheck.newlyUnlocked
+          };
+        }
+
         return { nextState: state, nextMeta, executed: true, message };
       }
 
@@ -1869,7 +2030,13 @@ export function resolveWarOffer(
       nextMeta.unlockedLeaderIds = unlockCheck.unlockedLeaderIds;
       state.lastShiftId += 1;
       const message = `Военная победа! ${trophyName} навсегда под нашим контролем.`;
-      return { nextState: state, nextMeta, executed: true, message };
+      return {
+        nextState: state,
+        nextMeta,
+        executed: true,
+        message,
+        newlyUnlockedLeaders: unlockCheck.newlyUnlocked
+      };
     }
   }
 }

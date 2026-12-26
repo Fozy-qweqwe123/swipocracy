@@ -56,7 +56,7 @@ export const SECRET_OPS_CARDS: Card[] = [
   },
   {
     id: 'card_ops_mole_polygraph',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_general_gromov',
     substituteCharacterId: 'char_vitalik',
     chapterIds: ['*'],
@@ -90,7 +90,7 @@ export const SECRET_OPS_CARDS: Card[] = [
   },
   {
     id: 'card_ops_mole_disinfo',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_pavel_cipher',
     substituteCharacterId: 'char_alisa',
     chapterIds: ['*'],
@@ -106,6 +106,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'MOLE_BAIT', value: 'south' },
+        { type: 'addModifier', modifierId: 'mod_media_fog' },
         { type: 'meter', deltas: { security: 6, economy: -6 } }
       ],
       nextCardId: 'card_ops_mole_choice',
@@ -126,7 +127,7 @@ export const SECRET_OPS_CARDS: Card[] = [
   },
   {
     id: 'card_ops_mole_choice',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_vladimir_derzhavin',
     substituteCharacterId: 'char_vitalik',
     chapterIds: ['*'],
@@ -268,7 +269,7 @@ export const SECRET_OPS_CARDS: Card[] = [
   },
   {
     id: 'card_ops_cable_sub',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_general_gromov',
     substituteCharacterId: 'char_vitalik',
     chapterIds: ['*'],
@@ -302,7 +303,7 @@ export const SECRET_OPS_CARDS: Card[] = [
   },
   {
     id: 'card_ops_cable_response',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_ekaterina_censor',
     substituteCharacterId: 'char_alisa',
     chapterIds: ['*'],
@@ -434,7 +435,7 @@ export const SECRET_OPS_CARDS: Card[] = [
   },
   {
     id: 'card_ops_arctic_deal',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_chairman_wei',
     substituteCharacterId: 'char_alisa',
     chapterIds: ['*'],
@@ -631,25 +632,25 @@ export const SECRET_OPS_CARDS: Card[] = [
     tags: ['deepfake', 'foreign', 'scandal'],
     deepfakeArtifact: 'accessory_glitch',
     deepfakeHintText: 'Шифр: красный галстук Голда мерцает пикселями на каждом вдохе!',
-    isDeepfakeTrapSide: 'right',
+    isDeepfakeTrapSide: 'left',
     minTurn: 19,
     cooldownTurns: 24,
     weight: 68,
     prompt:
       '«Слушайте сюда! Даю два часа, чтобы обнулить пошлины и перевести залог в криптофонд — иначе тарифы 300%!»',
     left: {
-      label: 'Отклонить фальшивый ультиматум',
-      tone: 'diplomatic',
-      emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 10, economy: 8, public: 6 }, ignoreScaling: true }],
-      outcomeTicker: 'ДИПФЕЙК ВСКРЫТ! Голд открестился от ролика в своём блоге.'
-    },
-    right: {
       label: 'Обнулить пошлины от греха',
       tone: 'cynical',
       emotion: 'shock',
       effects: [{ type: 'meter', deltas: { economy: -20, public: -12 }, ignoreScaling: true }],
       outcomeTicker: 'КАТАСТРОФА: казна подарила скидку авторам нейросетевого пранка!'
+    },
+    right: {
+      label: 'Отклонить фальшивый ультиматум',
+      tone: 'diplomatic',
+      emotion: 'approve',
+      effects: [{ type: 'meter', deltas: { tech: 10, economy: 8, public: 6 }, ignoreScaling: true }],
+      outcomeTicker: 'ДИПФЕЙК ВСКРЫТ! Голд открестился от ролика в своём блоге.'
     }
   },
 

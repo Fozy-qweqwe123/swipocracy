@@ -131,6 +131,73 @@
     inset -3px 0 14px rgba(229, 83, 106, 0.28);
 }
 
+@keyframes deepfakeEyeBand {
+  0%,
+  78%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.28;
+  }
+  82% {
+    transform: translateX(4px);
+    opacity: 0.85;
+  }
+  88% {
+    transform: translateX(-4px);
+    opacity: 0.72;
+  }
+}
+
+.deepfake-eye-band {
+  animation: deepfakeEyeBand 2.6s steps(2, end) infinite;
+}
+
+@keyframes deepfakeScanTear {
+  0%,
+  70%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.22;
+  }
+  76% {
+    transform: translateX(-6px);
+    opacity: 0.78;
+  }
+  82% {
+    transform: translateX(5px);
+    opacity: 0.65;
+  }
+}
+
+.deepfake-scan-tear {
+  animation: deepfakeScanTear 2.4s steps(2, end) infinite;
+}
+
+@keyframes deepfakeBlockGlitch {
+  0%,
+  64%,
+  100% {
+    opacity: 0.18;
+    transform: translate3d(0, 0, 0);
+  }
+  68% {
+    opacity: 0.92;
+    transform: translate3d(3px, -1px, 0);
+  }
+  72% {
+    opacity: 0.55;
+    transform: translate3d(-4px, 1px, 0);
+  }
+  76% {
+    opacity: 0.88;
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.deepfake-block-glitch {
+  animation: deepfakeBlockGlitch 1.9s steps(2, end) infinite;
+}
+
 @keyframes screenShake {
   0%,
   100% {

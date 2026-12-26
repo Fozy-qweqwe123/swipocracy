@@ -89,15 +89,54 @@ export function PortraitView({
         />
       )}
 
-      {/* Деликатные визуальные аномалии дипфейков (Глава III+ и Self-Deepfake) */}
+      {/* Дифференцированные визуальные аномалии дипфейков (Глава III+ и Self-Deepfake) */}
       {!silhouette && deepfakeArtifact && (
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 deepfake-rgb-shift" />
-          <div className="absolute top-[28%] left-0 right-0 h-[2px] bg-[#4BBFE0]/60 deepfake-jitter" />
-          <div
-            className="absolute top-[62%] left-0 right-0 h-[1.5px] bg-[#E5536A]/55 deepfake-jitter"
-            style={{ animationDelay: '0.8s' }}
-          />
+          {deepfakeArtifact === 'eye_mismatch' && (
+            <>
+              <div
+                className="absolute top-[24%] left-0 right-0 h-[16%] deepfake-eye-band"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(75,191,224,0.22) 0%, rgba(75,191,224,0.06) 44%, rgba(229,83,106,0.06) 56%, rgba(229,83,106,0.24) 100%)',
+                  borderTop: '1px solid rgba(75,191,224,0.48)',
+                  borderBottom: '1px solid rgba(229,83,106,0.48)',
+                  boxShadow:
+                    'inset 5px 0 12px rgba(75,191,224,0.34), inset -5px 0 12px rgba(229,83,106,0.34)'
+                }}
+              />
+              <div className="absolute top-[31%] left-0 right-0 h-[2px] bg-[#4BBFE0]/65 deepfake-jitter" />
+            </>
+          )}
+          {deepfakeArtifact === 'extra_finger' && (
+            <>
+              <div
+                className="absolute top-[66%] left-0 right-0 h-[18%] deepfake-scan-tear"
+                style={{
+                  background:
+                    'repeating-linear-gradient(to bottom, rgba(229,83,106,0.16) 0px, rgba(229,83,106,0.16) 2px, transparent 2px, transparent 6px)',
+                  borderTop: '1.5px solid rgba(229,83,106,0.5)',
+                  borderBottom: '1px solid rgba(75,191,224,0.4)'
+                }}
+              />
+              <div
+                className="absolute top-[74%] left-0 right-0 h-[3px] bg-[#E5536A]/65 deepfake-jitter"
+                style={{ animationDelay: '0.35s' }}
+              />
+            </>
+          )}
+          {deepfakeArtifact === 'accessory_glitch' && (
+            <div
+              className="absolute top-[44%] right-[16%] w-8 h-5 rounded-[3px] deepfake-block-glitch"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(75,191,224,0.45) 0%, rgba(230,184,92,0.5) 55%, rgba(229,83,106,0.35) 100%)',
+                border: '1px solid rgba(75,191,224,0.85)',
+                boxShadow:
+                  '2px 0 0 rgba(230,184,92,0.65), -2px 0 0 rgba(75,191,224,0.65), 0 0 10px rgba(75,191,224,0.35)'
+              }}
+            />
+          )}
           {revealDeepfakeLabel && (
             <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-[#141218]/85 border border-[#E5536A]/75 text-[9.5px] font-ui font-semibold tracking-wider text-[#FF889A] deepfake-blink">
               {deepfakeArtifact === 'extra_finger'

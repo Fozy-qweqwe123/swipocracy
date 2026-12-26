@@ -172,12 +172,8 @@ export function App() {
 
       {/* Всплывающий тост событий */}
       {lastToast && !activeCutscene && (
-        <div
-          className={`pointer-events-none fixed sm:absolute left-3.5 right-3.5 z-50 flex justify-center ${
-            gameState?.warTheater ? 'top-[176px]' : 'top-[122px]'
-          }`}
-        >
-          <div className="px-3 py-1.5 rounded-2xl bg-[#1C1824]/95 border border-[#E6B85C]/60 shadow-2xl backdrop-blur-md font-ui text-[10.5px] leading-snug font-semibold text-[#E6B85C] text-center max-w-[320px]">
+        <div className="pointer-events-none fixed sm:absolute left-2 right-2 top-[132px] z-50 flex justify-center">
+          <div className="py-1 px-3 rounded-full bg-[#1C1824]/95 border border-[#E6B85C]/60 shadow-2xl backdrop-blur-md font-ui text-[10.5px] leading-tight font-semibold text-[#E6B85C] text-center truncate max-w-[92%]">
             {lastToast}
           </div>
         </div>

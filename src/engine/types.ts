@@ -31,6 +31,7 @@ export interface NationConfig {
   accentHex: string;
   secondaryHex: string;
   emblemIcon: NationEmblem;
+  crestUrl?: string;
   defaultLeaderId: string;
   doctrineName: string;
   doctrineDescription: string;
@@ -220,7 +221,7 @@ export interface Character {
   initialLoyalty: number;
   allySaveConfig?: {
     triggerMeter: MeterKey;
-    triggerEdge: 'low' | 'high';
+    triggerEdge: 'low' | 'high' | 'both';
     restoreTo: number;
     costEffects: Effect[];
     headline: string;

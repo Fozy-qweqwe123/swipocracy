@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface PhoneShellProps {
   children: ReactNode;
@@ -16,6 +16,15 @@ export function PhoneShell({
   isCrisis = false
 }: PhoneShellProps) {
   const glowColor = isCrisis ? '#E5536A' : chapterAccentHex;
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el || shakeKey <= 0) return;
+    el.classList.remove('shake-once');
+    void el.offsetWidth;
+    el.classList.add('shake-once');
+  }, [shakeKey]);
 
   return (
     <div className="min-h-[100dvh] w-full bg-[#0E0C12] flex flex-col items-center justify-center relative overflow-hidden">
@@ -29,10 +38,8 @@ export function PhoneShell({
 
       {/* Контейнер 9:16 */}
       <div
-        key={shakeKey > 0 ? `shake-${shakeKey}` : 'shell'}
-        className={`relative w-full h-[100dvh] sm:h-[min(94dvh,860px)] sm:max-w-[430px] sm:rounded-[34px] sm:border sm:border-[#E6B85C]/25 sm:shadow-[0_28px_90px_rgba(0,0,0,0.85)] bg-gradient-to-b from-[#1D1926] via-[#15121B] to-[#110F16] flex flex-col overflow-hidden ${
-          shakeKey > 0 ? 'shake-once' : ''
-        }`}
+        ref={shellRef}
+        className="relative w-full h-[100dvh] sm:h-[min(94dvh,860px)] sm:max-w-[430px] sm:rounded-[34px] sm:border sm:border-[#E6B85C]/25 sm:shadow-[0_28px_90px_rgba(0,0,0,0.85)] bg-gradient-to-b from-[#1D1926] via-[#15121B] to-[#110F16] flex flex-col overflow-hidden"
         style={{
           paddingTop: 'env(safe-area-inset-top)',
           paddingBottom: 'env(safe-area-inset-bottom)'

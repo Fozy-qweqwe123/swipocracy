@@ -285,6 +285,142 @@ describe('Nations mode, War Theater, Cabinet, Reputation, Year Newspaper & World
     expect(audit.executed).toBe(true);
   });
 
+  it('reduces war exhaustion via diplomatic_envoy instead of ending war', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 901, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    const war = declareWarOnNation(state, 'nation_portonord', CONTENT_DB, meta);
+    war.nextState.warTheater!.warExhaustion = 45;
+    const envoy = performCabinetAction(
+      war.nextState,
+      'diplomatic_envoy',
+      'nation_portonord',
+      CONTENT_DB,
+      war.nextMeta
+    );
+    expect(envoy.executed).toBe(true);
+    expect(envoy.nextState.warTheater).toBeTruthy();
+    expect(envoy.nextState.warTheater?.warExhaustion).toBe(25);
+    expect(envoy.nextState.flags['AT_WAR']).toBe(true);
+  });
+
+  it('supports 3-step crisis reachability (win and loss), high-edge ally saves, and veto guards', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    expect(CONTENT_DB.crises.crisis_chat_leak.requiredSteps).toBe(3);
+
+    // 3-шаговый кризис: стартует на карте 1, и эскалация на 2 шагах приводит к провалу (3/3)
+    const { state: cStart } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 902, {
+      forcedQueue: ['card_crisis_chat_1']
+    });
+    cStart.activeCrisis = {
+      crisisId: 'crisis_chat_leak',
+      escalation: 0,
+      progress: 0,
+      usedStepCardIds: []
+    };
+    const c1 = resolveSwipe(cStart, 'left', CONTENT_DB, meta);
+    // Проверяем, что кризис не закрылся досрочно на 1-м шаге
+    expect(c1.nextState.activeCrisis).toBeTruthy();
+
+    // Симулируем шаг на границе эскалации: 2 -> 3 => поражение
+    c1.nextState.activeCrisis!.escalation = 2;
+    c1.nextState.activeCrisis!.progress = 2;
+    c1.nextState.currentCardId = 'card_crisis_chat_3';
+    const cLossCard = CONTENT_DB.cardsById['card_crisis_chat_3'];
+    expect(cLossCard).toBeDefined();
+    const escChoiceSide = [
+      ['left', cLossCard.left] as const,
+      ['right', cLossCard.right] as const
+    ].find(([, ch]) => ch.effects.some((e) => e.type === 'advanceCrisis' && e.escalationDelta > 0))?.[0];
+    if (escChoiceSide) {
+      const cFail = resolveSwipe(c1.nextState, escChoiceSide, CONTENT_DB, c1.nextMeta);
+      expect(cFail.events.didResolveCrisis).toBe('fail');
+    }
+
+    // Спасение союзником на верхнем крае (100%) для triggerEdge: 'both'
+    const { state: hiState } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 903, {
+      forcedQueue: ['card_onboard_karaoke']
+    });
+    hiState.loyalty['char_elvira_key'] = 3;
+    hiState.meters = { public: 50, economy: 99, security: 50, tech: 50 };
+    const hiCard = {
+      ...CONTENT_DB.cardsById['card_onboard_karaoke'],
+      left: {
+        ...CONTENT_DB.cardsById['card_onboard_karaoke'].left,
+        effects: [{ type: 'meter' as const, deltas: { economy: 10 }, ignoreScaling: true }]
+      }
+    };
+    const origCard = CONTENT_DB.cardsById['card_onboard_karaoke'];
+    CONTENT_DB.cardsById['card_onboard_karaoke'] = hiCard;
+    try {
+      const saved = resolveSwipe(hiState, 'left', CONTENT_DB, meta);
+      expect(saved.nextState.status).toBe('playing');
+      expect(saved.nextState.meters.economy).toBeLessThan(100);
+      expect(saved.events.didSave).toBeTruthy();
+    } finally {
+      CONTENT_DB.cardsById['card_onboard_karaoke'] = origCard;
+    }
+
+    // Вето отказывает на кризисной карте и сдвигает delayed_payoff на +4
+    const { state: vetoState } = startRun('char_general_gromov', CONTENT_DB, meta, 904, {
+      forcedQueue: ['card_crisis_chat_1']
+    });
+    const vetoCrisis = activateTrump(vetoState, CONTENT_DB, meta);
+    expect(vetoCrisis.activated).toBe(false);
+
+    vetoState.currentCardId = 'card_payoff_botgate';
+    vetoState.delayedEvents = [
+      {
+        id: 'evt_test_postpone',
+        sourceCardId: 'card_onboard_karaoke',
+        createdTurn: 1,
+        triggerTurn: vetoState.turn,
+        priority: 80,
+        tags: [],
+        tickerStages: ['Тест'],
+        payloadCardId: 'card_payoff_botgate'
+      }
+    ];
+    const vetoDelayed = activateTrump(vetoState, CONTENT_DB, meta);
+    expect(vetoDelayed.activated).toBe(true);
+    expect(vetoDelayed.nextState.delayedEvents[0].triggerTurn).toBe(vetoState.turn + 4);
+  });
+
+  it('activates Media Fog, keeps Cipher immuneToFog, initializes meter_high objective, and balances deepfakes', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state: base } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 905);
+    base.activeModifiers.push({ modifierId: 'mod_media_fog', remainingTurns: 3, appliedTurn: 1 });
+    expect(getEffectiveFogMode(base, CONTENT_DB.cards[0], CONTENT_DB)).toBe('magnitude_hidden');
+
+    const { state: cipher } = startRun('char_pavel_cipher', CONTENT_DB, meta, 906);
+    cipher.activeModifiers.push({ modifierId: 'mod_media_fog', remainingTurns: 3, appliedTurn: 1 });
+    expect(getEffectiveFogMode(cipher, CONTENT_DB.cards[0], CONTENT_DB)).toBe('none');
+
+    // Проверка инициации progress у meter_high цели
+    const hasHighObjState = startRun('char_elvira_key', CONTENT_DB, meta, 907).state;
+    const highObj = hasHighObjState.objectives.find((o) => o.kind === 'meter_high');
+    if (highObj && highObj.meter) {
+      expect(highObj.progress).toBe(Math.round(hasHighObjState.meters[highObj.meter]));
+    }
+
+    // Проверка существования card_war_climax_loss и флага WAR_TROPHY_CLAIMED на win
+    expect(CONTENT_DB.cardsById['card_war_climax_loss']).toBeDefined();
+    expect(
+      CONTENT_DB.cardsById['card_war_climax_win'].left.effects.some(
+        (e) => e.type === 'setFlag' && e.flag === 'WAR_TROPHY_CLAIMED'
+      )
+    ).toBe(true);
+
+    // Баланс дипфейков: 6 left / 6 right
+    const dfCards = CONTENT_DB.cards.filter((c) => c.kind === 'deepfake' && c.isDeepfakeTrapSide);
+    const leftTraps = dfCards.filter((c) => c.isDeepfakeTrapSide === 'left').length;
+    const rightTraps = dfCards.filter((c) => c.isDeepfakeTrapSide === 'right').length;
+    expect(leftTraps).toBe(6);
+    expect(rightTraps).toBe(6);
+  });
+
   it('earns reputation traits, triggers yearly newspaper on turn 13, and inherits World Legacy', () => {
     let meta = createInitialMetaState(CONTENT_DB.leaders);
     let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 404, {

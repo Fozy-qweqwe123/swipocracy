@@ -247,6 +247,17 @@ export const MODIFIERS: Record<string, Modifier> = {
     durationTurns: 3,
     fogOverride: 'sign_revealed'
   },
+  mod_media_fog: {
+    id: 'mod_media_fog',
+    name: 'Туман Медиа',
+    shortLabel: 'ТУМАН',
+    description: 'Правда утонула в шуме: сила последствий на шкалах скрыта.',
+    kind: 'debuff',
+    icon: 'eye',
+    accentHex: '#B48CE8',
+    durationTurns: 4,
+    fogOverride: 'magnitude_hidden'
+  },
   mod_disputed_mandate: {
     id: 'mod_disputed_mandate',
     name: 'Спорный мандат',
@@ -255,7 +266,8 @@ export const MODIFIERS: Record<string, Modifier> = {
     kind: 'debuff',
     icon: 'alert',
     accentHex: '#E5536A',
-    durationTurns: 18
+    durationTurns: 18,
+    fogOverride: 'magnitude_hidden'
   },
   mod_martial_law: {
     id: 'mod_martial_law',

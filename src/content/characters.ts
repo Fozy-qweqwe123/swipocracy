@@ -27,7 +27,7 @@ export const CHARACTERS: Record<string, Character> = {
     allyCardId: 'card_ally_derzhavin',
     allySaveConfig: {
       triggerMeter: 'security',
-      triggerEdge: 'low',
+      triggerEdge: 'both',
       restoreTo: 24,
       costEffects: [{ type: 'meter', deltas: { public: -10 }, ignoreScaling: true }],
       headline: 'Владимир Державин провёл экстренную «Прямую линию» — порядок восстановлен!'
@@ -48,7 +48,7 @@ export const CHARACTERS: Record<string, Character> = {
     allyCardId: 'card_ally_cipher',
     allySaveConfig: {
       triggerMeter: 'tech',
-      triggerEdge: 'low',
+      triggerEdge: 'both',
       restoreTo: 20,
       costEffects: [{ type: 'meter', deltas: { security: -10 }, ignoreScaling: true }],
       headline: 'Павел Шифр поднял децентрализованные зеркала — страна снова в сети!'
@@ -126,7 +126,7 @@ export const CHARACTERS: Record<string, Character> = {
     allyCardId: 'card_ally_key',
     allySaveConfig: {
       triggerMeter: 'economy',
-      triggerEdge: 'low',
+      triggerEdge: 'both',
       restoreTo: 22,
       costEffects: [{ type: 'meter', deltas: { public: -12 }, ignoreScaling: true }],
       headline: 'Эльвира Ключ вышла с брошью «Спасательный круг» и удержала курс валюты!'
@@ -253,7 +253,7 @@ export const CHARACTERS: Record<string, Character> = {
     allyCardId: 'card_ally_oracle',
     allySaveConfig: {
       triggerMeter: 'tech',
-      triggerEdge: 'low',
+      triggerEdge: 'both',
       restoreTo: 22,
       costEffects: [{ type: 'meter', deltas: { public: -8 }, ignoreScaling: true }],
       headline: 'Сэмми Оракул запустил резервный кластер — связь и карты спасены!'
@@ -274,7 +274,7 @@ export const CHARACTERS: Record<string, Character> = {
     betrayalCardId: 'card_betray_nord',
     allySaveConfig: {
       triggerMeter: 'public',
-      triggerEdge: 'low',
+      triggerEdge: 'both',
       restoreTo: 22,
       costEffects: [{ type: 'meter', deltas: { economy: -10 }, ignoreScaling: true }],
       headline: 'Фрейя Норд остановила марш протеста и призвала дать тебе второй шанс!'

@@ -610,11 +610,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Обойдёмся без коньков',
+      tone: 'diplomatic',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { security: 5, economy: 4, public: -5 } }]
     },
     right: {
       label: 'Забить восемь шайб!',
+      tone: 'populist',
       emotion: 'smug',
       effects: [
         { type: 'meter', deltas: { public: 8, security: 8, tech: -6 } },
@@ -633,11 +635,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Написать сухое письмо',
+      tone: 'diplomatic',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { security: 6, public: -5 } }]
     },
     right: {
       label: 'Фотка в проруби!',
+      tone: 'populist',
       emotion: 'smug',
       effects: [
         { type: 'meter', deltas: { public: 10, tech: 6, security: -8 } },
@@ -656,11 +660,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Оставьте обычный русский',
+      tone: 'diplomatic',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { security: 6, public: 2, tech: -5 } }]
     },
     right: {
       label: 'Подписать первый эмодзи-указ!',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { public: 8, tech: 8, security: -8 } }]
     }
@@ -676,11 +682,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Министр занят бюджетом',
+      tone: 'cynical',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { economy: 6, public: -6 } }]
     },
     right: {
       label: 'Засекай 10 минут!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 12, economy: -4, security: -6 } }]
     }
@@ -696,11 +704,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Люди любят музыку и погоду',
+      tone: 'populist',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { public: 6, tech: 6, security: -7 } }]
     },
     right: {
       label: 'Надёжность важнее плейлиста!',
+      tone: 'hawk',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { security: 10, tech: -10, public: -4 } }]
     }
@@ -716,11 +726,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: '«Золотая птица»',
+      tone: 'diplomatic',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 8, economy: 4, security: -4 } }]
     },
     right: {
       label: '«Красный леопард»',
+      tone: 'hawk',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { economy: 10, security: 4, public: -8 } }]
     }
@@ -736,11 +748,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Пусть сами выбирают контент',
+      tone: 'tech',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { tech: 6, public: 4, security: -6 } }]
     },
     right: {
       label: 'Поддержать золотую классику',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 8, security: 6, tech: -6 } }]
     }
@@ -756,11 +770,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Земля не продаётся!',
+      tone: 'hawk',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { public: 10, security: 6, economy: -8 } }]
     },
     right: {
       label: 'Сдать в аренду на 50 лет',
+      tone: 'cynical',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { economy: 14, public: -8, security: -6 } }]
     }
@@ -776,6 +792,7 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Панд берём без скидки!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [
         { type: 'meter', deltas: { public: 10, economy: -6 } },
@@ -784,6 +801,7 @@ export const CORE_CARDS: Card[] = [
     },
     right: {
       label: 'Панды + скидка — подписываем',
+      tone: 'diplomatic',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { public: 12, economy: -10, security: 4 } }]
     }
@@ -799,11 +817,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Сны должны быть бесплатными!',
+      tone: 'populist',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { public: 6, security: 4, tech: -5 } }]
     },
     right: {
       label: 'Одобрить Сны-Плюс',
+      tone: 'tech',
       emotion: 'smug',
       effects: [{ type: 'meter', deltas: { economy: 10, tech: 10, public: -10 } }]
     }
@@ -819,11 +839,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Министрам в дождь неловко',
+      tone: 'cynical',
       emotion: 'reject',
       effects: [{ type: 'meter', deltas: { security: 6, economy: 4, public: -6 } }]
     },
     right: {
       label: 'Всех чиновников на велики!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 12, economy: 6, security: -8 } }]
     }
@@ -839,11 +861,13 @@ export const CORE_CARDS: Card[] = [
     weight: 45,
     left: {
       label: 'Лучше без саморазоблачений',
+      tone: 'cynical',
       emotion: 'neutral',
       effects: [{ type: 'meter', deltas: { security: 6, public: -4 } }]
     },
     right: {
       label: 'Ставь микрофоны!',
+      tone: 'populist',
       emotion: 'approve',
       effects: [{ type: 'meter', deltas: { public: 10, tech: 4, security: -6 } }]
     }

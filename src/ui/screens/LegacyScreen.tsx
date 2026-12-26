@@ -76,7 +76,10 @@ export function LegacyScreen() {
                 {leaderChar.name} · «{epochTitle}»
               </p>
               <p className="font-ui text-[10px] text-[#E6B85C] mt-0.5">
-                {nation ? `${nation.shortName} · ` : ''}Столица: {gameState.capitalName}
+                {nation ? nation.shortName : ''}
+                {!nation || !nation.name.includes(gameState.capitalName)
+                  ? `${nation ? ' · ' : ''}Столица: ${gameState.capitalName}`
+                  : ''}
               </p>
               {(activeTraits.length > 0 || territories.length > 0) && (
                 <div className="flex flex-wrap gap-1 mt-1.5">

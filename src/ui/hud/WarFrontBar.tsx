@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { WarTheaterState } from '../../engine/types';
 
 export interface WarFrontBarProps {
@@ -13,6 +14,7 @@ export function WarFrontBar({
   onOfferPeace,
   onOpenMap
 }: WarFrontBarProps) {
+  const [showExhaustionTip, setShowExhaustionTip] = useState(false);
   const clampedFront = Math.max(-3, Math.min(3, Math.round(warTheater.frontline)));
   const frontLabel = `${clampedFront > 0 ? '+' : ''}${clampedFront}`;
   const isDecisiveWin = clampedFront >= 3;
@@ -83,9 +85,15 @@ export function WarFrontBar({
         {leftArea}
 
         <div className="flex items-center gap-1 shrink-0">
-          <span className="font-ui text-[9px] font-semibold text-[#F6F2EA]/80 whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => setShowExhaustionTip((v) => !v)}
+            aria-expanded={showExhaustionTip}
+            title="Пояснение об усталости от войны"
+            className="font-ui text-[9px] font-semibold text-[#F6F2EA]/85 hover:text-[#E6B85C] underline decoration-dotted decoration-[#F6F2EA]/40 underline-offset-2 whitespace-nowrap cursor-pointer bg-transparent border-0 p-0"
+          >
             Уст. {warTheater.warExhaustion}%
-          </span>
+          </button>
 
           {isDecisiveWin ? (
             <span className="px-1.5 py-0.5 rounded-full bg-[#E6B85C]/20 border border-[#E6B85C]/65 font-ui text-[9px] font-bold text-[#E6B85C] whitespace-nowrap">
@@ -114,6 +122,23 @@ export function WarFrontBar({
           )}
         </div>
       </div>
+
+      {/* Пояснение про усталость от войны по клику на «Уст. XX%» */}
+      {showExhaustionTip && (
+        <div className="mt-1.5 pt-1.5 border-t border-[#F6F2EA]/12 flex items-start justify-between gap-2">
+          <p className="font-body text-[10px] text-[#E6DFD3]/88 leading-[1.3]">
+            От 75% усталости тыл теряет −2 Народ и −2 Казны/мес. · Делегация в Совете снимает −20%.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowExhaustionTip(false)}
+            aria-label="Скрыть пояснение"
+            className="text-[#A39BAE] hover:text-[#F6F2EA] text-[10px] leading-none px-1 cursor-pointer shrink-0 bg-transparent border-0"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Вторая строка только при решающем перевесе (+3), чтобы две кнопки не обрезались на 360px */}
       {isDecisiveWin && (

@@ -812,6 +812,7 @@ export const WARFARE_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'meter', deltas: { public: 12, economy: 10, security: 8 }, ignoreScaling: true },
+        { type: 'setFlag', flag: 'WAR_TROPHY_CLAIMED', value: true },
         { type: 'setFlag', flag: 'AT_WAR', value: false },
         { type: 'removeModifier', modifierId: 'mod_martial_law' },
         { type: 'addModifier', modifierId: 'mod_peace_treaty', durationOverride: 10 }
@@ -831,14 +832,14 @@ export const WARFARE_CARDS: Card[] = [
   },
   {
     id: 'card_war_climax_loss',
-    kind: 'story',
+    kind: 'delayed_payoff',
     characterId: 'char_general_gromov',
     substituteCharacterId: 'char_vitalik',
     chapterIds: ['*'],
-    tags: ['war', 'military', 'diplomacy'],
+    tags: ['war', 'military'],
     prompt:
-      '«Фронт выдохся, казна на нуле, а флот соседа уже у маяка. Выпрашиваем тяжёлое перемирие или подписываем капитуляцию?»',
-    weight: 50,
+      '«Фронт выдохся, казна пустеет, а флот соседа уже у маяка. Подписываем горькую капитуляцию или держим оборону из последних сил?»',
+    weight: 1,
     oncePerRun: true,
     urgent: true,
     conditions: [
@@ -846,25 +847,24 @@ export const WARFARE_CARDS: Card[] = [
       { type: 'flag', flag: 'AT_WAR', expected: true }
     ],
     left: {
-      label: 'Тяжёлое перемирие и уступки',
+      label: 'Подписать капитуляцию',
       tone: 'diplomatic',
-      emotion: 'reject',
-      effects: [
-        { type: 'meter', deltas: { security: -12, public: -10, economy: -8 }, ignoreScaling: true },
-        { type: 'setFlag', flag: 'AT_WAR', value: false },
-        { type: 'removeModifier', modifierId: 'mod_martial_law' }
-      ],
-      outcomeTicker: 'Кресло удержали, но за пролив придётся платить вдвойне.'
-    },
-    right: {
-      label: 'Подписать мир под диктовку',
-      tone: 'cynical',
       emotion: 'shock',
       effects: [
         { type: 'unlockMeta', kind: 'ending', id: 'war_defeat' },
         { type: 'endRun', endingId: 'war_defeat', isVictory: false }
       ],
       outcomeTicker: 'Кампания проиграна — перо дрогнуло над договором.'
+    },
+    right: {
+      label: 'Экстренная мобилизация!',
+      tone: 'hawk',
+      emotion: 'reject',
+      effects: [
+        { type: 'meter', deltas: { economy: -14, public: -12, security: 10 }, ignoreScaling: true },
+        { type: 'newsTicker', headline: 'Объявлена экстренная оборона: фронт держится из последних сил!', tone: 'alert' }
+      ],
+      outcomeTicker: 'Последний резерв брошен к проливу — тыл стонет, но держится.'
     }
   },
 

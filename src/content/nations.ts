@@ -1,4 +1,5 @@
 import type { NationConfig, NeighborStatus } from '../engine/types';
+import { assetUrl } from '../utils/assetUrl';
 
 export const SOUTH_STRAIT_META = {
   id: 'nation_south_strait',
@@ -27,6 +28,7 @@ export const NATIONS: NationConfig[] = [
     accentHex: '#E6B85C',
     secondaryHex: '#E5536A',
     emblemIcon: 'crown',
+    crestUrl: assetUrl('sprites/nations/nation_mediana.jpg'),
     defaultLeaderId: 'char_vladimir_derzhavin',
     doctrineName: 'Вертикаль власти',
     doctrineDescription: '-30% штрафов от внешних конфликтов, торговли и кризисов.',
@@ -54,6 +56,7 @@ export const NATIONS: NationConfig[] = [
     accentHex: '#E6B85C',
     secondaryHex: '#3EC98A',
     emblemIcon: 'horse',
+    crestUrl: assetUrl('sprites/nations/nation_steppe.jpg'),
     defaultLeaderId: 'char_elvira_key',
     doctrineName: 'Сигнал брошкой',
     doctrineDescription: 'Всегда видит ↑/↓ для Казны; падения Казны ослаблены на 25%.',
@@ -81,6 +84,7 @@ export const NATIONS: NationConfig[] = [
     accentHex: '#4BBFE0',
     secondaryHex: '#3EC98A',
     emblemIcon: 'anchor',
+    crestUrl: assetUrl('sprites/nations/nation_portonord.jpg'),
     defaultLeaderId: 'char_pavel_cipher',
     doctrineName: 'Сквозное шифрование',
     doctrineDescription: 'Иммунитет к Туману Медиа; доп. подсказка и ×2 бонус за дипфейки.',
@@ -108,6 +112,7 @@ export const NATIONS: NationConfig[] = [
     accentHex: '#E5536A',
     secondaryHex: '#E6B85C',
     emblemIcon: 'mountain',
+    crestUrl: assetUrl('sprites/nations/nation_mountain.jpg'),
     defaultLeaderId: 'char_general_gromov',
     doctrineName: 'Режим тишины',
     doctrineDescription: 'Штрафы от бунтов, утечек и дипфейков -40%; силовой порог Выборов 55.',
@@ -135,6 +140,7 @@ export const NATIONS: NationConfig[] = [
     accentHex: '#E88D5C',
     secondaryHex: '#E6B85C',
     emblemIcon: 'dragon',
+    crestUrl: assetUrl('sprites/nations/nation_east_dragon.jpg'),
     defaultLeaderId: 'char_chairman_wei',
     doctrineName: 'Стратегия на 100 лет',
     doctrineDescription: 'Все Указы действуют на +3 хода дольше; Кризисы выдерживают 4 эскалации.',
@@ -162,6 +168,7 @@ export const NATIONS: NationConfig[] = [
     accentHex: '#4BBFE0',
     secondaryHex: '#E6B85C',
     emblemIcon: 'eagle',
+    crestUrl: assetUrl('sprites/nations/nation_west_bloc.jpg'),
     defaultLeaderId: 'char_ronald_gold',
     doctrineName: 'Искусство Сделки',
     doctrineDescription: '+25% к плюсам Казны; торговые конфликты не бьют по Народу при выборе.',

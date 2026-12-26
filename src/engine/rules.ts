@@ -69,6 +69,8 @@ export function computeEffectiveDeltas(
   const volMult = ignoreScaling ? 1.0 : getVolatilityMultiplier(state.turn);
   const chapterMult = ignoreScaling ? 1.0 : (chapter?.baseVolatilityMultiplier ?? 1.0);
   const softenMult = state.patchSoftenNextSwipe ? 0.5 : 1.0;
+  const mediaStormMult =
+    !ignoreScaling && state.flags['__MEDIA_STORM_ACTIVE'] === true ? 1.25 : 1.0;
   const tags = card?.tags ?? [];
 
   const result: MeterDelta = {};
@@ -76,7 +78,7 @@ export function computeEffectiveDeltas(
     const base = rawDeltas[key];
     if (base === undefined || base === 0) continue;
 
-    let delta = base * volMult * chapterMult * softenMult;
+    let delta = base * volMult * chapterMult * softenMult * mediaStormMult;
 
     for (const mod of mods) {
       const mKey = (base > 0 ? `${key}Positive` : `${key}Negative`) as
@@ -158,19 +160,32 @@ export function computeEffectiveDeltas(
         delta > 0 &&
         (key === 'security' || tags.includes('war') || tags.includes('military'))
       ) {
-        delta *= 1.15;
+        delta *= 1.1;
       } else if (
         trait === 'peacemaker' &&
         delta < 0 &&
         (tags.includes('foreign') || tags.includes('neighbors') || card?.kind === 'crisis')
       ) {
-        delta *= 0.85;
+        delta *= 0.9;
       } else if (trait === 'oligarch' && delta > 0 && key === 'economy') {
-        delta *= 1.15;
+        delta *= 1.1;
       } else if (trait === 'technocrat' && delta > 0 && key === 'tech') {
-        delta *= 1.15;
+        delta *= 1.1;
       } else if (trait === 'tribune' && delta > 0 && key === 'public') {
-        delta *= 1.15;
+        delta *= 1.1;
+      }
+    }
+
+    if (!ignoreScaling) {
+      const currentVal = state.meters[key];
+      if (delta > 0 && currentVal >= 80) {
+        delta *= 0.55;
+      } else if (delta > 0 && currentVal >= 65) {
+        delta *= 0.72;
+      } else if (delta < 0 && currentVal >= 75) {
+        delta *= 1.18;
+      } else if (delta < 0 && currentVal <= 22) {
+        delta *= 0.85;
       }
     }
 

@@ -23,6 +23,7 @@ export function useSwipePhysics({
   onCommit
 }: UseSwipePhysicsOptions) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const backCardRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const sheenRef = useRef<HTMLDivElement | null>(null);
   const xRef = useRef(0);
@@ -57,6 +58,14 @@ export function useSwipePhysics({
         const dy = Math.abs(dx) * 0.1;
         const scale = draggingRef.current ? 1.02 : 1;
         el.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg) scale(${scale})`;
+      }
+
+      if (backCardRef.current) {
+        const liftProg = Math.min(1, absProg);
+        const backScale = 0.94 + liftProg * 0.05;
+        const backY = 12 - liftProg * 10;
+        backCardRef.current.style.transform = `translate3d(0, ${backY}px, 0) scale(${backScale})`;
+        backCardRef.current.style.opacity = String(0.85 + liftProg * 0.15);
       }
 
       if (overlayRef.current) {
@@ -139,6 +148,12 @@ export function useSwipePhysics({
         }deg)`;
         el.style.opacity = '0';
       }
+      if (backCardRef.current) {
+        backCardRef.current.style.transition =
+          'transform 190ms cubic-bezier(0.22, 1, 0.36, 1), opacity 190ms ease';
+        backCardRef.current.style.transform = 'translate3d(0, 0px, 0) scale(1)';
+        backCardRef.current.style.opacity = '1';
+      }
       window.setTimeout(() => {
         onCommit(dir);
       }, 175);
@@ -160,6 +175,11 @@ export function useSwipePhysics({
       el.style.transition = 'none';
       el.style.opacity = '1';
       el.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+    }
+    if (backCardRef.current) {
+      backCardRef.current.style.transition = 'none';
+      backCardRef.current.style.opacity = '0.85';
+      backCardRef.current.style.transform = 'translate3d(0, 12px, 0) scale(0.94)';
     }
     if (overlayRef.current) {
       overlayRef.current.style.opacity = '0';
@@ -248,6 +268,7 @@ export function useSwipePhysics({
 
   return {
     cardRef,
+    backCardRef,
     overlayRef,
     sheenRef,
     handlers: {

@@ -32,11 +32,10 @@ export function CabinetActionModal({
   onClose,
   onExecute
 }: CabinetActionModalProps) {
-  const dissatisfiedAdvisors = useMemo(() => {
+  const advisors = useMemo(() => {
     return Object.values(CONTENT_DB.characters)
       .filter((c) => c.id !== gameState.leaderId)
-      .sort((a, b) => (gameState.loyalty[a.id] ?? 0) - (gameState.loyalty[b.id] ?? 0))
-      .slice(0, 4);
+      .sort((a, b) => (gameState.loyalty[a.id] ?? 0) - (gameState.loyalty[b.id] ?? 0));
   }, [gameState.leaderId, gameState.loyalty]);
 
   const neighbors = useMemo(() => {
@@ -59,12 +58,15 @@ export function CabinetActionModal({
   const hasHawk = activeTraits.includes('hawk');
 
   const isOnCooldown = gameState.cabinetActionCooldown > 0;
-  const activeAdvisorId = dissatisfiedAdvisors.some((a) => a.id === selectedAdvisorId)
+  const activeAdvisorId = advisors.some((a) => a.id === selectedAdvisorId)
     ? selectedAdvisorId
-    : (dissatisfiedAdvisors[0]?.id ?? '');
+    : (advisors[0]?.id ?? '');
   const activeNeighborId = neighbors.some((n) => n.nationId === selectedNeighborId)
     ? selectedNeighborId
     : (neighbors[0]?.nationId ?? '');
+  const isSelectedNeighborAtWar = Boolean(
+    activeNeighborId && gameState.warTheater?.enemyNationId === activeNeighborId
+  );
 
   return (
     <div className="modal-enter absolute inset-0 z-50 bg-[#141218]/96 backdrop-blur-md flex flex-col p-4 overflow-hidden">
@@ -108,7 +110,7 @@ export function CabinetActionModal({
                 Вызвать на ковёр
               </h3>
               <p className="font-ui text-[10px] font-semibold text-[#E6B85C] mt-0.5">
-                +2 лояльности · -6 Казна
+                +2 к лояльности · −6 Казны
               </p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#E6B85C]/15 border border-[#E6B85C]/35 flex items-center justify-center shrink-0">
@@ -116,8 +118,14 @@ export function CabinetActionModal({
             </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5">
-            {dissatisfiedAdvisors.map((advisor) => {
+          <div
+            className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-6"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to right, black 82%, transparent 100%)',
+              maskImage: 'linear-gradient(to right, black 82%, transparent 100%)'
+            }}
+          >
+            {advisors.map((advisor) => {
               const loy = gameState.loyalty[advisor.id] ?? 0;
               const isSelected = advisor.id === activeAdvisorId;
               const loyColor = loy > 0 ? '#3EC98A' : loy < 0 ? '#E5536A' : '#A39BAE';
@@ -126,7 +134,7 @@ export function CabinetActionModal({
                   key={advisor.id}
                   type="button"
                   onClick={() => setSelectedAdvisorId(advisor.id)}
-                  className={`flex flex-col items-center p-1.5 rounded-xl border transition-all cursor-pointer min-w-0 ${
+                  className={`shrink-0 w-[72px] flex flex-col items-center p-1.5 rounded-xl border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#2A2436] border-[#E6B85C] shadow-[0_0_0_1px_rgba(230,184,92,0.35)]'
                       : 'bg-[#17141F] border-[#F6F2EA]/10 hover:border-[#F6F2EA]/25'
@@ -183,9 +191,10 @@ export function CabinetActionModal({
                 )}
               </div>
               <p className="font-ui text-[10px] font-semibold text-[#4BBFE0] mt-0.5">
+                {isSelectedNeighborAtWar ? '−20% усталости тыла · ' : ''}
                 {hasPeacemaker
-                  ? '+1 отношения (или мир при войне) · -3 Казна · +6 Народ'
-                  : '+1 отношения (или мир при войне) · -5 Казна · +4 Народ'}
+                  ? '+1 к отношениям · −3 Казны · +6 к Народу'
+                  : '+1 к отношениям · −5 Казны · +4 к Народу'}
               </p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#4BBFE0]/15 border border-[#4BBFE0]/35 flex items-center justify-center shrink-0">
@@ -194,7 +203,13 @@ export function CabinetActionModal({
           </div>
 
           {neighbors.length > 0 ? (
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <div
+              className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-6"
+              style={{
+                WebkitMaskImage: 'linear-gradient(to right, black 82%, transparent 100%)',
+                maskImage: 'linear-gradient(to right, black 82%, transparent 100%)'
+              }}
+            >
               {neighbors.map((neighbor) => {
                 const isSelected = neighbor.nationId === activeNeighborId;
                 const statusInfo = STATUS_META[neighbor.status];
@@ -263,8 +278,8 @@ export function CabinetActionModal({
               </div>
               <p className="font-ui text-[10px] font-semibold text-[#E5536A] mt-0.5">
                 {hasHawk
-                  ? '+10 Сила · +1 фронт (в войне) · -6 Казна · -4 Народ'
-                  : '+8 Сила · +1 фронт (в войне) · -6 Казна · -4 Народ'}
+                  ? '+10 к Силе · +1 фронт (в войне) · −6 Казны · −4 Народа'
+                  : '+8 к Силе · +1 фронт (в войне) · −6 Казны · −4 Народа'}
               </p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#E5536A]/15 border border-[#E5536A]/35 flex items-center justify-center shrink-0">
@@ -294,7 +309,7 @@ export function CabinetActionModal({
                 Тайный аудит
               </h3>
               <p className="font-ui text-[10px] font-semibold text-[#E88D5C] mt-0.5">
-                снять 1 скандал или -1 эскалацию кризиса · -6 Сила · -4 Казна
+                снять 1 скандал или −1 к эскалации кризиса · −6 Силы · −4 Казны
               </p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#E88D5C]/15 border border-[#E88D5C]/35 flex items-center justify-center shrink-0">

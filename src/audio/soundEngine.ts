@@ -52,7 +52,7 @@ class SoundEngine {
   private patternStep = 0;
   private visibilityBound = false;
 
-  // Состояние опционального MP3 BGM (автоопределение через однократный HEAD)
+  // Состояние опционального MP3 BGM (чтение tracks.json, при отсутствии — фолбэк на HEAD)
   private bgmProbeStarted = false;
   private bgmAvailable: Record<BgmTrackId, boolean> = { calm: false, war: false };
   private bgmHasFailed: Partial<Record<BgmTrackId, boolean>> = {};
@@ -144,23 +144,44 @@ class SoundEngine {
     }
     this.bgmProbeStarted = true;
 
-    void Promise.all([this.checkAudioUrl(BGM_URLS.calm), this.checkAudioUrl(BGM_URLS.war)])
-      .then(([hasCalm, hasWar]) => {
+    void (async () => {
+      try {
+        const manifestRes = await fetch(assetUrl('audio/tracks.json'));
+        const contentType = (manifestRes.headers.get('content-type') || '').toLowerCase();
+        if (manifestRes.ok && contentType.includes('json')) {
+          const data = (await manifestRes.json()) as { calm?: unknown; war?: unknown };
+          this.bgmAvailable = {
+            calm: Boolean(data?.calm),
+            war: Boolean(data?.war)
+          };
+          if (this.bgmAvailable.calm || this.bgmAvailable.war) {
+            this.syncMusicState(BGM_CROSSFADE_SECONDS);
+          }
+          return;
+        }
+      } catch {
+        // Фолбэк на HEAD-проверки, если tracks.json недоступен или невалиден
+      }
+
+      try {
+        const [hasCalm, hasWar] = await Promise.all([
+          this.checkAudioUrl(BGM_URLS.calm),
+          this.checkAudioUrl(BGM_URLS.war)
+        ]);
         this.bgmAvailable = { calm: hasCalm, war: hasWar };
         if (hasCalm || hasWar) {
           this.syncMusicState(BGM_CROSSFADE_SECONDS);
         }
-      })
-      .catch(() => {
+      } catch {
         this.bgmAvailable = { calm: false, war: false };
-      });
+      }
+    })();
   }
 
   private resolveBgmTrack(mood: MusicMood): BgmTrackId | null {
     if (mood === 'off') return null;
     if (mood === 'war') {
       if (this.bgmAvailable.war && !this.bgmHasFailed.war) return 'war';
-      if (this.bgmAvailable.calm && !this.bgmHasFailed.calm) return 'calm';
       return null;
     }
     if (this.bgmAvailable.calm && !this.bgmHasFailed.calm) return 'calm';

@@ -139,17 +139,49 @@ export function createInitialMetaState(leaders: PlayableLeaderConfig[]): MetaSta
   };
 }
 
-const INAUGURAL_HEADLINES: ((name: string) => string)[] = [
-  (n) => `СРОЧНО: ${n} принёс присягу и открыл «КРАСНУЮ ПАПКУ OS»!`,
-  (n) => `ПЕРВЫЙ ДЕНЬ: ${n} зашёл в кабинет — кофе ещё горячий, чаты уже пылают!`,
-  (n) => `ИНАУГУРАЦИЯ: ${n} пообещал стабильность, и курс сразу чихнул на 3%!`,
-  (n) => `МОЛНИЯ: ${n} получил ключи от столицы и пароль от гос-Wi-Fi на стикере!`,
-  (n) => `РУНЕТ В ШОКЕ: первый указ ${n} ждут уже с утра — мемы наготове!`,
-  (n) => `ЭФИР: ${n} начал срок с фразы «Хуже точно не будет» — эксперты притихли.`,
-  (n) => `АРХИВ: портрет ${n} уже вешают в приёмных, но скотч пока не убирают.`,
-  (n) => `БИРЖА: аналитики поставили на ${n}, а потом осторожно поставили будильник.`,
-  (n) => `СВОДКА: ${n} сменил обои на рабочем столе. Оппозиция созвала брифинг!`,
-  (n) => `СТАРТ: у ${n} в папке 14 советников, 5 кризисов и ни одного спокойного вторника.`
+const FEMALE_CHAR_IDS = new Set([
+  'char_elvira_key',
+  'char_ekaterina_censor',
+  'char_freya_nord',
+  'char_alisa'
+]);
+
+const INAUGURAL_HEADLINES: ((name: string, isFemale: boolean) => string)[] = [
+  (n, f) =>
+    `СРОЧНО: ${n} ${f ? 'приняла' : 'принёс'} присягу и ${f ? 'открыла' : 'открыл'} «КРАСНУЮ ПАПКУ OS»!`,
+  (n, f) =>
+    `ПЕРВЫЙ ДЕНЬ: ${n} ${f ? 'заступила на пост' : 'зашёл в кабинет'} — кофе ещё горячий, чаты уже пылают!`,
+  (n, f) =>
+    `ИНАУГУРАЦИЯ: ${n} ${f ? 'пообещала' : 'пообещал'} стабильность, и курс сразу чихнул на 3%!`,
+  (n, f) =>
+    `МОЛНИЯ: ${n} ${f ? 'получила' : 'получил'} ключи от столицы и пароль от гос-Wi-Fi на стикере!`,
+  (n, f) =>
+    `РУНЕТ В ШОКЕ: ${n} ${f ? 'возглавила' : 'возглавил'} кабинет — первый указ и мемы ждут уже с утра!`,
+  (n, f) =>
+    `ЭФИР: ${n} ${f ? 'начала' : 'начал'} срок с фразы «Хуже точно не будет» — эксперты притихли.`,
+  (n, f) =>
+    `СВОДКА: ${n} ${f ? 'сменила' : 'сменил'} обои на рабочем столе. Оппозиция созвала брифинг!`,
+  (n, f) =>
+    `БИРЖА: ${n} ${f ? 'вышла' : 'вышел'} к прессе, и аналитики осторожно поставили будильник.`,
+  (n, f) =>
+    `СТАРТ: ${n} ${f ? 'раскрыла' : 'раскрыл'} папку — 14 советников, 5 кризисов и ни одного спокойного вторника.`,
+  (n, f) =>
+    `АРХИВ: ${n} ${f ? 'повесила' : 'повесил'} табличку в приёмной, но скотч пока не убирает.`
+];
+
+const NATION_INAUGURAL_HEADLINES: ((nationName: string, capitalName: string) => string)[] = [
+  (nation, cap) =>
+    `ХРОНИКА: «${nation}» открывает новую эпоху — в городе ${cap} зажгли огни совета!`,
+  (nation, cap) =>
+    `СРОЧНО: столица ${cap} принимает новый кабинет. «${nation}» меняет курс!`,
+  (nation, cap) =>
+    `ГЕОПОЛИТИКА: «${nation}» пересобирает альянсы — дипломаты вылетели из ${cap}.`,
+  (nation, cap) =>
+    `МОЛНИЯ: на карте мира новый центр силы — «${nation}» и её столица ${cap}!`,
+  (nation, cap) =>
+    `БИРЖА: рынки пересчитывают прогноз для державы «${nation}» — ${cap} держит паузу.`,
+  (nation, cap) =>
+    `СТАРТ ЭПОХИ: «${nation}» выходит на большую доску. Первый приказ подписан в ${cap}!`
 ];
 
 function evaluateObjectives(
@@ -604,13 +636,22 @@ export function startRun(
 
   let prng = seed || 1337;
   // Уникальная вступительная реплика в бегущей строке
+  const isFemale = FEMALE_CHAR_IDS.has(leader.characterId);
   const hlRoll = nextRandom(prng);
   prng = hlRoll.nextState;
-  const headlineFn =
-    INAUGURAL_HEADLINES[Math.floor(hlRoll.value * INAUGURAL_HEADLINES.length)] ??
-    INAUGURAL_HEADLINES[0];
+  const openingHeadline =
+    mode === 'nation' && selectedNation
+      ? (
+          NATION_INAUGURAL_HEADLINES[
+            Math.floor(hlRoll.value * NATION_INAUGURAL_HEADLINES.length)
+          ] ?? NATION_INAUGURAL_HEADLINES[0]
+        )(selectedNation.name, selectedNation.capitalName)
+      : (
+          INAUGURAL_HEADLINES[Math.floor(hlRoll.value * INAUGURAL_HEADLINES.length)] ??
+          INAUGURAL_HEADLINES[0]
+        )(leaderChar.name, isFemale);
 
-  const newsFeed: NewsItem[] = [makeNews(1, headlineFn(leaderChar.name), 'alert')];
+  const newsFeed: NewsItem[] = [makeNews(1, openingHeadline, 'alert')];
 
   if (options?.inheritWorld && meta.worldLegacy) {
     capitalName = meta.worldLegacy.capitalName || capitalName;
@@ -893,10 +934,11 @@ export function resolveSwipe(
     }
     pushYearlyHighlight(state, `Объявлена война: ${SOUTH_STRAIT_META.name}`);
   } else if (state.flags['AT_WAR'] === false && state.warTheater) {
+    const endedEnemyId = state.warTheater.enemyNationId;
     state.warTheater = null;
-    if (state.diplomacy[SOUTH_STRAIT_META.id]) {
-      state.diplomacy[SOUTH_STRAIT_META.id].status = scoreToNeighborStatus(
-        state.diplomacy[SOUTH_STRAIT_META.id].score,
+    if (state.diplomacy[endedEnemyId]) {
+      state.diplomacy[endedEnemyId].status = scoreToNeighborStatus(
+        state.diplomacy[endedEnemyId].score,
         false
       );
     }
@@ -938,6 +980,16 @@ export function resolveSwipe(
             : `Откат на фронте (${shift}, позиция ${posStr})`;
         state.warTheater.battleLog = [logMsg, ...state.warTheater.battleLog].slice(0, 6);
         pushYearlyHighlight(state, logMsg);
+
+        if (
+          shift < 0 &&
+          state.warTheater.frontline <= -3 &&
+          !state.playedCardIdsThisRun.includes('card_war_climax_loss') &&
+          !state.forcedQueue.includes('card_war_climax_loss') &&
+          Boolean(content.cardsById['card_war_climax_loss'])
+        ) {
+          state.forcedQueue.unshift('card_war_climax_loss');
+        }
       }
     }
   }
@@ -1515,20 +1567,25 @@ export function performCabinetAction(
       } else {
         rel.status = scoreToNeighborStatus(rel.score, rel.status === 'war');
       }
-      state.meters.economy = clamp(state.meters.economy - 5, 5, 95);
-      state.meters.public = clamp(state.meters.public + 4, 5, 95);
-      state.lastDeltas.economy = -5;
-      state.lastDeltas.public = 4;
+      const isPeacemaker = prevState.activeTraits.includes('peacemaker');
+      const econDelta = isPeacemaker ? -3 : -5;
+      const pubDelta = isPeacemaker ? 6 : 4;
+      state.meters.economy = clamp(state.meters.economy + econDelta, 5, 95);
+      state.meters.public = clamp(state.meters.public + pubDelta, 5, 95);
+      state.lastDeltas.economy = econDelta;
+      state.lastDeltas.public = pubDelta;
       message = endedWar
-        ? `Мирная миссия в ${rel.shortName}: война окончена! (-5 Казна, +4 Народ)`
-        : `Посланец в ${rel.shortName}: отношения +1 (-5 Казна, +4 Народ)`;
+        ? `Мирная миссия в ${rel.shortName}: война окончена! (${econDelta} Казна, +${pubDelta} Народ)`
+        : `Посланец в ${rel.shortName}: отношения +1 (${econDelta} Казна, +${pubDelta} Народ)`;
       break;
     }
     case 'snap_drills': {
-      state.meters.security = clamp(state.meters.security + 8, 5, 95);
+      const isHawk = prevState.activeTraits.includes('hawk');
+      const secDelta = isHawk ? 10 : 8;
+      state.meters.security = clamp(state.meters.security + secDelta, 5, 95);
       state.meters.economy = clamp(state.meters.economy - 6, 5, 95);
       state.meters.public = clamp(state.meters.public - 4, 5, 95);
-      state.lastDeltas.security = 8;
+      state.lastDeltas.security = secDelta;
       state.lastDeltas.economy = -6;
       state.lastDeltas.public = -4;
       if (state.warTheater) {
@@ -1538,9 +1595,9 @@ export function performCabinetAction(
           `Внезапные учения усилили фронт (позиция ${pos >= 0 ? '+' : ''}${pos})`,
           ...state.warTheater.battleLog
         ].slice(0, 6);
-        message = `Учения: +8 Сила, -6 Казна, -4 Народ, фронт +1`;
+        message = `Учения: +${secDelta} Сила, -6 Казна, -4 Народ, фронт +1`;
       } else {
-        message = 'Внезапные учения: +8 Сила, -6 Казна, -4 Народ';
+        message = `Внезапные учения: +${secDelta} Сила, -6 Казна, -4 Народ`;
       }
       break;
     }
@@ -1575,6 +1632,109 @@ export function performCabinetAction(
   return { nextState: state, nextMeta, executed: true, message };
 }
 
+export function declareWarOnNation(
+  prevState: GameState,
+  enemyNationId: string,
+  content: ContentDatabase,
+  prevMeta: MetaState
+): { nextState: GameState; nextMeta: MetaState; executed: boolean; message: string } {
+  if (prevState.status !== 'playing') {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Забег уже завершён'
+    };
+  }
+  if (prevState.warTheater !== null) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Военная кампания уже идёт'
+    };
+  }
+  if (enemyNationId === prevState.nationId) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Нельзя объявить войну своей державе'
+    };
+  }
+  const prevEnemy = prevState.diplomacy[enemyNationId];
+  if (!prevEnemy) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Держава не найдена'
+    };
+  }
+  if (prevEnemy.status === 'ally') {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Нельзя объявить войну союзнику'
+    };
+  }
+
+  const state: GameState = structuredClone(prevState);
+  const nextMeta: MetaState = structuredClone(prevMeta);
+  const enemy = state.diplomacy[enemyNationId];
+
+  state.lastDeltas = {};
+  state.flags['AT_WAR'] = true;
+
+  if (!state.worldTags.some((t) => t.tag === 'war')) {
+    state.worldTags.push({ tag: 'war', label: 'Военная кампания' });
+  }
+
+  if (!state.activeModifiers.some((m) => m.modifierId === 'mod_martial_law')) {
+    addModifierToState(state, 'mod_martial_law', content);
+  }
+
+  enemy.score = -3;
+  enemy.status = 'war';
+
+  state.warTheater = {
+    enemyNationId,
+    enemyName: enemy.name,
+    frontline: 0,
+    warExhaustion: 0,
+    startedTurn: state.turn,
+    battleLog: [`Объявлена война: ${enemy.name}`]
+  };
+
+  const neighborCandidates = Object.values(state.diplomacy).filter(
+    (rel) =>
+      rel.nationId !== enemyNationId &&
+      rel.nationId !== state.nationId &&
+      rel.status !== 'ally' &&
+      rel.status !== 'war'
+  );
+  if (neighborCandidates.length > 0) {
+    const pickRoll = nextRandom(state.prngState);
+    state.prngState = pickRoll.nextState;
+    const affected =
+      neighborCandidates[Math.floor(pickRoll.value * neighborCandidates.length)];
+    affected.score = clamp(affected.score - 1, -3, 3);
+    affected.status = scoreToNeighborStatus(affected.score, false);
+    state.warTheater.battleLog.push(
+      `${affected.shortName} осудил эскалацию (-1 к отношениям)`
+    );
+  }
+
+  state.lastShiftId += 1;
+  const message = `Объявлена война державе «${enemy.name}»! Введено военное положение.`;
+  state.keyHighlights.push(`Объявлена война: ${enemy.name}`);
+  pushNews(state, makeNews(state.turn, `ВОЙНА: ${message}`, 'alert'));
+  pushYearlyHighlight(state, `Объявлена война: ${enemy.name}`);
+
+  return { nextState: state, nextMeta, executed: true, message };
+}
+
 export function resolveWarOffer(
   prevState: GameState,
   action: 'claim_strait' | 'sign_peace' | 'victory_end',
@@ -1588,6 +1748,14 @@ export function resolveWarOffer(
     return { nextState: state, nextMeta, executed: false, message: 'Активной войны нет' };
   }
 
+  const { enemyNationId, enemyName } = state.warTheater;
+  const isSouthStrait = enemyNationId === SOUTH_STRAIT_META.id;
+  const nationList = content.nations.length > 0 ? content.nations : NATIONS;
+  const enemyNation = nationList.find((n) => n.id === enemyNationId);
+  const trophyName = isSouthStrait
+    ? 'Спорный Пролив'
+    : (enemyNation?.territoryName ?? `Округ ${enemyName}`);
+
   switch (action) {
     case 'claim_strait': {
       if (state.warTheater.frontline < 3) {
@@ -1598,10 +1766,12 @@ export function resolveWarOffer(
           message: 'Для аннексии нужен контроль фронта +3'
         };
       }
-      if (!state.controlledTerritories.includes('Спорный Пролив')) {
-        state.controlledTerritories.push('Спорный Пролив');
+      if (!state.controlledTerritories.includes(trophyName)) {
+        state.controlledTerritories.push(trophyName);
       }
-      state.straitController = 'player';
+      if (isSouthStrait) {
+        state.straitController = 'player';
+      }
       state.flags['AT_WAR'] = false;
       state.warTheater = null;
       state.activeModifiers = state.activeModifiers.filter(
@@ -1611,23 +1781,26 @@ export function resolveWarOffer(
       state.meters.public = clamp(state.meters.public + 10, 5, 95);
       state.meters.economy = clamp(state.meters.economy + 10, 5, 95);
       state.lastDeltas = { public: 10, economy: 10 };
-      if (state.diplomacy[SOUTH_STRAIT_META.id]) {
-        state.diplomacy[SOUTH_STRAIT_META.id].status = 'neutral';
+      if (state.diplomacy[enemyNationId]) {
+        state.diplomacy[enemyNationId].status = 'neutral';
       }
-      const message = 'Спорный Пролив перешёл под наш контроль! (+10 Народ, +10 Казна)';
+      const message = `${trophyName} перешёл под наш контроль! (+10 Народ, +10 Казна)`;
       state.lastShiftId += 1;
-      state.keyHighlights.push('Присоединён Спорный Пролив');
+      state.keyHighlights.push(`Присоединена территория: ${trophyName}`);
       pushNews(state, makeNews(state.turn, `ТРИУМФ: ${message}`, 'meme'));
-      pushYearlyHighlight(state, 'Спорный Пролив включён в состав державы');
+      pushYearlyHighlight(state, `${trophyName} включён в состав державы`);
       return { nextState: state, nextMeta, executed: true, message };
     }
     case 'sign_peace': {
-      if (state.warTheater.frontline < 2 && state.warTheater.warExhaustion < 55) {
+      const isCapitulation = state.warTheater.frontline <= -3;
+      const canRegularPeace =
+        state.warTheater.frontline >= 2 || state.warTheater.warExhaustion >= 55;
+      if (!isCapitulation && !canRegularPeace) {
         return {
           nextState: state,
           nextMeta,
           executed: false,
-          message: 'Нужен фронт +2 или усталость тыла от 55%'
+          message: 'Нужен фронт +2, усталость тыла от 55% или капитуляция (-3)'
         };
       }
       state.flags['AT_WAR'] = false;
@@ -1635,18 +1808,37 @@ export function resolveWarOffer(
       state.activeModifiers = state.activeModifiers.filter(
         (m) => m.modifierId !== 'mod_martial_law'
       );
-      addModifierToState(state, 'mod_peace_treaty', content);
-      if (state.diplomacy[SOUTH_STRAIT_META.id]) {
-        state.diplomacy[SOUTH_STRAIT_META.id].status = scoreToNeighborStatus(
-          state.diplomacy[SOUTH_STRAIT_META.id].score,
-          false
-        );
+
+      if (isCapitulation) {
+        state.meters.economy = clamp(state.meters.economy - 10, 0, 100);
+        state.meters.public = clamp(state.meters.public - 8, 0, 100);
+        state.lastDeltas = { economy: -10, public: -8 };
+        if (state.diplomacy[enemyNationId]) {
+          state.diplomacy[enemyNationId].status = 'tense';
+        }
+        const message = `Тяжёлое перемирие с «${enemyName}»: -10 Казна, -8 Народ.`;
+        state.lastShiftId += 1;
+        state.keyHighlights.push(`Тяжёлое перемирие с «${enemyName}»`);
+        pushNews(state, makeNews(state.turn, `ПЕРЕМИРИЕ: ${message}`, 'alert'));
+        pushYearlyHighlight(state, `Тяжёлое перемирие: ${enemyName} (-10 Казна, -8 Народ)`);
+        return { nextState: state, nextMeta, executed: true, message };
       }
-      const message = 'Подписан мирный договор. Военное положение снято!';
+
+      addModifierToState(state, 'mod_peace_treaty', content);
+      if (state.diplomacy[enemyNationId]) {
+        const rel = state.diplomacy[enemyNationId];
+        if (prevState.activeTraits.includes('peacemaker')) {
+          rel.score = Math.max(0, rel.score);
+          rel.status = 'neutral';
+        } else {
+          rel.status = scoreToNeighborStatus(rel.score, false);
+        }
+      }
+      const message = `Подписан мирный договор с «${enemyName}». Военное положение снято!`;
       state.lastShiftId += 1;
-      state.keyHighlights.push('Подписан мирный договор');
+      state.keyHighlights.push(`Подписан мирный договор: ${enemyName}`);
       pushNews(state, makeNews(state.turn, `МИР: ${message}`, 'neutral'));
-      pushYearlyHighlight(state, 'Подписан мирный договор за Спорный Пролив');
+      pushYearlyHighlight(state, `Подписан мирный договор: ${enemyName}`);
       return { nextState: state, nextMeta, executed: true, message };
     }
     case 'victory_end': {
@@ -1658,10 +1850,12 @@ export function resolveWarOffer(
           message: 'Для победы нужно удержать фронт +3'
         };
       }
-      if (!state.controlledTerritories.includes('Спорный Пролив')) {
-        state.controlledTerritories.push('Спорный Пролив');
+      if (!state.controlledTerritories.includes(trophyName)) {
+        state.controlledTerritories.push(trophyName);
       }
-      state.straitController = 'player';
+      if (isSouthStrait) {
+        state.straitController = 'player';
+      }
       state.endingId = 'war_victory';
       state.status = 'ended';
       if (!nextMeta.discoveredEndingIds.includes('war_victory')) {
@@ -1674,7 +1868,7 @@ export function resolveWarOffer(
       const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
       nextMeta.unlockedLeaderIds = unlockCheck.unlockedLeaderIds;
       state.lastShiftId += 1;
-      const message = 'Военная победа! Спорный Пролив навсегда наш.';
+      const message = `Военная победа! ${trophyName} навсегда под нашим контролем.`;
       return { nextState: state, nextMeta, executed: true, message };
     }
   }

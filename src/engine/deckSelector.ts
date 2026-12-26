@@ -4,6 +4,9 @@ import { clamp, DEFAULT_COOLDOWN_TURNS, METER_KEYS, willChoiceKill } from './rul
 import type { Card, ContentDatabase, GameState, MetaState } from './types';
 
 export function getDisplayCharacterId(card: Card, state: GameState): string {
+  if (state.mode === 'nation') {
+    return card.characterId;
+  }
   if (card.kind === 'deepfake' && card.allowSelfDeepfake) {
     return state.leaderId;
   }
@@ -92,7 +95,7 @@ export function pickNextCard(
   // Tier 2.5: LOYALTY CLIMAXES (-3 Предательство / +3 Союзник)
   if (state.turn > 5 && !state.activeCrisis && !state.electionActive) {
     for (const char of Object.values(content.characters)) {
-      if (char.id === state.leaderId) continue;
+      if (state.mode !== 'nation' && char.id === state.leaderId) continue;
       const loy = state.loyalty[char.id] ?? 0;
       if (
         loy <= -3 &&
@@ -123,7 +126,9 @@ export function pickNextCard(
       (!c.maxTurn || state.turn <= c.maxTurn) &&
       (c.chapterIds.includes('*') || c.chapterIds.includes(state.chapterId)) &&
       evaluateAllConditions(c.conditions, state) &&
-      (c.characterId !== state.leaderId || (c.kind === 'deepfake' && c.allowSelfDeepfake))
+      (state.mode === 'nation' ||
+        c.characterId !== state.leaderId ||
+        (c.kind === 'deepfake' && c.allowSelfDeepfake))
   );
   if (urgentCandidates.length > 0) {
     return { cardId: urgentCandidates[0].id, nextPrngState: prng };
@@ -172,8 +177,12 @@ export function pickNextCard(
     ) {
       return false;
     }
-    // Self-Exclusion (кроме Self-Deepfake)
-    if (c.characterId === state.leaderId && !(c.kind === 'deepfake' && c.allowSelfDeepfake)) {
+    // Self-Exclusion (кроме Self-Deepfake и режима державы)
+    if (
+      state.mode !== 'nation' &&
+      c.characterId === state.leaderId &&
+      !(c.kind === 'deepfake' && c.allowSelfDeepfake)
+    ) {
       return false;
     }
     // Дипфейки активируются с Главы III
@@ -277,7 +286,10 @@ export function pickNextCard(
     .map((id) => content.cardsById[id])
     .filter(
       (c): c is Card =>
-        Boolean(c) && (c.characterId !== state.leaderId || Boolean(c.allowSelfDeepfake))
+        Boolean(c) &&
+        (state.mode === 'nation' ||
+          c.characterId !== state.leaderId ||
+          Boolean(c.allowSelfDeepfake))
     )
     .sort((a, b) => (state.lastSeenTurn[a.id] ?? -999) - (state.lastSeenTurn[b.id] ?? -999));
 

@@ -8,13 +8,15 @@ interface TopMetricsBarProps {
   preview: SwipePreview | null;
   lastDeltas: MeterDelta;
   lastShiftId: number;
+  trophyBonus?: number;
 }
 
 export function TopMetricsBar({
   meters,
   preview,
   lastDeltas,
-  lastShiftId
+  lastShiftId,
+  trophyBonus = 0
 }: TopMetricsBarProps) {
   const [flashDeltas, setFlashDeltas] = useState<MeterDelta>({});
   const [flashKey, setFlashKey] = useState(0);
@@ -83,14 +85,43 @@ export function TopMetricsBar({
               </div>
 
               {/* Заполняющийся силуэт Reigns */}
-              <div className={isEdgeDanger || dot?.danger ? 'danger-pulse' : ''}>
-                <ReignsMeterIcon
-                  meter={m.key}
-                  color={m.color}
-                  fillPercent={val}
-                  size={34}
-                  danger={Boolean(isEdgeDanger || dot?.danger)}
-                />
+              <div className="relative flex items-center justify-center">
+                {isEdgeDanger && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-1 rounded-full danger-pulse"
+                    style={{
+                      boxShadow: '0 0 14px rgba(229, 83, 106, 0.55)',
+                      background:
+                        'radial-gradient(circle, rgba(229, 83, 106, 0.22) 0%, transparent 72%)'
+                    }}
+                  />
+                )}
+                <div
+                  className={`relative ${isEdgeDanger || dot?.danger ? 'danger-pulse' : ''}`}
+                  style={
+                    isEdgeDanger
+                      ? { filter: 'drop-shadow(0 0 6px rgba(229, 83, 106, 0.65))' }
+                      : undefined
+                  }
+                >
+                  <ReignsMeterIcon
+                    meter={m.key}
+                    color={m.color}
+                    fillPercent={val}
+                    size={34}
+                    danger={Boolean(isEdgeDanger || dot?.danger)}
+                  />
+                </div>
+                {m.key === 'economy' && trophyBonus > 0 && (
+                  <span
+                    title={`Доход от трофеев: +${trophyBonus}`}
+                    aria-label={`Доход от трофеев +${trophyBonus}`}
+                    className="pointer-events-none absolute -top-0.5 -right-5 px-1 py-[1px] rounded-full bg-[#E6B85C]/22 border border-[#E6B85C]/65 text-[#E6B85C] font-ui text-[8.5px] font-bold leading-none tabular-nums shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                  >
+                    +{trophyBonus}
+                  </span>
+                )}
               </div>
 
               <div className="mt-1 flex items-center gap-1 leading-none">

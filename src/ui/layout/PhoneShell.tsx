@@ -46,6 +46,12 @@ export function PhoneShell({
           }}
         />
 
+        {/* Тактильное зерно тёмного бархата */}
+        <div
+          className="velvet-grain pointer-events-none absolute inset-0 z-0"
+          aria-hidden="true"
+        />
+
         {(criticalVignette || isCrisis) && (
           <div
             className="pointer-events-none absolute inset-0 z-40 danger-pulse sm:rounded-[34px]"

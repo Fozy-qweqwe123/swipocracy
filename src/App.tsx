@@ -30,6 +30,7 @@ export function App() {
     activeCutscene,
     worldMapOpen,
     cabinetOpen,
+    preselectedNationId,
     settings,
     swipe,
     useTrump,
@@ -37,6 +38,8 @@ export function App() {
     closeCutscene,
     setWorldMapOpen,
     setCabinetOpen,
+    openCabinetForNation,
+    declareWar,
     runCabinetAction,
     runWarOffer,
     closeYearReport
@@ -140,12 +143,14 @@ export function App() {
             preview={preview}
             lastDeltas={gameState.lastDeltas}
             lastShiftId={gameState.lastShiftId}
+            trophyBonus={Math.min(2, gameState.controlledTerritories.length)}
           />
           <NewsTicker gameState={gameState} />
           {gameState.warTheater && (
             <WarFrontBar
               warTheater={gameState.warTheater}
               onOfferPeace={(act) => runWarOffer(act)}
+              onOpenMap={() => setWorldMapOpen(true)}
             />
           )}
           <SwipeCardStage
@@ -167,8 +172,12 @@ export function App() {
 
       {/* Всплывающий тост событий */}
       {lastToast && !activeCutscene && (
-        <div className="pointer-events-none fixed sm:absolute top-[118px] left-4 right-4 z-50 flex justify-center">
-          <div className="px-3.5 py-2 rounded-full bg-[#1C1824]/95 border border-[#E6B85C]/60 shadow-2xl font-ui text-[11px] font-semibold text-[#E6B85C] text-center">
+        <div
+          className={`pointer-events-none fixed sm:absolute left-3.5 right-3.5 z-50 flex justify-center ${
+            gameState?.warTheater ? 'top-[176px]' : 'top-[122px]'
+          }`}
+        >
+          <div className="px-3 py-1.5 rounded-2xl bg-[#1C1824]/95 border border-[#E6B85C]/60 shadow-2xl backdrop-blur-md font-ui text-[10.5px] leading-snug font-semibold text-[#E6B85C] text-center max-w-[320px]">
             {lastToast}
           </div>
         </div>
@@ -181,11 +190,13 @@ export function App() {
             open={worldMapOpen}
             gameState={gameState}
             onClose={() => setWorldMapOpen(false)}
-            onOpenCabinet={() => setCabinetOpen(true)}
+            onOpenCabinet={(nid) => openCabinetForNation(nid)}
+            onDeclareWar={(eid) => declareWar(eid)}
           />
           <CabinetActionModal
             open={cabinetOpen}
             gameState={gameState}
+            initialNationId={preselectedNationId}
             onClose={() => setCabinetOpen(false)}
             onExecute={(act, tid) => runCabinetAction(act, tid)}
           />

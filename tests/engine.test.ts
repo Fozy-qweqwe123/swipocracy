@@ -4,6 +4,7 @@ import { getDisplayCharacterId, pickNextCard } from '../src/engine/deckSelector'
 import {
   activateTrump,
   createInitialMetaState,
+  declareWarOnNation,
   dismissYearReport,
   performCabinetAction,
   resolveSwipe,
@@ -174,6 +175,94 @@ describe('Nations mode, War Theater, Cabinet, Reputation, Year Newspaper & World
     expect(claim.nextState.warTheater).toBeNull();
     expect(claim.nextState.straitController).toBe('player');
     expect(claim.nextState.controlledTerritories).toContain('Спорный Пролив');
+  });
+
+  it('supports declareWarOnNation, generalized trophy, ally refusal, and -3 capitulation truce', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 606, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+
+    // Отказ против союзника
+    state.diplomacy['nation_steppe'].status = 'ally';
+    state.diplomacy['nation_steppe'].score = 3;
+    const allyRefused = declareWarOnNation(state, 'nation_steppe', CONTENT_DB, meta);
+    expect(allyRefused.executed).toBe(false);
+
+    // Война против Порто-Норда и трофей «Гавань Порто-Норда»
+    const war = declareWarOnNation(state, 'nation_portonord', CONTENT_DB, meta);
+    expect(war.executed).toBe(true);
+    expect(war.nextState.flags['AT_WAR']).toBe(true);
+    expect(war.nextState.warTheater?.enemyNationId).toBe('nation_portonord');
+    expect(war.nextState.diplomacy['nation_portonord'].status).toBe('war');
+    expect(war.nextState.diplomacy['nation_portonord'].score).toBe(-3);
+    expect(war.nextState.activeModifiers.some((m) => m.modifierId === 'mod_martial_law')).toBe(true);
+
+    // Захват трофея при frontline +3
+    const winState = structuredClone(war.nextState);
+    winState.warTheater!.frontline = 3;
+    const claimed = resolveWarOffer(winState, 'claim_strait', CONTENT_DB, war.nextMeta);
+    expect(claimed.executed).toBe(true);
+    expect(claimed.nextState.controlledTerritories).toContain('Гавань Порто-Норда');
+    expect(claimed.nextState.straitController).not.toBe('player');
+
+    // Тяжёлое перемирие при frontline -3 без mod_peace_treaty
+    const loseState = structuredClone(war.nextState);
+    loseState.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+    loseState.warTheater!.frontline = -3;
+    const truce = resolveWarOffer(loseState, 'sign_peace', CONTENT_DB, war.nextMeta);
+    expect(truce.executed).toBe(true);
+    expect(truce.nextState.warTheater).toBeNull();
+    expect(truce.nextState.flags['AT_WAR']).toBe(false);
+    expect(truce.nextState.meters.economy).toBe(40);
+    expect(truce.nextState.meters.public).toBe(42);
+    expect(truce.nextState.diplomacy['nation_portonord'].status).toBe('tense');
+    expect(truce.nextState.activeModifiers.some((m) => m.modifierId === 'mod_peace_treaty')).toBe(false);
+  });
+
+  it('generates gendered headlines for female leaders and nation headlines in nation mode', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state: heroState } = startRun('char_elvira_key', CONTENT_DB, meta, 707, {
+      mode: 'hero'
+    });
+    const heroHeadline = heroState.newsFeed[0]?.headline ?? '';
+    expect(heroHeadline).toBeTruthy();
+    expect(heroHeadline).not.toMatch(/(?:принял|заступил|возглавил|пообещал|подписал|начал|вступил|получил)(?=[\s.,!?:;—-]|$)/i);
+
+    const { state: nationState } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 708, {
+      mode: 'nation',
+      nationId: 'nation_steppe'
+    });
+    const nationHeadline = nationState.newsFeed[0]?.headline ?? '';
+    expect(nationHeadline).toMatch(/Степной|Алатау/);
+  });
+
+  it('applies peacemaker and hawk reputation bonuses in Cabinet actions and regular peace', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const { state: base } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 808, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    base.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+    base.activeTraits = ['peacemaker', 'hawk'];
+
+    const envoy = performCabinetAction(base, 'diplomatic_envoy', 'nation_west_bloc', CONTENT_DB, meta);
+    expect(envoy.executed).toBe(true);
+    expect(envoy.nextState.meters.economy).toBe(47); // -3
+    expect(envoy.nextState.meters.public).toBe(56); // +6
+
+    const drills = performCabinetAction(base, 'snap_drills', undefined, CONTENT_DB, meta);
+    expect(drills.executed).toBe(true);
+    expect(drills.nextState.meters.security).toBe(60); // +10
+
+    // Обычный мир с чертой peacemaker переводит врага в 'neutral'
+    const war = declareWarOnNation(base, 'nation_portonord', CONTENT_DB, meta);
+    war.nextState.warTheater!.frontline = 2;
+    const peace = resolveWarOffer(war.nextState, 'sign_peace', CONTENT_DB, war.nextMeta);
+    expect(peace.executed).toBe(true);
+    expect(peace.nextState.diplomacy['nation_portonord'].status).toBe('neutral');
+    expect(peace.nextState.diplomacy['nation_portonord'].score).toBeGreaterThanOrEqual(0);
   });
 
   it('executes all 4 Cabinet actions and respects the 7-turn cooldown', () => {

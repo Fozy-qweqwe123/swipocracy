@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CONTENT_DB } from '../../content/decks';
 import type { CabinetActionId, GameState, NeighborStatus } from '../../engine/types';
 import { SmallPixelIcon } from '../../pixel-art/icons';
@@ -7,6 +7,7 @@ import { PortraitView } from '../../pixel-art/PortraitView';
 export interface CabinetActionModalProps {
   open: boolean;
   gameState: GameState;
+  initialNationId?: string | null;
   onClose: () => void;
   onExecute: (action: CabinetActionId, targetId?: string) => void;
 }
@@ -27,6 +28,7 @@ function formatLoyalty(val: number): string {
 export function CabinetActionModal({
   open,
   gameState,
+  initialNationId,
   onClose,
   onExecute
 }: CabinetActionModalProps) {
@@ -44,7 +46,17 @@ export function CabinetActionModal({
   const [selectedAdvisorId, setSelectedAdvisorId] = useState<string>('');
   const [selectedNeighborId, setSelectedNeighborId] = useState<string>('');
 
+  useEffect(() => {
+    if (open && initialNationId) {
+      setSelectedNeighborId(initialNationId);
+    }
+  }, [open, initialNationId]);
+
   if (!open) return null;
+
+  const activeTraits = gameState.activeTraits ?? [];
+  const hasPeacemaker = activeTraits.includes('peacemaker');
+  const hasHawk = activeTraits.includes('hawk');
 
   const isOnCooldown = gameState.cabinetActionCooldown > 0;
   const activeAdvisorId = dissatisfiedAdvisors.some((a) => a.id === selectedAdvisorId)
@@ -55,7 +67,7 @@ export function CabinetActionModal({
     : (neighbors[0]?.nationId ?? '');
 
   return (
-    <div className="absolute inset-0 z-50 bg-[#141218]/96 backdrop-blur-md flex flex-col p-4 overflow-hidden">
+    <div className="modal-enter absolute inset-0 z-50 bg-[#141218]/96 backdrop-blur-md flex flex-col p-4 overflow-hidden">
       {/* Шапка */}
       <div className="flex items-center justify-between pb-3 border-b border-[#F6F2EA]/10 shrink-0">
         <div className="min-w-0">
@@ -160,11 +172,20 @@ export function CabinetActionModal({
         <section className="reigns-panel p-3 space-y-2.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
-                Делегация к соседу
-              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
+                  Делегация к соседу
+                </h3>
+                {hasPeacemaker && (
+                  <span className="px-1.5 py-0.5 rounded-full font-ui text-[8.5px] font-bold uppercase leading-none text-[#3EC98A] bg-[#3EC98A]/16 border border-[#3EC98A]/45">
+                    Миротворец
+                  </span>
+                )}
+              </div>
               <p className="font-ui text-[10px] font-semibold text-[#4BBFE0] mt-0.5">
-                +1 отношения (или мир при войне) · -5 Казна · +4 Народ
+                {hasPeacemaker
+                  ? '+1 отношения (или мир при войне) · -3 Казна · +6 Народ'
+                  : '+1 отношения (или мир при войне) · -5 Казна · +4 Народ'}
               </p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#4BBFE0]/15 border border-[#4BBFE0]/35 flex items-center justify-center shrink-0">
@@ -230,11 +251,20 @@ export function CabinetActionModal({
         <section className="reigns-panel p-3 space-y-2.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
-                Внеплановые учения
-              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
+                  Внеплановые учения
+                </h3>
+                {hasHawk && (
+                  <span className="px-1.5 py-0.5 rounded-full font-ui text-[8.5px] font-bold uppercase leading-none text-[#E5536A] bg-[#E5536A]/18 border border-[#E5536A]/45">
+                    Ястреб
+                  </span>
+                )}
+              </div>
               <p className="font-ui text-[10px] font-semibold text-[#E5536A] mt-0.5">
-                +8 Сила · +1 фронт (в войне) · -6 Казна · -4 Народ
+                {hasHawk
+                  ? '+10 Сила · +1 фронт (в войне) · -6 Казна · -4 Народ'
+                  : '+8 Сила · +1 фронт (в войне) · -6 Казна · -4 Народ'}
               </p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#E5536A]/15 border border-[#E5536A]/35 flex items-center justify-center shrink-0">

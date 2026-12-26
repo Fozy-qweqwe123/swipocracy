@@ -27,6 +27,7 @@ export interface NationConfig {
   motto: string;
   capitalName: string;
   regionLabel: string;
+  territoryName?: string;
   accentHex: string;
   secondaryHex: string;
   emblemIcon: NationEmblem;

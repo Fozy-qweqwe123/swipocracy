@@ -14,7 +14,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/*.png', 'sprites/chars/*.jpg', 'sprites/chars/*.png'],
       workbox: {
-        globIgnores: ['**/*.mp4']
+        globIgnores: ['**/*.mp4', '**/*.mp3', '**/*.ogg']
       },
       manifest: {
         name: 'СВАЙПОКРАТИЯ',

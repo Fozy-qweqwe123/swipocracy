@@ -6,6 +6,7 @@ import { generateEpochTitle } from '../content/endings';
 import {
   activateTrump,
   createInitialMetaState,
+  declareWarOnNation,
   dismissYearReport,
   performCabinetAction,
   resolveSwipe,
@@ -316,6 +317,7 @@ interface StoreState {
   archiveOpen: boolean;
   worldMapOpen: boolean;
   cabinetOpen: boolean;
+  preselectedNationId: string | null;
   activeCutscene: CutscenePayload | null;
   shakeKey: number;
   settings: {
@@ -334,6 +336,8 @@ interface StoreState {
   setArchiveOpen: (open: boolean) => void;
   setWorldMapOpen: (open: boolean) => void;
   setCabinetOpen: (open: boolean) => void;
+  openCabinetForNation: (nationId?: string) => void;
+  declareWar: (enemyNationId: string) => boolean;
   playCutscene: (cutscene: CutscenePayload) => void;
   closeCutscene: () => void;
   clearToast: () => void;
@@ -371,6 +375,7 @@ export const useGameStore = create<StoreState>()(
       archiveOpen: false,
       worldMapOpen: false,
       cabinetOpen: false,
+      preselectedNationId: null,
       activeCutscene: null,
       shakeKey: 0,
       settings: {
@@ -426,7 +431,42 @@ export const useGameStore = create<StoreState>()(
       setCabinetOpen: (open) => {
         soundEngine.unlock();
         soundEngine.cardPick();
-        set({ cabinetOpen: open, worldMapOpen: false });
+        set((s) => ({
+          cabinetOpen: open,
+          worldMapOpen: false,
+          preselectedNationId: open ? s.preselectedNationId : null
+        }));
+      },
+
+      openCabinetForNation: (nationId) => {
+        soundEngine.unlock();
+        soundEngine.cardPick();
+        set({
+          cabinetOpen: true,
+          worldMapOpen: false,
+          preselectedNationId: nationId ?? null
+        });
+      },
+
+      declareWar: (enemyNationId) => {
+        const { gameState, metaState } = get();
+        if (!gameState || gameState.status !== 'playing') return false;
+        soundEngine.unlock();
+        const res = declareWarOnNation(gameState, enemyNationId, CONTENT_DB, metaState);
+        if (!res.executed) {
+          set({ lastToast: res.message });
+          return false;
+        }
+        soundEngine.breakingNews();
+        haptics.warning();
+        set((s) => ({
+          gameState: res.nextState,
+          metaState: res.nextMeta,
+          worldMapOpen: false,
+          lastToast: res.message,
+          shakeKey: s.shakeKey + 1
+        }));
+        return true;
       },
 
       playCutscene: (cutscene) => {
@@ -707,6 +747,7 @@ export const useGameStore = create<StoreState>()(
           gameState: res.nextState,
           metaState: res.nextMeta,
           cabinetOpen: false,
+          preselectedNationId: null,
           lastToast: res.message,
           shakeKey: s.shakeKey + 1
         }));

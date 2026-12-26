@@ -218,10 +218,17 @@ export function LegacyScreen() {
       <div className="flex flex-col gap-2 mt-3 shrink-0">
         <button
           type="button"
-          onClick={() => beginNewRun(gameState.leaderId)}
+          onClick={() =>
+            beginNewRun(
+              gameState.mode === 'nation'
+                ? (gameState.nationId ?? undefined)
+                : gameState.leaderId
+            )
+          }
           className="reigns-btn w-full py-3.5 gold-shimmer text-[#141218] font-ui text-sm font-bold uppercase tracking-wider cursor-pointer"
         >
-          Новый срок ({leaderChar.shortName})
+          Новый срок (
+          {gameState.mode === 'nation' && nation ? nation.shortName : leaderChar.shortName})
         </button>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -229,7 +236,7 @@ export function LegacyScreen() {
             onClick={() => setScreen('leader_select')}
             className="reigns-btn py-2.5 bg-[#24202E] border border-[#F6F2EA]/12 text-[#F6F2EA] font-ui text-xs font-semibold cursor-pointer"
           >
-            Сменить героя
+            Державы / Герои
           </button>
           <button
             type="button"

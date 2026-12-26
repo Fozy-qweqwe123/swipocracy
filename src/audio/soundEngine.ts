@@ -1,5 +1,18 @@
+import { assetUrl } from '../utils/assetUrl';
+
 export type VoicePitch = 'bass' | 'baritone' | 'mid' | 'bright' | 'quirky';
 export type MusicMood = 'off' | 'calm' | 'tension' | 'war';
+
+type BgmTrackId = 'calm' | 'war';
+
+const BGM_URLS: Record<BgmTrackId, string> = {
+  calm: assetUrl('audio/bgm_calm.mp3'),
+  war: assetUrl('audio/bgm_war.mp3')
+};
+
+const BGM_BASE_VOLUME = 0.32;
+const BGM_DUCKED_VOLUME = 0.07;
+const BGM_CROSSFADE_SECONDS = 0.8;
 
 const AMBIENT_TARGET_GAIN: Record<Exclude<MusicMood, 'off'>, number> = {
   calm: 0.028,
@@ -11,18 +24,20 @@ const CALM_PENTATONIC = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
 const TENSION_PULSE_NOTES = [110.0, 130.81, 98.0, 123.47];
 
 /**
- * Акустический процедурный движок в духе Reigns:
+ * Акустический гибридный движок в духе Reigns:
  * - шелест плотной бумаги при захвате/свайпе,
  * - мягкий деревянный щелчок на пороге,
  * - тёплая арфа / маримба на сдвиг шкал,
  * - фирменное «бормотание/интонация» персонажа при появлении карты,
  * - кинематографичный аккорд на концовку,
- * - мягкий адаптивный процедурный эмбиент (calm / tension / war).
+ * - опциональные MP3-треки (bgm_calm.mp3 / bgm_war.mp3) с кроссфейдом и приглушением,
+ * - мягкий адаптивный процедурный эмбиент (calm / tension / war) как надёжный фолбэк.
  * Никаких 8-bit square/sawtooth пищалок!
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private unlocked = false;
 
   // Состояние процедурного фонового эмбиента
   private musicEnabled = true;
@@ -36,6 +51,14 @@ class SoundEngine {
   private activePatternMood: Exclude<MusicMood, 'off'> | null = null;
   private patternStep = 0;
   private visibilityBound = false;
+
+  // Состояние опционального MP3 BGM (автоопределение через однократный HEAD)
+  private bgmProbeStarted = false;
+  private bgmAvailable: Record<BgmTrackId, boolean> = { calm: false, war: false };
+  private bgmHasFailed: Partial<Record<BgmTrackId, boolean>> = {};
+  private bgmElements: Partial<Record<BgmTrackId, HTMLAudioElement>> = {};
+  private bgmFadeTimer: number | null = null;
+  private activeBgmTrack: BgmTrackId | null = null;
 
   setMuted(muted: boolean) {
     this.muted = muted;
@@ -57,9 +80,6 @@ class SoundEngine {
 
   setMusicMood(mood: MusicMood) {
     this.musicMood = mood;
-    if (mood !== 'off' && this.ctx && this.ctx.state === 'running') {
-      this.ensureAmbientGraph(this.ctx);
-    }
     this.syncMusicState(mood === 'off' ? 0.35 : 0.6);
   }
 
@@ -71,6 +91,7 @@ class SoundEngine {
 
   unlock() {
     if (typeof window === 'undefined') return;
+    this.unlocked = true;
     this.bindVisibilityListener();
     if (!this.ctx) {
       const AC =
@@ -101,8 +122,183 @@ class SoundEngine {
     if (this.visibilityBound || typeof document === 'undefined') return;
     this.visibilityBound = true;
     document.addEventListener('visibilitychange', () => {
-      this.syncMusicState(document.hidden ? 0.2 : 0.6);
+      this.syncMusicState(document.hidden ? 0 : 0.6);
     });
+  }
+
+  private async checkAudioUrl(url: string): Promise<boolean> {
+    try {
+      const res = await fetch(url, { method: 'HEAD' });
+      if (!res.ok) return false;
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      // Важно: отсекаем SPA fallback (text/html) в Vite dev server
+      return contentType.includes('audio');
+    } catch {
+      return false;
+    }
+  }
+
+  private probeBgmTracks() {
+    if (this.bgmProbeStarted || typeof window === 'undefined' || typeof fetch === 'undefined') {
+      return;
+    }
+    this.bgmProbeStarted = true;
+
+    void Promise.all([this.checkAudioUrl(BGM_URLS.calm), this.checkAudioUrl(BGM_URLS.war)])
+      .then(([hasCalm, hasWar]) => {
+        this.bgmAvailable = { calm: hasCalm, war: hasWar };
+        if (hasCalm || hasWar) {
+          this.syncMusicState(BGM_CROSSFADE_SECONDS);
+        }
+      })
+      .catch(() => {
+        this.bgmAvailable = { calm: false, war: false };
+      });
+  }
+
+  private resolveBgmTrack(mood: MusicMood): BgmTrackId | null {
+    if (mood === 'off') return null;
+    if (mood === 'war') {
+      if (this.bgmAvailable.war && !this.bgmHasFailed.war) return 'war';
+      if (this.bgmAvailable.calm && !this.bgmHasFailed.calm) return 'calm';
+      return null;
+    }
+    if (this.bgmAvailable.calm && !this.bgmHasFailed.calm) return 'calm';
+    return null;
+  }
+
+  private ensureBgmElement(track: BgmTrackId): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+    const existing = this.bgmElements[track];
+    if (existing) return existing;
+
+    const audio = new Audio(BGM_URLS[track]);
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = 0;
+
+    audio.addEventListener('error', () => {
+      if (this.bgmHasFailed[track]) return;
+      this.bgmHasFailed[track] = true;
+      if (this.activeBgmTrack === track) {
+        this.activeBgmTrack = null;
+      }
+      this.syncMusicState(0.5);
+    });
+
+    this.bgmElements[track] = audio;
+    return audio;
+  }
+
+  private stopBgmFade() {
+    if (this.bgmFadeTimer !== null && typeof window !== 'undefined') {
+      window.clearInterval(this.bgmFadeTimer);
+    }
+    this.bgmFadeTimer = null;
+  }
+
+  private pauseAllBgmImmediately() {
+    this.stopBgmFade();
+    (Object.keys(this.bgmElements) as BgmTrackId[]).forEach((track) => {
+      const el = this.bgmElements[track];
+      if (!el) return;
+      el.volume = 0;
+      if (!el.paused) el.pause();
+    });
+  }
+
+  private fadeBgmVolumes(targets: Partial<Record<BgmTrackId, number>>, durationSeconds: number) {
+    if (typeof window === 'undefined') return;
+    this.stopBgmFade();
+
+    const entries = (Object.keys(this.bgmElements) as BgmTrackId[])
+      .map((track) => {
+        const el = this.bgmElements[track];
+        if (!el) return null;
+        const from = Number.isFinite(el.volume) ? el.volume : 0;
+        const to = Math.max(0, Math.min(1, targets[track] ?? 0));
+        return { track, el, from, to };
+      })
+      .filter((item): item is { track: BgmTrackId; el: HTMLAudioElement; from: number; to: number } => item !== null);
+
+    if (entries.length === 0) return;
+
+    const durationMs = Math.max(0, durationSeconds * 1000);
+    const alreadySettled = entries.every(({ from, to }) => Math.abs(from - to) < 0.001);
+
+    if (durationMs <= 0 || alreadySettled) {
+      for (const { el, to } of entries) {
+        el.volume = to;
+        if (to === 0 && !el.paused) el.pause();
+      }
+      return;
+    }
+
+    const startedAt = performance.now();
+    const applyStep = (): boolean => {
+      const t = Math.min(1, (performance.now() - startedAt) / durationMs);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * t);
+
+      for (const { el, from, to } of entries) {
+        el.volume = Math.max(0, Math.min(1, from + (to - from) * eased));
+      }
+
+      if (t >= 1) {
+        this.stopBgmFade();
+        for (const { el, to } of entries) {
+          el.volume = to;
+          if (to === 0 && !el.paused) el.pause();
+        }
+        return true;
+      }
+      return false;
+    };
+
+    if (!applyStep()) {
+      this.bgmFadeTimer = window.setInterval(() => {
+        applyStep();
+      }, 32);
+    }
+  }
+
+  private syncBgmState(desiredTrack: BgmTrackId | null, rampSeconds: number) {
+    if (this.isDocumentHidden()) {
+      this.pauseAllBgmImmediately();
+      return;
+    }
+
+    const targets: Partial<Record<BgmTrackId, number>> = {
+      calm: 0,
+      war: 0
+    };
+
+    if (desiredTrack !== null) {
+      const el = this.ensureBgmElement(desiredTrack);
+      if (el) {
+        targets[desiredTrack] = this.musicDucked ? BGM_DUCKED_VOLUME : BGM_BASE_VOLUME;
+        if (el.paused) {
+          const playPromise = el.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err: unknown) => {
+              const errName =
+                err && typeof err === 'object' && 'name' in err
+                  ? String((err as { name: unknown }).name)
+                  : '';
+              // AbortError случается при быстром pause/play; NotAllowedError — до первого жеста
+              if (errName === 'AbortError' || errName === 'NotAllowedError') return;
+              this.bgmHasFailed[desiredTrack] = true;
+              if (this.activeBgmTrack === desiredTrack) {
+                this.activeBgmTrack = null;
+              }
+              this.syncMusicState(0.5);
+            });
+          }
+        }
+      }
+    }
+
+    this.activeBgmTrack = desiredTrack;
+    this.fadeBgmVolumes(targets, rampSeconds);
   }
 
   private ensureAmbientGraph(ctx: AudioContext) {
@@ -172,6 +368,7 @@ class SoundEngine {
         !this.musicEnabled ||
         this.musicDucked ||
         this.musicMood !== mood ||
+        this.activeBgmTrack !== null ||
         this.isDocumentHidden()
       ) {
         return;
@@ -258,19 +455,38 @@ class SoundEngine {
       this.musicMood !== 'off' &&
       !this.isDocumentHidden();
 
+    // Однократная проверка наличия опциональных MP3 после первого пользовательского жеста
+    if (this.unlocked && shouldBeActive && !this.bgmProbeStarted) {
+      this.probeBgmTracks();
+    }
+
+    const desiredBgmTrack = shouldBeActive ? this.resolveBgmTrack(this.musicMood) : null;
+    const switchingBgmTrack =
+      desiredBgmTrack !== null &&
+      this.activeBgmTrack !== null &&
+      desiredBgmTrack !== this.activeBgmTrack;
+    const effectiveRamp = switchingBgmTrack ? BGM_CROSSFADE_SECONDS : rampSeconds;
+
+    // Управляем опциональными MP3-треками (если доступны)
+    if (desiredBgmTrack !== null || this.activeBgmTrack !== null || this.bgmFadeTimer !== null) {
+      this.syncBgmState(desiredBgmTrack, effectiveRamp);
+    }
+
+    const shouldUseProcedural = shouldBeActive && desiredBgmTrack === null;
+
     if (!this.ctx) {
-      if (!shouldBeActive) this.stopPatternTimer();
+      if (!shouldUseProcedural) this.stopPatternTimer();
       return;
     }
 
-    if (shouldBeActive && this.ctx.state === 'running') {
+    if (shouldUseProcedural && this.ctx.state === 'running') {
       this.ensureAmbientGraph(this.ctx);
     }
 
     const now = this.ctx.currentTime;
 
     if (
-      shouldBeActive &&
+      shouldUseProcedural &&
       this.musicMood !== 'off' &&
       this.musicFilter &&
       this.droneOscA &&
@@ -291,17 +507,25 @@ class SoundEngine {
 
     if (this.musicGain) {
       const target =
-        shouldBeActive && !this.musicDucked && this.musicMood !== 'off'
+        shouldUseProcedural && !this.musicDucked && this.musicMood !== 'off'
           ? AMBIENT_TARGET_GAIN[this.musicMood]
           : 0.0001;
       const param = this.musicGain.gain;
       const current = Math.max(0.0001, param.value);
       param.cancelScheduledValues(now);
       param.setValueAtTime(current, now);
-      param.exponentialRampToValueAtTime(Math.max(0.0001, target), now + Math.max(0.05, rampSeconds));
+      param.exponentialRampToValueAtTime(
+        Math.max(0.0001, target),
+        now + Math.max(0.05, effectiveRamp)
+      );
     }
 
-    if (shouldBeActive && !this.musicDucked && this.musicMood !== 'off' && this.ctx.state === 'running') {
+    if (
+      shouldUseProcedural &&
+      !this.musicDucked &&
+      this.musicMood !== 'off' &&
+      this.ctx.state === 'running'
+    ) {
       this.startPatternTimer(this.musicMood);
     } else {
       this.stopPatternTimer();

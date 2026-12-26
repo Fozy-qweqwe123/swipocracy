@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { CONTENT_DB } from '../../content/decks';
 import { SmallPixelIcon } from '../../pixel-art/icons';
 import { AVAILABLE_CUTSCENES, useGameStore } from '../../store/useGameStore';
+import { assetUrl } from '../../utils/assetUrl';
 
 export function TitleScreen() {
   const {
@@ -57,10 +58,18 @@ export function TitleScreen() {
   return (
     <div className="flex-1 flex flex-col justify-between p-5 relative overflow-hidden">
       {/* Верхняя полоса */}
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-ui text-[10px] font-semibold tracking-[0.22em] uppercase text-[#E6B85C]">
-          Красная папка
-        </span>
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <img
+            src={assetUrl('icons/icon.svg')}
+            alt=""
+            aria-hidden="true"
+            className="w-6 h-6 rounded-md border border-[#E6B85C]/35 shadow-[0_2px_10px_rgba(0,0,0,0.45)] shrink-0"
+          />
+          <span className="font-ui text-[10px] font-semibold tracking-[0.22em] uppercase text-[#E6B85C] truncate">
+            Красная папка
+          </span>
+        </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"

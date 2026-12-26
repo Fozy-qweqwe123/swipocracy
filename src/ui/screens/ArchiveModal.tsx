@@ -32,7 +32,7 @@ export function ArchiveModal() {
   const totalCutscenes = Object.keys(AVAILABLE_CUTSCENES).length;
 
   return (
-    <div className="absolute inset-0 z-50 bg-[#141218]/98 backdrop-blur-md flex flex-col p-4 overflow-hidden">
+    <div className="modal-enter absolute inset-0 z-50 bg-[#141218]/98 backdrop-blur-md flex flex-col p-4 overflow-hidden">
       <div className="flex items-center justify-between pb-3 border-b border-[#F6F2EA]/10 shrink-0">
         <h2 className="font-serif-title text-xl font-bold text-[#F6F2EA]">Архив истории</h2>
         <button
@@ -237,9 +237,9 @@ export function ArchiveModal() {
               setArchiveOpen(false);
               setScreen('leader_select');
             }}
-            className="reigns-btn py-2 bg-[#1E1A26] border border-[#E6B85C]/25 text-[#E6B85C] font-ui text-[10px] font-semibold cursor-pointer"
+            className="reigns-btn py-2 px-1.5 leading-tight bg-[#1E1A26] border border-[#E6B85C]/25 text-[#E6B85C] font-ui text-[10px] font-semibold cursor-pointer"
           >
-            Сменить героя
+            Сменить державу / героя
           </button>
           <button
             type="button"

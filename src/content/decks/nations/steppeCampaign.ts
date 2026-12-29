@@ -23,7 +23,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -9 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ],
       outcomeTicker: 'В Алатау открыли статую невидимой руки — туристы в восторге, Эльвира морщится.'
@@ -33,7 +33,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 9, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, public: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion', durationOverride: 10 },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 1 }
       ],
@@ -56,7 +56,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: 4, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: 4, economy: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
       outcomeTicker: 'Алатау строит собственный ГОК по литию — дороже, зато без мелкого шрифта.'
@@ -66,7 +66,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 11, tech: 7, security: -8, public: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, tech: 4, security: -9, public: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       outcomeTicker: 'Экскаваторы Вэя вгрызлись в степь — валюта течёт, местные считают грузовики.'
@@ -88,7 +88,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 7, security: 4, public: -7 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 7, security: 4, public: -12 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Кумыс отменили ради графика — составы едут строго, но без души.'
     },
@@ -97,7 +97,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: -6, tech: 3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: -10, tech: 4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vitalik', delta: 1 }
       ],
       outcomeTicker: '«Кумыс-Экспресс» стал хитом соцсетей — билеты раскупили до осени!'
@@ -119,7 +119,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 7, public: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 5, public: 4, economy: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 }
       ],
       outcomeTicker: 'Таможня Алатау подняла шлагбаум-сюрприз — Голд негодует в прямом эфире.'
@@ -129,7 +129,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: -6, security: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, public: -6, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ],
       outcomeTicker: 'Контейнеры Западного Блока хлынули в степь со скидкой «для друзей».'
@@ -151,7 +151,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, tech: -7 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 5, security: 4, tech: -10 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Пастбища остались чабанам, а ракету Маркус покатит на другую равнину.'
     },
@@ -160,7 +160,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 11, economy: 5, public: -7, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 7, economy: 5, public: -8, security: -5 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 }
       ],
       outcomeTicker: 'Над барханами прогремел старт — интернет летает, коровы в шоке.'
@@ -182,7 +182,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { tech: 6, security: 4, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 4, security: 4, economy: -9 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_drone_shield', durationOverride: 7 }
       ],
       outcomeTicker: 'Над степными путями дежурят дроны — даже суслики под присмотром.'
@@ -192,7 +192,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: -5, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: -5, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Медь больше не теряется: бронепоезд Громова слышно за три района.'
@@ -214,7 +214,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, public: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: -1 }
       ],
       outcomeTicker: 'Квартальный план спасён, но кадры с сухой рекой крутят по всему миру.'
@@ -224,7 +224,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: -8 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_green_tax', durationOverride: 6 },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ],
@@ -247,7 +247,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 3, tech: -7, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: 4, tech: -7, economy: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Крипто-юрты свернули провода — свет вернулся в районный клуб.'
     },
@@ -256,7 +256,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 8, tech: 8, security: -6, public: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, tech: 5, security: -8, public: -5 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
       outcomeTicker: 'Факелы работают на блокчейн — Алатау неофициально зовут «Степной Хеш».'
@@ -278,7 +278,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 7, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_media_fog', durationOverride: 3 }
       ],
       outcomeTicker: 'Камеру отобрали, но ролик про запрет собрал вдвое больше просмотров.'
@@ -288,7 +288,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: -6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: -4, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ],
       outcomeTicker: 'Лям отснял ускоренный пост — очередь смеётся, казна оплатила декорации.'
@@ -310,7 +310,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 7, public: 4, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, public: 4, tech: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: -1 }
       ],
       outcomeTicker: 'Столбы остались старыми — Артём назвал решение «визуальным застоем».'
@@ -320,7 +320,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, tech: 5, economy: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, economy: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 }
       ],
       outcomeTicker: 'Поезда Алатау теперь видны из космоса — эстетика на все деньги.'
@@ -342,7 +342,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 7, public: 4, tech: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 5, public: 4, tech: -11 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Стрелки переводят вручную — медленнее, зато вагоны знают свой адрес.'
     },
@@ -351,7 +351,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: 6, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: 5, security: -12 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_ai_ministries', durationOverride: 8 },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 1 }
       ],
@@ -374,7 +374,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 9, economy: -7, public: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -5, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 1 }
       ],
       outcomeTicker: 'Комиксы проверяют поглавно — транзит встал, зато мысли чистые.'
@@ -384,7 +384,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 5, security: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, public: 4, security: -12 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: -1 }
       ],
       outcomeTicker: 'Эшелон умчался в столицу — казна довольна, Екатерина пишет служебку.'
@@ -409,7 +409,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 7, economy: -7, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 5, economy: -10, public: 4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_RIVALRY', value: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 8 },
         {
@@ -433,7 +433,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 5, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 4, security: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'ENERGY_BRIDGE', value: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 8 },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 },
@@ -470,7 +470,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 9, economy: -5, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -10, public: 4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_RIVALRY', value: true },
         {
           type: 'scheduleEvent',
@@ -493,7 +493,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 9, tech: 7, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, tech: 4, security: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'ENERGY_BRIDGE', value: true },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: 1 },
         {
@@ -529,7 +529,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 5, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 5, public: 4, economy: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_insider_brief', durationOverride: 3 },
         {
           type: 'scheduleEvent',
@@ -552,7 +552,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, public: 4, security: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_RIVALRY', value: false },
         { type: 'addModifier', modifierId: 'mod_peace_treaty', durationOverride: 6 },
         {
@@ -587,7 +587,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 14, security: 6, public: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 11, security: 4, public: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_RIVALRY', value: false },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion', durationOverride: 10 },
         { type: 'addWorldTag', tag: 'steppe_sovereign_fund', label: 'Золотой фонд Алатау' },
@@ -604,7 +604,7 @@ export const STEPPE_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 13, tech: 6, economy: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, tech: 4, economy: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_RIVALRY', value: false },
         { type: 'setFlag', flag: 'ENERGY_BRIDGE', value: true },
         { type: 'addModifier', modifierId: 'mod_ubi', durationOverride: 6 },

@@ -18,7 +18,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 7, economy: -6, tech: -1 } },
+        { type: 'meter', deltas: { public: 6, economy: -7 } },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: 1 },
         {
           type: 'newsTicker',
@@ -32,7 +32,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: -5, tech: 6, economy: -1 } },
+        { type: 'meter', deltas: { public: -7, tech: 6 } },
         {
           type: 'newsTicker',
           headline: 'Мем с «Прямой линии» вытеснил ценники из всех новостей страны',
@@ -58,7 +58,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 7, economy: -4, security: -3 } },
+        { type: 'meter', deltas: { public: 6, economy: -4, security: -4 } },
         {
           type: 'newsTicker',
           headline: 'Плитку на проспекте временно объявили переходящим трофеем',
@@ -71,7 +71,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: -5, economy: 6, tech: 1 } },
+        { type: 'meter', deltas: { public: -7, economy: 7 } },
         { type: 'loyalty', characterId: 'char_alisa', delta: 1 },
         {
           type: 'newsTicker',
@@ -98,7 +98,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 7, public: -6, economy: -1 } },
+        { type: 'meter', deltas: { tech: 6, public: -7 } },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 },
         {
           type: 'newsTicker',
@@ -112,7 +112,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 5, security: 3, economy: -3, tech: -4 } },
+        { type: 'meter', deltas: { public: 4, security: 4, economy: -4, tech: -5 } },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: -1 },
         {
           type: 'newsTicker',
@@ -139,7 +139,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: -6, security: 2, tech: -2 } },
+        { type: 'meter', deltas: { economy: 8, public: -9 } },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 1 },
         {
           type: 'newsTicker',
@@ -153,7 +153,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: -6, tech: 2 } },
+        { type: 'meter', deltas: { public: 6, economy: -7 } },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 },
         {
           type: 'newsTicker',
@@ -180,7 +180,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: 4, security: -9, tech: -1 } },
+        { type: 'meter', deltas: { public: 6, economy: 4, security: -11 } },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 2 },
         {
           type: 'newsTicker',
@@ -194,7 +194,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -3, public: -4 } },
+        { type: 'meter', deltas: { security: 8, economy: -4, public: -5 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: -1 },
         {
@@ -222,7 +222,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -7, tech: -3 } },
+        { type: 'meter', deltas: { security: 9, public: -6, tech: -4 } },
         { type: 'addModifier', modifierId: 'mod_media_fog', durationOverride: 3 },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 2 },
         {
@@ -237,7 +237,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 6, tech: 4, security: -8 } },
+        { type: 'meter', deltas: { public: 5, tech: 4, security: -10 } },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: -1 },
         {
           type: 'newsTicker',
@@ -264,7 +264,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 7, tech: -6, public: -2 } },
+        { type: 'meter', deltas: { security: 8, tech: -9 } },
         { type: 'addModifier', modifierId: 'mod_sovereign_net', durationOverride: 4 },
         {
           type: 'newsTicker',
@@ -278,7 +278,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 5, tech: 4, security: -7 } },
+        { type: 'meter', deltas: { public: 4, tech: 4, security: -9 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 },
         {
           type: 'newsTicker',
@@ -305,7 +305,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: -7, economy: 2 } },
+        { type: 'meter', deltas: { security: 7, public: -8 } },
         {
           type: 'newsTicker',
           headline: 'Навигаторы Медианы начали прокладывать маршрут строго через восток',
@@ -318,7 +318,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: -6, tech: -1 } },
+        { type: 'meter', deltas: { public: 7, security: -8 } },
         { type: 'loyalty', characterId: 'char_vitalik', delta: 2 },
         {
           type: 'newsTicker',
@@ -345,7 +345,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 9, security: -8, economy: 1 } },
+        { type: 'meter', deltas: { tech: 7, security: -8 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 2 },
         {
           type: 'newsTicker',
@@ -359,7 +359,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 7, tech: -7, economy: -1 } },
+        { type: 'meter', deltas: { security: 8, tech: -9 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: -2 },
         {
           type: 'newsTicker',
@@ -386,7 +386,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, tech: 3, security: -8, public: -2 } },
+        { type: 'meter', deltas: { economy: 7, tech: 4, security: -8, public: -4 } },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 4 },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 2 },
         {
@@ -401,7 +401,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 5, public: 3, economy: -5, tech: -2 } },
+        { type: 'meter', deltas: { security: 6, public: 4, economy: -5, tech: -6 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 },
         {
           type: 'newsTicker',
@@ -428,7 +428,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 6, security: 3, economy: -7 } },
+        { type: 'meter', deltas: { public: 5, security: 4, economy: -9 } },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 },
         {
           type: 'newsTicker',
@@ -442,7 +442,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 6, security: -5, public: -2 } },
+        { type: 'meter', deltas: { economy: 8, security: -7 } },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 2 },
         {
           type: 'newsTicker',
@@ -469,7 +469,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: 4, public: -6, security: -5 } },
+        { type: 'meter', deltas: { tech: 7, economy: 4, public: -6, security: -6 } },
         { type: 'addModifier', modifierId: 'mod_ai_ministries', durationOverride: 4 },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 2 },
         {
@@ -484,7 +484,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 4, security: 3, economy: -4, tech: -3 } },
+        { type: 'meter', deltas: { public: 4, security: 4, economy: -4, tech: -5 } },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: -1 },
         {
           type: 'newsTicker',
@@ -512,7 +512,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: -5, economy: -2 } },
+        { type: 'meter', deltas: { security: 8, public: -4, economy: -4 } },
         { type: 'setFlag', flag: 'mediana_table_size', value: 'xl' },
         {
           type: 'scheduleEvent',
@@ -533,7 +533,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 5, economy: 2, security: -6 } },
+        { type: 'meter', deltas: { public: 6, security: -7 } },
         { type: 'setFlag', flag: 'mediana_table_size', value: 'round' },
         {
           type: 'scheduleEvent',
@@ -566,7 +566,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 5, economy: -4, public: -1 } },
+        { type: 'meter', deltas: { security: 8, economy: -7 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 },
         {
           type: 'scheduleEvent',
@@ -587,7 +587,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 5, tech: 2, security: -6 } },
+        { type: 'meter', deltas: { public: 4, tech: 4, security: -9 } },
         { type: 'addModifier', modifierId: 'mod_bot_farm', durationOverride: 3 },
         {
           type: 'scheduleEvent',
@@ -620,7 +620,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 7, economy: -6, tech: -1 } },
+        { type: 'meter', deltas: { security: 8, economy: -8 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 2 },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -2 },
         {
@@ -642,7 +642,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 7, security: -6, public: -1 } },
+        { type: 'meter', deltas: { economy: 8, security: -8 } },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 2 },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -2 },
         {
@@ -676,7 +676,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 7, economy: 5, security: -9, tech: -1 } },
+        { type: 'meter', deltas: { public: 6, economy: 4, security: -11 } },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion', durationOverride: 4 },
         {
           type: 'newsTicker',
@@ -690,7 +690,7 @@ export const MEDIANA_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 9, economy: 1, tech: -3, public: -5 } },
+        { type: 'meter', deltas: { security: 10, tech: -4, public: -6 } },
         { type: 'addModifier', modifierId: 'mod_insider_brief', durationOverride: 4 },
         {
           type: 'newsTicker',

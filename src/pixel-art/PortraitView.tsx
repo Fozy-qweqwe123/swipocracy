@@ -15,8 +15,8 @@ interface PortraitViewProps {
 }
 
 /**
- * Чистый современный рендер иллюстрации в стиле Reigns (БЕЗ пикселизации и CRT).
- * Поддерживает мягкое дыхание, подсветку эмоций при наклоне и стильные глитч-аномалии дипфейков.
+ * Чистый современный рендер портретов в стиле Reigns под рамку из архивного пергамента.
+ * Поддерживает мягкое дыхание, тёплую виньетку, силуэт закрытых героев и 3 типа аномалий дипфейков.
  */
 export function PortraitView({
   src,
@@ -25,13 +25,13 @@ export function PortraitView({
   silhouette = false,
   deepfakeArtifact,
   revealDeepfakeLabel = false,
-  accentHex = '#E6B85C',
+  accentHex = '#B58B42',
   className = '',
   sizeClass = 'w-full h-full',
   isAnimated = true
 }: PortraitViewProps) {
   const exprFilter = silhouette
-    ? 'brightness(0) contrast(1.2) opacity(0.85)'
+    ? 'brightness(0) sepia(1) hue-rotate(350deg) saturate(0.45) contrast(1.15) opacity(0.86)'
     : expression === 'reject'
       ? 'contrast(1.06) saturate(1.08)'
       : expression === 'shock'
@@ -42,7 +42,7 @@ export function PortraitView({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#181520] ${sizeClass} ${className}`}
+      className={`relative overflow-hidden ${silhouette ? 'bg-[#E5D5B5]' : 'bg-[#2C221A]'} ${sizeClass} ${className}`}
     >
       <img
         src={src}
@@ -56,10 +56,18 @@ export function PortraitView({
         }}
       />
 
-      {/* Силуэт закрытых героев */}
+      {/* Силуэт закрытых героев в тёплой архивной рамке */}
       {silhouette && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#1A1624]/40 to-[#0E0C12]/80">
-          <span className="font-serif-title text-4xl text-[#E6B85C]/80">?</span>
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(239, 226, 198, 0.25) 0%, rgba(36, 25, 17, 0.62) 100%)'
+          }}
+        >
+          <span className="font-serif-title text-3xl sm:text-4xl font-bold text-[#F5DA8D] drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]">
+            ?
+          </span>
         </div>
       )}
 
@@ -70,21 +78,21 @@ export function PortraitView({
           style={{
             boxShadow:
               expression === 'approve' || expression === 'smug'
-                ? `inset 0 0 42px ${accentHex}55`
+                ? `inset 0 0 38px ${accentHex}60`
                 : expression === 'reject'
-                  ? 'inset 0 0 46px rgba(229, 83, 106, 0.5)'
-                  : 'inset 0 0 46px rgba(75, 191, 224, 0.45)'
+                  ? 'inset 0 0 42px rgba(158, 42, 43, 0.55)'
+                  : 'inset 0 0 42px rgba(29, 95, 143, 0.48)'
           }}
         />
       )}
 
-      {/* Мягкая журнальная виньетка в стиле Reigns */}
+      {/* Мягкая тёплая виньетка снизу — гармонирует со светлой пергаментной рамкой */}
       {!silhouette && (
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(to top, rgba(16, 13, 21, 0.65) 0%, rgba(16, 13, 21, 0) 32%)'
+              'linear-gradient(to top, rgba(36, 25, 17, 0.36) 0%, rgba(36, 25, 17, 0.08) 18%, rgba(36, 25, 17, 0) 34%)'
           }}
         />
       )}
@@ -138,7 +146,7 @@ export function PortraitView({
             />
           )}
           {revealDeepfakeLabel && (
-            <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-[#141218]/85 border border-[#E5536A]/75 text-[9.5px] font-ui font-semibold tracking-wider text-[#FF889A] deepfake-blink">
+            <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-[#9E2A2B]/92 border border-[#F5DA8D]/75 text-[9.5px] font-ui font-bold tracking-wider text-[#FBF4E5] shadow-[0_2px_8px_rgba(36,25,17,0.4)] deepfake-blink">
               {deepfakeArtifact === 'extra_finger'
                 ? 'АНОМАЛИЯ РУКИ'
                 : deepfakeArtifact === 'eye_mismatch'

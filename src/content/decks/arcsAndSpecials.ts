@@ -27,7 +27,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -6 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ]
     }
@@ -55,7 +55,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: -8 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ]
     }
@@ -101,7 +101,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { economy: 4, public: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, public: -10 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ]
     },
@@ -110,7 +110,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 4, economy: -10 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ]
     }
@@ -135,7 +135,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, security: -8 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ]
     }
@@ -187,7 +187,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 4, tech: -10 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ]
     }
@@ -212,7 +212,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 8, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, security: -8 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ]
     }
@@ -258,14 +258,14 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Подписать платёжку срочно!',
       tone: 'cynical',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: -22, public: -10, tech: -8 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { economy: -12, public: -6, tech: -6 }, ignoreScaling: true }],
       outcomeTicker: 'ОШИБКА: резервы ушли на мемкоин!'
     },
     right: {
       label: 'Сбросить звонок (подделка!)',
       tone: 'tech',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { tech: 10, security: 10 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { economy: 8, security: 6, public: -4 }, ignoreScaling: true }],
       outcomeTicker: 'ДИПФЕЙК РАСКРЫТ! Казна спасена от мошенников.'
     }
   },
@@ -286,13 +286,13 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Положить трубку',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 10, tech: 8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 8, economy: 4, tech: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Передать коды немедленно',
       tone: 'hawk',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { security: -20, tech: -10 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: -12, tech: -8 }, ignoreScaling: true }]
     }
   },
   {
@@ -313,13 +313,13 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Ну себе-то я доверяю...',
       tone: 'cynical',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: -20, public: -12 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: -12, public: -8 }, ignoreScaling: true }]
     },
     right: {
       label: 'Заблокировать клона',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 12, public: 8, security: 8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 6, economy: 6, public: -4 }, ignoreScaling: true }]
     }
   },
   {
@@ -339,13 +339,13 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Проверить по спецсвязи',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 10, economy: 8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 8, security: 6, tech: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Выпустить указ немедленно',
       tone: 'populist',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: -20, security: -10 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: -12, security: -8 }, ignoreScaling: true }]
     }
   },
 
@@ -362,13 +362,13 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Отшутиться и уйти в мемы',
       tone: 'populist',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: 8, security: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 6, security: -6 }, ignoreScaling: true }]
     },
     right: {
       label: 'Жёстко давить цифрами',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { economy: 8, public: 2 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 8, public: -6 }, ignoreScaling: true }]
     }
   },
   {
@@ -383,13 +383,13 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Опубликовать ответную правду',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 6, tech: 4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 6, security: -6 }, ignoreScaling: true }]
     },
     right: {
       label: 'Заблокировать источники',
       tone: 'hawk',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 10, public: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 8, public: -8 }, ignoreScaling: true }]
     }
   },
   {
@@ -410,7 +410,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Налоговая реформа и ИИ',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 8, tech: 8, public: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 8, tech: 4, public: -10 }, ignoreScaling: true }]
     }
   },
   {
@@ -425,13 +425,13 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
       label: 'Честный подсчёт голосов',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 6, security: -6 }, ignoreScaling: true }]
     },
     right: {
       label: 'Оптимизация протоколов',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { security: 6, tech: 6, public: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 6, tech: 4, public: -8 }, ignoreScaling: true }]
     }
   },
 
@@ -470,8 +470,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Журналисты просят комментарий о погоде и курсе валют. Что передать?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Погода отличная, курс тоже', tone: 'populist', emotion: 'smug', effects: [{ type: 'meter', deltas: { public: 5, economy: -3 } }] },
-    right: { label: 'Работаем над стабильностью', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { economy: 5, public: -3 } }] }
+    left: { label: 'Погода отличная, курс тоже', tone: 'populist', emotion: 'smug', effects: [{ type: 'meter', deltas: { public: 6, economy: -4 } }] },
+    right: { label: 'Работаем над стабильностью', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { economy: 6, public: -4 } }] }
   },
   {
     id: 'card_ev_2',
@@ -482,8 +482,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Пробки в центре такие, что я сам себе в навигаторе проиграл. Вводим платный въезд?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Нет, люди не поймут', tone: 'populist', emotion: 'neutral', effects: [{ type: 'meter', deltas: { public: 6, economy: -5 } }] },
-    right: { label: 'Платный час пик', tone: 'cynical', emotion: 'approve', effects: [{ type: 'meter', deltas: { economy: 7, public: -6 } }] }
+    left: { label: 'Нет, люди не поймут', tone: 'populist', emotion: 'neutral', effects: [{ type: 'meter', deltas: { public: 6, economy: -6 } }] },
+    right: { label: 'Платный час пик', tone: 'cynical', emotion: 'approve', effects: [{ type: 'meter', deltas: { economy: 8, public: -4 } }] }
   },
   {
     id: 'card_ev_3',
@@ -494,8 +494,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Предлагают короткую пресс-конференцию в регионах. Поедем сами или отправим замов?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Отправить замов', tone: 'cynical', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 5, public: -4 } }] },
-    right: { label: 'Личный визит в регионы', tone: 'populist', emotion: 'approve', effects: [{ type: 'meter', deltas: { public: 7, economy: -5 } }] }
+    left: { label: 'Отправить замов', tone: 'cynical', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 4, public: -4 } }] },
+    right: { label: 'Личный визит в регионы', tone: 'populist', emotion: 'approve', effects: [{ type: 'meter', deltas: { public: 6, economy: -4 } }] }
   },
   {
     id: 'card_ev_4',
@@ -506,8 +506,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Давай покрасим все трамваи в один дерзкий цвет — чтобы узнавали из космоса!»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Оставь привычный цвет', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { economy: 5, public: -3 } }] },
-    right: { label: 'Красим весь парк!', tone: 'populist', emotion: 'smug', effects: [{ type: 'meter', deltas: { public: 7, economy: -6 } }] }
+    left: { label: 'Оставь привычный цвет', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { economy: 6, public: -4 } }] },
+    right: { label: 'Красим весь парк!', tone: 'populist', emotion: 'smug', effects: [{ type: 'meter', deltas: { public: 8, economy: -6 } }] }
   },
   {
     id: 'card_ev_5',
@@ -518,8 +518,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Сниму ролик на крыше минфина с розыгрышем электрокара. Даёшь пропуск?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Снимай лучше в парке', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 5, public: -4 } }] },
-    right: { label: 'Только не урони камеру', tone: 'populist', emotion: 'approve', effects: [{ type: 'meter', deltas: { public: 8, security: -7 } }] }
+    left: { label: 'Снимай лучше в парке', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 4, public: -4 } }] },
+    right: { label: 'Только не урони камеру', tone: 'populist', emotion: 'approve', effects: [{ type: 'meter', deltas: { public: 8, security: -6 } }] }
   },
   {
     id: 'card_ev_6',
@@ -530,8 +530,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Либо слегка режем субсидии на кино, либо поднимаем акциз на импортный кофе»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Резать субсидии на кино', tone: 'cynical', emotion: 'neutral', effects: [{ type: 'meter', deltas: { economy: 7, public: -5 } }] },
-    right: { label: 'Кофе переживёт +5%', tone: 'hawk', emotion: 'reject', effects: [{ type: 'meter', deltas: { economy: 5, public: -4 } }] }
+    left: { label: 'Резать субсидии на кино', tone: 'cynical', emotion: 'neutral', effects: [{ type: 'meter', deltas: { economy: 8, public: -6 } }] },
+    right: { label: 'Кофе переживёт +5%', tone: 'hawk', emotion: 'reject', effects: [{ type: 'meter', deltas: { economy: 6, public: -4 } }] }
   },
   {
     id: 'card_ev_7',
@@ -542,8 +542,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Блогеры снова спорят о возрасте зрителей в комментариях. Провести проверку платформ?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Пусть сами разбираются', tone: 'tech', emotion: 'neutral', effects: [{ type: 'meter', deltas: { tech: 6, security: -5 } }] },
-    right: { label: 'Назначить проверку', tone: 'hawk', emotion: 'approve', effects: [{ type: 'meter', deltas: { security: 7, public: -6 } }] }
+    left: { label: 'Пусть сами разбираются', tone: 'tech', emotion: 'neutral', effects: [{ type: 'meter', deltas: { tech: 4, security: -6 } }] },
+    right: { label: 'Назначить проверку', tone: 'hawk', emotion: 'approve', effects: [{ type: 'meter', deltas: { security: 6, public: -6 } }] }
   },
   {
     id: 'card_ev_8',
@@ -554,8 +554,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Конкурс для белых хакеров: кто найдёт дыру в госуслугах, получит приз. Одобряешь?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Проверим отчётами', tone: 'cynical', emotion: 'reject', effects: [{ type: 'meter', deltas: { economy: 5, tech: -6 } }] },
-    right: { label: 'Объявить баг-баунти!', tone: 'tech', emotion: 'approve', effects: [{ type: 'meter', deltas: { tech: 8, security: 4, economy: -7 } }] }
+    left: { label: 'Проверим отчётами', tone: 'cynical', emotion: 'reject', effects: [{ type: 'meter', deltas: { economy: 6, tech: -6 } }] },
+    right: { label: 'Объявить баг-баунти!', tone: 'tech', emotion: 'approve', effects: [{ type: 'meter', deltas: { tech: 6, security: 4, economy: -8 } }] }
   },
   {
     id: 'card_ev_9',
@@ -566,8 +566,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Учения в лесу! Перекроем трассу на утро или проведём тихо на полигоне?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Строго на полигоне', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { public: 6, security: -6 } }] },
-    right: { label: 'Пусть видят все!', tone: 'hawk', emotion: 'approve', effects: [{ type: 'meter', deltas: { security: 8, public: -6 } }] }
+    left: { label: 'Строго на полигоне', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { public: 8, security: -6 } }] },
+    right: { label: 'Пусть видят все!', tone: 'hawk', emotion: 'approve', effects: [{ type: 'meter', deltas: { security: 6, public: -6 } }] }
   },
   {
     id: 'card_ev_10',
@@ -578,7 +578,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«У нас скопился лишний металл. Меняем на ваши чипы по дружеской цене?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Чипы самим нужны', tone: 'tech', emotion: 'reject', effects: [{ type: 'meter', deltas: { tech: 6, economy: -6 } }] },
+    left: { label: 'Чипы самим нужны', tone: 'tech', emotion: 'reject', effects: [{ type: 'meter', deltas: { tech: 4, economy: -6 } }] },
     right: { label: 'Согласен на бартер', tone: 'diplomatic', emotion: 'approve', effects: [{ type: 'meter', deltas: { economy: 8, tech: -6 } }] }
   },
   {
@@ -590,8 +590,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Протестируем доставку пиццы с орбиты над центром города?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Возите мопедами', tone: 'populist', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 6, tech: -5 } }] },
-    right: { label: 'Одобрить запуск!', tone: 'tech', emotion: 'smug', effects: [{ type: 'meter', deltas: { tech: 8, security: -6, public: 3 } }] }
+    left: { label: 'Возите мопедами', tone: 'populist', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 4, tech: -6 } }] },
+    right: { label: 'Одобрить запуск!', tone: 'tech', emotion: 'smug', effects: [{ type: 'meter', deltas: { tech: 6, security: -6 } }] }
   },
   {
     id: 'card_ev_12',
@@ -602,8 +602,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«На рынок вышел новый бренд смартфонов с 7 камерами. Поддержим рекламу?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Своих сборщиков качаем', tone: 'hawk', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 5, economy: -4, public: 2 } }] },
-    right: { label: 'Зелёный коридор', tone: 'diplomatic', emotion: 'approve', effects: [{ type: 'meter', deltas: { economy: 6, tech: 4, security: -6 } }] }
+    left: { label: 'Своих сборщиков качаем', tone: 'hawk', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 4, economy: -4 } }] },
+    right: { label: 'Зелёный коридор', tone: 'diplomatic', emotion: 'approve', effects: [{ type: 'meter', deltas: { economy: 6, security: -6 } }] }
   },
   {
     id: 'card_ev_13',
@@ -614,8 +614,8 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Новая нейросеть пишет законы в стиле рэп-баттла. Тестируем в мэрии?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Оставьте канцелярит', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 4, tech: -4 } }] },
-    right: { label: 'Рэп-бюджет в эфир!', tone: 'tech', emotion: 'smug', effects: [{ type: 'meter', deltas: { public: 7, tech: 5, security: -7 } }] }
+    left: { label: 'Оставьте канцелярит', tone: 'diplomatic', emotion: 'neutral', effects: [{ type: 'meter', deltas: { security: 4, tech: -6 } }] },
+    right: { label: 'Рэп-бюджет в эфир!', tone: 'tech', emotion: 'smug', effects: [{ type: 'meter', deltas: { public: 6, security: -6 } }] }
   },
   {
     id: 'card_ev_14',
@@ -626,7 +626,7 @@ export const ARC_AND_SPECIAL_CARDS: Card[] = [
     prompt: '«Студенты просят объявить пятницу днём без автомобилей в центре. Подпишешь?»',
     weight: 20,
     cooldownTurns: 8,
-    left: { label: 'Бизнесу нужен транспорт', tone: 'cynical', emotion: 'reject', effects: [{ type: 'meter', deltas: { economy: 6, public: -6 } }] },
+    left: { label: 'Бизнесу нужен транспорт', tone: 'cynical', emotion: 'reject', effects: [{ type: 'meter', deltas: { economy: 8, public: -6 } }] },
     right: { label: 'Все на велосипеды!', tone: 'populist', emotion: 'approve', effects: [{ type: 'meter', deltas: { public: 8, economy: -6 } }] }
   },
 

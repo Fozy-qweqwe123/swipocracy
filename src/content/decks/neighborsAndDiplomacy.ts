@@ -25,7 +25,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Корветы вышли к Южному Проливу — страховка грузов утроилась.'
@@ -35,7 +35,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: -6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -4, public: 6, security: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Фуры и танкеры срочно разворачивают на северный порт.'
@@ -57,7 +57,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: -6, public: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -4, public: 6, security: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'ЦБ оплатил стоянку в Порто-Норде — первые контейнеры в пути.'
@@ -67,7 +67,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Таможенная дуэль: на складах застряли кофе и чипы.'
@@ -89,7 +89,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Переговоры в Южном Проливе затянулись до рассвета.'
@@ -99,7 +99,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 6, security: -8 }, ignoreScaling: true },
         { type: 'resolveCrisis', outcome: 'success' }
       ],
       outcomeTicker: 'Шлагбаум на Южном Проливе поднят — танкеры идут под фанфары!'
@@ -126,7 +126,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -4, public: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_RIVALRY', value: true }
       ],
       outcomeTicker: 'Посол Алатау улетел без десерта, пообещав пересмотреть транзит.'
@@ -136,7 +136,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: 4, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'STEPPE_ALLY', value: true },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: 1 }
       ],
@@ -162,7 +162,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 6, security: 4, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, security: 4, economy: -4, tech: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'В Порто-Норде оценили честность и… слегка замедлили досмотр.'
     },
@@ -171,7 +171,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 4, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, tech: 4, public: -6, security: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'PORT_CORRIDOR', value: true },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ],
@@ -197,7 +197,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -4, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Пограничники закрасили линию обратно — в сети 10 млн просмотров.'
     },
@@ -206,7 +206,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: 6, security: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 }
       ],
       outcomeTicker: 'Республика и Кавказия вместе открыли чебуречную прямо на границе.'
@@ -231,7 +231,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: 4, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 }
       ],
       outcomeTicker: 'Султан-Порт назвал ответ «горячим», но очереди на рейде растут.'
@@ -241,7 +241,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, security: -6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ],
       outcomeTicker: 'Торговый ультиматум превратился в сезонную распродажу транзита!'
@@ -265,7 +265,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -4, public: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Дальнобойщики Степи шлют мемы о наших пломбах.', tone: 'meme' }
       ]
     },
@@ -275,7 +275,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 6, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: 4, security: -8 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor' },
         { type: 'setFlag', flag: 'PORT_CORRIDOR', value: true },
         { type: 'setFlag', flag: 'STEPPE_ALLY', value: true },
@@ -304,7 +304,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 4, security: 4, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, security: 4, public: -6, tech: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Цены на импортные гаджеты снова бьют рекорды.', tone: 'neutral' }
       ]
     },
@@ -313,7 +313,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: 4, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'CUSTOMS_UNION', value: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 1 },
         { type: 'newsTicker', headline: 'На границе с Порто-Нордом убрали шлагбаумы — фуры сигналят!', tone: 'neutral' }
@@ -336,7 +336,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 4, security: -6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, security: -8, public: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Соседи обсуждают оборонный зонтик без Медианы.', tone: 'alert' }
       ]
     },
@@ -346,7 +346,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: 6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 10, economy: -4, public: 4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_defense_pact' },
         { type: 'setFlag', flag: 'NEIGHBOR_PACT', value: true },
         { type: 'addWorldTag', tag: 'union', label: 'ПАКТ СОСЕДЕЙ' },
@@ -393,7 +393,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: -6, economy: -6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: -6, economy: -4, public: 6 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'MOUNTAIN_RESPONSE', value: 'peacekeepers' },
         {
           type: 'scheduleEvent',
@@ -427,7 +427,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -4, public: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'MOUNTAIN_STABLE', value: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
@@ -438,7 +438,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: 6, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'MOUNTAIN_STABLE', value: true },
         { type: 'newsTicker', headline: 'Миротворцев встречают дома с флагами — союз спасён!', tone: 'neutral' }
       ]
@@ -460,7 +460,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -10, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -8, public: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Народ шутит: стена защищает нас от горного сыра.', tone: 'meme' }
       ]
     },
@@ -469,7 +469,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 6, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: 6, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'MOUNTAIN_STABLE', value: true },
         { type: 'newsTicker', headline: 'КПП у Кавказии открыт — стороны договорились о новом мире.', tone: 'neutral' }
       ]
@@ -509,7 +509,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 8, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 6, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'ENERGY_BRIDGE', value: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 },
         { type: 'newsTicker', headline: 'Единое энергокольцо соседей запустилось с рекордом мощности!', tone: 'neutral' }
@@ -541,7 +541,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, economy: -4, tech: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Эльвира надела брошь в виде сейфа: «Свой станок ближе к телу».'
     },
@@ -550,7 +550,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 12, tech: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 4, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'UNION_CURRENCY', value: true },
         { type: 'newsTicker', headline: 'На купюре нового талера изобразили мост, танкер и гору!', tone: 'meme' }
       ],
@@ -582,7 +582,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: -4, security: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: -4, security: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'UNION_PARLIAMENT', value: true }
       ],
       outcomeTicker: 'Зал Парламента соседей пообещал спорить культурно и без драки.'
@@ -592,7 +592,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 8, security: 6, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, security: 4, public: -6 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'UNION_PARLIAMENT', value: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 }
       ],
@@ -615,7 +615,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 6, security: 4, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 4, security: 6, economy: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'UNION_CAPITAL_HOME', value: true }
       ],
       outcomeTicker: 'Делегации согласились приехать на финальное подписание к нам.'
@@ -625,7 +625,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, public: 4, security: -6 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'UNION_CAPITAL_ROTATE', value: true }
       ],
       nextCardId: 'card_nbr_arc_charter',
@@ -651,7 +651,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 10, security: 8, tech: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -4, public: 6, tech: -6 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_peace_treaty' },
         {
           type: 'newsTicker',
@@ -696,7 +696,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 4, security: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 6, security: -8 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Генерал вздохнул: резервов солярки впритык.'
     },
@@ -705,7 +705,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 12, economy: -8, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 },
         { type: 'newsTicker', headline: 'Из Алатау прибыли составы с топливом и бронетехникой!', tone: 'alert' }
       ]
@@ -728,7 +728,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 4, economy: 4, tech: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 4, economy: 6, tech: -10 }, ignoreScaling: true }
       ],
       outcomeTicker: 'В цехах собирают платы из старых стиральных машин.'
     },
@@ -737,7 +737,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 10, security: 6, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, security: 6, economy: -8, public: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'На таможне Порто-Норда рекордный спрос на мороженую сельдь.', tone: 'meme' }
       ]
     }
@@ -768,7 +768,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 6, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: 6, security: -8 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_peace_treaty' },
         { type: 'newsTicker', headline: 'В Султан-Порте стартовали переговоры о прекращении огня!', tone: 'alert' }
       ]
@@ -790,7 +790,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: -12, public: -6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -10, public: 4, security: -6 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Казна заплатила отступные — танкеры пока проходят.', tone: 'alert' }
       ]
     },
@@ -800,7 +800,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'startCrisis', crisisId: 'crisis_trade_blockade' },
         { type: 'newsTicker', headline: 'ТРЕВОГА: Султан-Порт начал морскую блокаду пролива!', tone: 'alert' }
       ]
@@ -828,7 +828,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: -8, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ]
     }
@@ -847,7 +847,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: 4, security: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 6, public: 4, security: -8 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -855,7 +855,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 12, economy: -8, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 }
       ]
     }
@@ -874,7 +874,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: -6, tech: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 8, public: -6, tech: -6 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -882,7 +882,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: -6, public: 6, tech: 6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: -4, public: 4, tech: 4, security: -4 }, ignoreScaling: true }
       ]
     }
   },
@@ -900,7 +900,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: -6, public: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, tech: -8, public: -6 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -908,7 +908,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 8, public: 4, security: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 6, public: 4, security: -8 }, ignoreScaling: true }
       ]
     }
   },
@@ -934,7 +934,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 6, public: 8, economy: 4, security: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 4, public: 6, economy: 6, security: -10 }, ignoreScaling: true }
       ]
     }
   },
@@ -952,7 +952,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: 4, economy: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -6 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -960,7 +960,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 6, tech: 6, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, economy: -6, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ]
     }
@@ -979,7 +979,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, economy: -4, tech: -4 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -987,7 +987,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 6, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 4, security: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ]
     }
@@ -1008,7 +1008,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 8, tech: 6, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 4, public: -6, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 }
       ],
@@ -1019,7 +1019,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, security: 6, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, security: 6, tech: -8, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
@@ -1040,7 +1040,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: -6, security: 4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 6, public: -6, security: -4 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1048,7 +1048,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, economy: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, security: 6, economy: -8 }, ignoreScaling: true }
       ]
     }
   },
@@ -1066,7 +1066,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: 4, public: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, economy: 4, public: -8 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1074,7 +1074,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: -8, security: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 8, economy: -6, security: -6 }, ignoreScaling: true }
       ]
     }
   },
@@ -1092,7 +1092,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: 4, tech: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 6, public: -4, tech: -10 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1100,7 +1100,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 12, public: 6, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, public: 4, economy: -10, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 }
       ]
     }
@@ -1120,7 +1120,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: -8, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: -1 }
       ]
     },
@@ -1129,7 +1129,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, tech: 4, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, economy: -6, security: -4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_green_tax' },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ]
@@ -1149,7 +1149,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: -4, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, security: -6, economy: -4 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1157,7 +1157,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: -4, public: 4, security: 4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: -4, public: -4, security: 6 }, ignoreScaling: true }
       ]
     }
   },
@@ -1175,7 +1175,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, tech: -6, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, tech: -8, economy: -4 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1183,7 +1183,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: 6, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: 6, public: -8, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 1 }
       ]
     }
@@ -1202,7 +1202,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 4, economy: -6, tech: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -6, tech: -8 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1210,7 +1210,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: -6, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ]
     }
@@ -1229,7 +1229,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: 4, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -4 }, ignoreScaling: true }
       ]
     },
     right: {
@@ -1237,7 +1237,7 @@ export const NEIGHBORS_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: 4, security: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, economy: 4, security: -8 }, ignoreScaling: true }
       ]
     }
   }

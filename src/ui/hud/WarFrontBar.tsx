@@ -22,30 +22,30 @@ export function WarFrontBar({
 
   const frontStatusContent = (
     <>
-      <span className="font-ui text-[10px] font-bold text-[#F6F2EA] truncate min-w-0">
+      <span className="font-ui text-[10px] font-bold text-[#F8F0DF] truncate min-w-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]">
         ⚔ {warTheater.enemyName}
       </span>
 
       <div
-        className="flex items-center gap-[1.5px] shrink-0"
+        className="flex items-center gap-[2px] px-1 py-[2px] rounded-[4px] bg-[#21090B]/65 border border-[#C69B4B]/45 shrink-0"
         role="img"
         aria-label={`Линия фронта ${frontLabel}`}
       >
         {FRONTLINE_TICKS.map((tick) => {
           const isActive = tick === clampedFront;
           const color =
-            tick > 0 ? '#3EC98A' : tick === 0 ? '#E6B85C' : '#E5536A';
+            tick > 0 ? '#3EC98A' : tick === 0 ? '#E6C67A' : '#E5536A';
           return (
             <span
               key={tick}
-              className={`w-[5.5px] h-[10px] rounded-[2px] transition-all ${
+              className={`w-[5.5px] h-[9px] rounded-[1.5px] transition-all duration-300 ${
                 isActive
-                  ? 'border border-[#F6F2EA] scale-y-115'
+                  ? 'border border-[#F8F0DF] scale-y-125'
                   : 'border border-transparent'
               }`}
               style={{
                 backgroundColor: color,
-                opacity: isActive ? 1 : 0.28,
+                opacity: isActive ? 1 : 0.3,
                 boxShadow: isActive ? `0 0 6px ${color}` : undefined
               }}
             />
@@ -72,38 +72,42 @@ export function WarFrontBar({
 
   return (
     <div
-      className={`border-b px-2.5 py-1.5 shrink-0 ${
-        isDecisiveWin
-          ? 'bg-gradient-to-r from-[#261D14]/98 via-[#211A24]/98 to-[#261D14]/98 border-[#E6B85C]/60'
+      className="relative z-10 border-b px-2.5 py-1.5 shrink-0"
+      style={{
+        borderBottomColor: isDecisiveWin ? '#E6C67A' : '#C69B4B',
+        background: isDecisiveWin
+          ? 'linear-gradient(180deg, #6E4F1D 0%, #442E10 100%)'
           : isCriticalLoss
-            ? 'bg-gradient-to-r from-[#2F1119]/98 via-[#241118]/98 to-[#2F1119]/98 border-[#E5536A]/75'
-            : 'bg-gradient-to-r from-[#24131B]/95 via-[#1C1219]/95 to-[#24131B]/95 border-[#E5536A]/45'
-      }`}
+            ? 'linear-gradient(180deg, #8F1E22 0%, #560F12 100%)'
+            : 'linear-gradient(180deg, #742023 0%, #4B1215 100%)',
+        boxShadow:
+          'inset 0 1px 0 rgba(248, 240, 223, 0.2), 0 4px 10px rgba(0, 0, 0, 0.36)'
+      }}
     >
       {/* Основная строка фронта */}
       <div className="flex items-center justify-between gap-1.5 min-h-[24px]">
         {leftArea}
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowExhaustionTip((v) => !v)}
             aria-expanded={showExhaustionTip}
             title="Пояснение об усталости от войны"
-            className="font-ui text-[9px] font-semibold text-[#F6F2EA]/85 hover:text-[#E6B85C] underline decoration-dotted decoration-[#F6F2EA]/40 underline-offset-2 whitespace-nowrap cursor-pointer bg-transparent border-0 p-0"
+            className="font-ui text-[9px] font-semibold text-[#F8F0DF] hover:text-[#F0D284] underline decoration-dotted decoration-[#E6C67A]/70 underline-offset-2 whitespace-nowrap cursor-pointer bg-transparent border-0 p-0"
           >
             Уст. {warTheater.warExhaustion}%
           </button>
 
           {isDecisiveWin ? (
-            <span className="px-1.5 py-0.5 rounded-full bg-[#E6B85C]/20 border border-[#E6B85C]/65 font-ui text-[9px] font-bold text-[#E6B85C] whitespace-nowrap">
+            <span className="px-1.5 py-0.5 rounded-full bg-[#2B1B0B]/70 border border-[#F0D284] font-ui text-[9px] font-bold text-[#F0D284] whitespace-nowrap">
               {frontLabel}
             </span>
           ) : isCriticalLoss ? (
             <button
               type="button"
               onClick={() => onOfferPeace('sign_peace')}
-              className="px-2 py-0.5 rounded-full bg-[#E5536A] text-[#F6F2EA] border border-[#FF9EB0]/60 font-ui text-[9.5px] font-bold shadow-[0_0_10px_rgba(229,83,106,0.5)] cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
+              className="px-2 py-0.5 rounded-full bg-[#9E2A2B] text-[#FBF4E5] border border-[#F0D284]/85 font-ui text-[9.5px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.45)] cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
             >
               Перемирие
             </button>
@@ -111,53 +115,61 @@ export function WarFrontBar({
             <button
               type="button"
               onClick={() => onOfferPeace('sign_peace')}
-              className="px-2 py-0.5 rounded-full bg-[#3EC98A]/20 border border-[#3EC98A]/60 text-[#3EC98A] font-ui text-[9.5px] font-bold cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
+              className="px-2.5 py-0.5 rounded-full bg-[#186E48] border border-[#C69B4B]/80 text-[#FBF4E5] font-ui text-[9.5px] font-bold shadow-[0_2px_6px_rgba(0,0,0,0.35)] cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
             >
               Мир
             </button>
           ) : (
-            <span className="px-1.5 py-0.5 rounded-full bg-[#141218]/70 border border-[#E5536A]/45 font-ui text-[9px] font-bold text-[#FF889A] whitespace-nowrap">
+            <span className="px-1.5 py-0.5 rounded-full bg-[#2B0C0E]/75 border border-[#C69B4B]/65 font-ui text-[9px] font-bold text-[#F8F0DF] whitespace-nowrap">
               Фронт {frontLabel}
             </span>
           )}
         </div>
       </div>
 
-      {/* Пояснение про усталость от войны по клику на «Уст. XX%» */}
+      {/* Пергаментное пояснение про усталость от войны */}
       {showExhaustionTip && (
-        <div className="mt-1.5 pt-1.5 border-t border-[#F6F2EA]/12 flex items-start justify-between gap-2">
-          <p className="font-body text-[10px] text-[#E6DFD3]/88 leading-[1.3]">
+        <div
+          className="mt-1.5 px-2.5 py-1.5 rounded-[8px] border border-[#B58B42] flex items-start justify-between gap-2 shadow-md"
+          style={{
+            background: 'linear-gradient(180deg, #FBF4E5 0%, #EFE2C6 100%)'
+          }}
+        >
+          <p className="font-body text-[10px] text-[#241911] font-medium leading-[1.3]">
             От 75% усталости тыл теряет −2 Народ и −2 Казны/мес. · Делегация в Совете снимает −20%.
           </p>
           <button
             type="button"
             onClick={() => setShowExhaustionTip(false)}
             aria-label="Скрыть пояснение"
-            className="text-[#A39BAE] hover:text-[#F6F2EA] text-[10px] leading-none px-1 cursor-pointer shrink-0 bg-transparent border-0"
+            className="w-4 h-4 rounded-full bg-[#E5D4B3] text-[#241911] hover:bg-[#D9C298] text-[9px] font-bold leading-none flex items-center justify-center cursor-pointer shrink-0 border border-[#B58B42]/60"
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Вторая строка только при решающем перевесе (+3), чтобы две кнопки не обрезались на 360px */}
+      {/* Вторая строка только при решающем перевесе (+3) */}
       {isDecisiveWin && (
-        <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-[#E6B85C]/20">
-          <span className="font-ui text-[9px] font-semibold text-[#E6B85C] truncate min-w-0">
+        <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-[#F0D284]/35">
+          <span className="font-ui text-[9px] font-bold text-[#F8F0DF] truncate min-w-0">
             Прорыв фронта! Выберите исход:
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => onOfferPeace('claim_strait')}
-              className="px-2.5 py-0.5 rounded-full bg-[#E6B85C] text-[#141218] font-ui text-[9.5px] font-bold uppercase tracking-wide shadow-[0_0_10px_rgba(230,184,92,0.45)] cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
+              className="px-2.5 py-0.5 rounded-full text-[#241911] border border-[#6E4E1B] font-ui text-[9.5px] font-extrabold uppercase tracking-wide shadow-[0_2px_8px_rgba(0,0,0,0.4)] cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
+              style={{
+                background: 'linear-gradient(180deg, #F0D284 0%, #C69B4B 100%)'
+              }}
             >
               Трофей!
             </button>
             <button
               type="button"
               onClick={() => onOfferPeace('victory_end')}
-              className="px-2.5 py-0.5 rounded-full bg-[#3EC98A]/20 border border-[#3EC98A]/70 text-[#3EC98A] font-ui text-[9.5px] font-bold uppercase tracking-wide cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
+              className="px-2.5 py-0.5 rounded-full bg-[#186E48] border border-[#E6C67A]/80 text-[#FBF4E5] font-ui text-[9.5px] font-bold uppercase tracking-wide shadow-[0_2px_6px_rgba(0,0,0,0.35)] cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap"
             >
               Триумф
             </button>

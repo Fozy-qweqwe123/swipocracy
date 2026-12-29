@@ -21,7 +21,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Отправить генерала в отставку',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: -18, public: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: -14, public: 6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 2 }
       ]
     },
@@ -29,7 +29,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Уступить Совбезу часть власти',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 16, public: -14 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 10, public: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 2 }
       ]
     }
@@ -48,7 +48,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Уговорить остаться ценой уступок',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 14, public: -12 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, public: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 2 }
       ]
     },
@@ -56,7 +56,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Принять отставку главы ЦБ',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { economy: -18, public: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -14, public: 6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 2 }
       ]
     }
@@ -75,7 +75,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Пережить теневой бан гордо',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: -14, tech: -10, security: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: -12, tech: -10, security: 8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 2 }
       ]
     },
@@ -83,7 +83,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Публично похвалить его ракеты',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 10, public: -8, economy: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, public: -10, economy: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 2 }
       ]
     }
@@ -102,7 +102,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Искать других поставщиков',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: -14, tech: -10, security: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -12, tech: -10, security: 8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 2 }
       ]
     },
@@ -110,7 +110,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Вылететь на переговоры срочно',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: -10, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, security: -10, public: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 2 }
       ]
     }
@@ -129,7 +129,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Подписать зелёную хартию',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 14, economy: -14 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 2 }
       ]
     },
@@ -137,7 +137,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Открыть мосты силой',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 12, public: -18 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 2 }
       ]
     }
@@ -156,7 +156,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Отнять печать немедленно!',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 12, tech: 8, security: -12 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, security: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 2 }
       ]
     },
@@ -164,7 +164,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Подчиниться правилам Лиги',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: -14 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 2 }
       ]
     }
@@ -183,7 +183,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Ответить жёстким мемом',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: -16 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 2 }
       ]
     },
@@ -191,7 +191,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Принять жёсткий торг',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: -12 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, security: -14 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 2 }
       ]
     }
@@ -212,7 +212,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Направить на стабильность',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 12, economy: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 10, economy: 4, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: -1 }
       ]
     },
@@ -220,7 +220,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Взять на народный рейтинг',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 14, security: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 10, security: 4, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: -1 }
       ]
     }
@@ -239,7 +239,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Укрепить технологии',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 14, public: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 10, public: 4, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: -1 }
       ]
     },
@@ -247,7 +247,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Открыть доступ ведомствам',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: 6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: -1 }
       ]
     }
@@ -266,7 +266,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Половину выручки в парки',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 12, economy: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 10, economy: 4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: -1 }
       ]
     },
@@ -274,7 +274,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Всё в бюджет культуры',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 14, tech: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 6, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: -1 }
       ]
     }
@@ -293,7 +293,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Пустить всё на школы',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 16, economy: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 12, economy: 4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: -1 }
       ]
     },
@@ -301,7 +301,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Положить в резервный фонд',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 14, public: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: 4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: -1 }
       ]
     }
@@ -320,7 +320,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Раздать гражданам кэшбэк',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 12, economy: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 12, economy: 4, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ]
     },
@@ -328,7 +328,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'В золотой запас страны',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 16, security: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, security: 6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ]
     }
@@ -347,7 +347,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Объявить день открытых дверей',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 14, security: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 10, security: 4, economy: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vitalik', delta: -1 }
       ]
     },
@@ -355,7 +355,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Отменить один глупый штраф',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 16, economy: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 12, economy: 4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vitalik', delta: -1 }
       ]
     }
@@ -383,7 +383,7 @@ export const CHARACTER_CLIMAX_CARDS: Card[] = [
       label: 'Повысить КПД бюджета',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 12, tech: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, tech: 6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: -1 }
       ]
     }

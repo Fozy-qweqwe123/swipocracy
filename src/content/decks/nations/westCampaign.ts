@@ -24,7 +24,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: -4, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: -6, security: -5 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor' }
       ],
       outcomeTicker: 'Кофе в Голд-Харборе подешевел, но лобби заводов ворчит.'
@@ -34,7 +34,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: 4, public: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, security: 4, public: -12 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
@@ -57,7 +57,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { tech: 6, economy: 4, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 5, economy: 4, public: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_insider_brief' }
       ],
       outcomeTicker: 'Зрители уснули на слайде №3, зато аналитики довольны.'
@@ -67,7 +67,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: 4, security: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_media_fog' },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ],
@@ -90,7 +90,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 4, tech: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 5, public: 4, tech: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -1 }
       ],
       outcomeTicker: 'Маркус обиделся и пригрозил перенести космодром на плот.'
@@ -100,7 +100,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 12, public: 4, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 9, public: 4, economy: -12 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 }
       ],
       outcomeTicker: 'Ракета улетела под техно-ремикс, но пенсии подождут.'
@@ -122,7 +122,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { economy: 6, security: 4, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 5, security: 4, public: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion' }
       ],
       outcomeTicker: 'Фонды выдохнули, но форумы обрушили рейтинг приложения.'
@@ -132,7 +132,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 4, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -10 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'ТРЕНД: Госчебурек торгуется дороже авиапрома!', tone: 'meme' }
       ],
       outcomeTicker: 'Трейдеры в костюмах выстроились в очередь за акциями с соусом.'
@@ -154,7 +154,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 9, security: 4, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, security: 4, economy: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ],
       outcomeTicker: 'Тариф на честность вырос, спонсорские чеки резко похудели.'
@@ -164,7 +164,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 11, tech: 3, public: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ],
       outcomeTicker: 'Одна запятая принесла бюджету ярд и два громких иска.'
@@ -186,7 +186,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: -4, tech: 2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -7 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_alisa', delta: 1 }
       ],
       outcomeTicker: 'Алиса выдохнула и впервые за месяц поспала четыре часа.'
@@ -196,7 +196,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: 4, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: 4, security: -11 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'НОЧНОЙ ПОСТ: Послы судорожно гуглят цены на лёд.', tone: 'alert' }
       ],
       outcomeTicker: 'Утром весь МИД обсуждал гандикап на полярном круге.'
@@ -218,7 +218,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 4, tech: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: 4, tech: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
       outcomeTicker: 'Чипы задержались в порту, зато свой автопром аплодирует.'
@@ -228,7 +228,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: 6, security: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: 4, security: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       outcomeTicker: 'Склады завалены чипами, а в салонах появились китайские седаны.'
@@ -250,7 +250,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: -8, tech: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: -11, tech: 4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_green_tax' },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ],
@@ -261,7 +261,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: 4, public: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, security: 4, public: -12 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: -1 }
       ],
       outcomeTicker: 'Бензин подешевел на цент, но мемы про дым захватили ленту.'
@@ -283,7 +283,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 7, security: 4, tech: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, security: 4, tech: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: -1 }
       ],
       outcomeTicker: 'Сенаторы выдохнули и ушли на трёхнедельный перерыв.'
@@ -293,7 +293,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: 6, public: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: 4, public: -12 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_ai_ministries' },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 1 }
       ],
@@ -316,7 +316,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 9, public: 6, security: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 7, public: 4, security: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
       outcomeTicker: 'Пользователи аплодируют, а кураторы в чёрных очках хмурятся.'
@@ -326,7 +326,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: 2, tech: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 9, tech: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_sovereign_net' },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: -1 }
       ],
@@ -349,7 +349,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: -9, security: 2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_ubi' },
         { type: 'loyalty', characterId: 'char_vitalik', delta: 1 }
       ],
@@ -360,7 +360,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: 5, tech: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 5, economy: 4, tech: -9 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ],
       outcomeTicker: 'Десяток яиц подешевел, но ритейлеры угрожают пустой полкой.'
@@ -382,7 +382,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 9, security: 4, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, security: 4, tech: -8 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_defense_pact' }
       ],
       outcomeTicker: 'Порто-Норд оформил тариф «Премиум-Щит» на год вперёд.'
@@ -392,7 +392,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: 6, economy: -11 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: 4, economy: -12 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_drone_shield' }
       ],
       outcomeTicker: 'Заводы работают в три смены, акции обороны летят в космос.'
@@ -417,7 +417,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: 3, public: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, security: 4, public: -11 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'west_auction_mode', value: 'corporate' },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 },
         {
@@ -441,7 +441,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 3, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -10 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'west_auction_mode', value: 'reality' },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 },
         {
@@ -477,7 +477,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 4, tech: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 7, public: 4, tech: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 },
         {
           type: 'scheduleEvent',
@@ -500,7 +500,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { tech: 9, economy: 6, security: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 7, economy: 4, security: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_bot_farm' },
         {
           type: 'scheduleEvent',
@@ -535,7 +535,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -7, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 7, public: -8, economy: -5 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_media_fog' },
         {
           type: 'scheduleEvent',
@@ -558,7 +558,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: 6, security: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: 4, security: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_insider_brief' },
         {
           type: 'scheduleEvent',
@@ -592,7 +592,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 6, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: 4, security: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_peace_treaty' },
         { type: 'setFlag', flag: 'west_show_election_done', value: true },
         { type: 'addWorldTag', tag: 'west_show_deal', label: 'Сделка под фанфары' },
@@ -605,7 +605,7 @@ export const WEST_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 6, public: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, tech: 4, public: -12 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion' },
         { type: 'setFlag', flag: 'west_show_election_done', value: true },
         { type: 'addWorldTag', tag: 'west_show_triumph', label: 'Вечное шоу Голд-Харбора' },

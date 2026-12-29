@@ -30,7 +30,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: -6, public: -4, economy: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: -10, public: 4, economy: 6 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Посольство Султан-Порта назвало чайник «культурным объектом».'
@@ -40,7 +40,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Бронетехника встала вплотную к столбу — спор стал громче.'
@@ -73,7 +73,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 6, public: 4, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 4, public: 6, security: -10 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Трансляция с границы стала хитом — стороны остыли.'
@@ -95,7 +95,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: 6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: 10, security: -10 }, ignoreScaling: true },
         { type: 'resolveCrisis', outcome: 'success' }
       ],
       outcomeTicker: 'Столб вернули на место, а чайник передали в музей дружбы.'
@@ -105,7 +105,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Фуры встали в десятикилометровую очередь у заставы.'
@@ -130,7 +130,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -10, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -8, public: -6 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Брифинг бодрый, но тральщики просят двойной паёк и ремонт.'
@@ -140,7 +140,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 6, security: 4, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, security: 4, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Безэкипажные катера обошли мины и сбили береговой радар!'
@@ -163,7 +163,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 6, security: -8, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 12, security: -10, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Фронтовые чаты кипят: бойцы копят на батарейки сами.'
@@ -173,7 +173,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: -10, security: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -8, security: 8, public: 4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Брошка Эльвиры блестит сталью — эшелоны ушли на юг.'
@@ -196,7 +196,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: -4, economy: -4, security: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: -4, economy: 8, security: -8 }, ignoreScaling: true },
         { type: 'resolveCrisis', outcome: 'fail' }
       ],
       outcomeTicker: 'Пауза позволила противнику подтянуть свежие батареи.'
@@ -206,7 +206,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: 8, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: 6, economy: -8, tech: -4 }, ignoreScaling: true },
         { type: 'resolveCrisis', outcome: 'success' }
       ],
       outcomeTicker: 'Флаг над маяком в Проливе! Инициатива перешла к нам.'
@@ -231,7 +231,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -8, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 4, economy: -6, tech: -6 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Ракеты дороже дронов в сто раз — бухгалтерия рыдает.'
@@ -241,7 +241,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: -6, security: 8, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: -8, security: 6, public: -4, economy: 4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Дроны легли в огороды, заодно зависли все самокаты.'
@@ -264,7 +264,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: -8, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -8, tech: -6 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Паника растёт по слухам: теперь ждут рой даже в метро.'
@@ -274,7 +274,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, security: -6, economy: 6 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 0, progressDelta: 1 }
       ],
       outcomeTicker: 'Люди ушли в укрытия без давки — службам легче работать.'
@@ -297,7 +297,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: -6, security: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -6, security: 4, public: -4 }, ignoreScaling: true },
         { type: 'advanceCrisis', escalationDelta: 1, progressDelta: 1 }
       ],
       outcomeTicker: 'Порт окутан трассерами, половина складов в саже.'
@@ -307,7 +307,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 8, security: 10, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'resolveCrisis', outcome: 'success' }
       ],
       outcomeTicker: 'Небо засветилось зелёным — рой выжгло за четыре минуты!'
@@ -336,7 +336,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 6, security: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 }
       ],
       outcomeTicker: 'Соседи выдохнули, но Громов хмурит брови над картой.'
@@ -346,7 +346,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: -6, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -8, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Рёв танков у границы стал главным роликом утра!'
@@ -371,7 +371,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 4, security: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 10, public: 6, security: -8 }, ignoreScaling: true }
       ],
       outcomeTicker: 'На маяке повесили сразу два флага и кофейный автомат.'
     },
@@ -380,7 +380,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 6, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: 4, economy: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'warm' }
       ],
       outcomeTicker: 'Султан-Порт обиделся, но страховка танкеров выросла.'
@@ -405,7 +405,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, security: 4, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: 4, security: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
       outcomeTicker: 'На флешке дрона нашли селфи соседа и мем про бюджет.'
@@ -415,7 +415,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -4, economy: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -6, tech: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Обломки упали на клумбу, зато охрана выспалась с чувством долга.'
     }
@@ -439,7 +439,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: -6, tech: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 8, economy: -6, tech: -8 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Брутальные танки красиво смотрятся в утреннем тумане.'
     },
@@ -448,7 +448,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: -4, security: 4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 6, economy: 4, security: -6 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Заводы закупают текстолит и переобучают геймеров.'
     }
@@ -476,7 +476,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 6, security: -10 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'calm' },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 7 },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 }
@@ -489,7 +489,7 @@ export const WARFARE_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: -8, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -8, public: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'AT_WAR', value: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'war' },
         { type: 'addWorldTag', tag: 'war', label: 'ВОЙНА' },
@@ -521,7 +521,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: 4, security: -8 } }
+        { type: 'meter', deltas: { public: 8, economy: 8, security: -10 } }
       ],
       outcomeTicker: 'В магазинах всё есть, но снаряды едут втрое медленнее.'
     },
@@ -530,7 +530,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: 4, economy: -8 } },
+        { type: 'meter', deltas: { security: 8, tech: 4, economy: -8, public: -4 } },
         { type: 'addModifier', modifierId: 'mod_war_economy', durationOverride: 8 }
       ],
       outcomeTicker: 'Заводы штампуют броню круглые сутки — рынок напрягся.'
@@ -554,7 +554,7 @@ export const WARFARE_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: -10, public: 6, security: 4 } },
+        { type: 'meter', deltas: { economy: -8, public: 6, security: -4 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_war_front_echo',
@@ -576,7 +576,7 @@ export const WARFARE_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 12, public: -12, economy: -4 } },
+        { type: 'meter', deltas: { security: 8, public: -10, economy: -4 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_war_front_echo',
@@ -609,7 +609,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, economy: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 8, economy: 4, security: -6 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Пообещали честный отпуск — напряжение в семьях спало.'
     },
@@ -618,7 +618,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: -10, public: -2, security: 6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: -8, public: -4, security: 6 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Выплаты закрыли часть вопросов, но мемы про бюджет остались.'
     }
@@ -640,7 +640,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 4, tech: -6, economy: 4 } },
+        { type: 'meter', deltas: { security: -4, tech: -8, economy: 6 } },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -1 }
       ],
       outcomeTicker: 'Маркус обиделся и пошутил про голубиную почту.'
@@ -650,7 +650,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 10, security: 8, economy: -10 } },
+        { type: 'meter', deltas: { tech: 6, security: 6, economy: -8, public: -4 } },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 }
       ],
       outcomeTicker: 'Фронтовые дроны теперь ловят 4K даже в шторм!'
@@ -673,7 +673,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: -6, tech: 4 } }
+        { type: 'meter', deltas: { public: 8, security: -10, tech: 4 } }
       ],
       outcomeTicker: 'Сводки суровые, но люди верят новостям больше.'
     },
@@ -682,7 +682,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -8, tech: -4 } },
+        { type: 'meter', deltas: { security: 6, public: -8, tech: -6 } },
         { type: 'addModifier', modifierId: 'mod_sovereign_net', durationOverride: 5 }
       ],
       outcomeTicker: 'В телевизоре всё идеально — в телеграме шёпотом.'
@@ -705,7 +705,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 6, security: 4, public: -8 } }
+        { type: 'meter', deltas: { economy: 8, security: 4, public: -8 } }
       ],
       outcomeTicker: 'Торг затянулся — гуманитарные фонды бьют в набат.'
     },
@@ -714,7 +714,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 4, security: -4 } }
+        { type: 'meter', deltas: { public: 10, economy: 6, security: -10 } }
       ],
       outcomeTicker: 'Автобусы с пленными встретили цветами на границе!'
     }
@@ -746,7 +746,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: -10, tech: -4 } }
+        { type: 'meter', deltas: { economy: 10, public: -6, tech: -6 } }
       ],
       outcomeTicker: 'Новые школы отложили «до подписания мира».'
     }
@@ -768,7 +768,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -8, public: -6 } }
+        { type: 'meter', deltas: { security: 6, economy: -8, public: -6 } }
       ],
       outcomeTicker: 'Переговорщики улетели — артиллерия снова в эфире.'
     },
@@ -777,7 +777,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 8, security: -4 } },
+        { type: 'meter', deltas: { public: 10, economy: 10, security: -10 } },
         { type: 'setFlag', flag: 'AT_WAR', value: false },
         { type: 'removeModifier', modifierId: 'mod_martial_law' },
         { type: 'addModifier', modifierId: 'mod_peace_treaty', durationOverride: 8 },
@@ -811,7 +811,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 12, economy: 10, security: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 10, economy: 10, security: -8 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'WAR_TROPHY_CLAIMED', value: true },
         { type: 'setFlag', flag: 'AT_WAR', value: false },
         { type: 'removeModifier', modifierId: 'mod_martial_law' },
@@ -861,7 +861,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: -14, public: -12, security: 10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -12, public: -10, security: 10 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Объявлена экстренная оборона: фронт держится из последних сил!', tone: 'alert' }
       ],
       outcomeTicker: 'Последний резерв брошен к проливу — тыл стонет, но держится.'
@@ -886,7 +886,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Латать старые зенитки',
       tone: 'cynical',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 6, security: -6, tech: -4 } }],
+      effects: [{ type: 'meter', deltas: { economy: 10, security: -10, tech: -6 } }],
       outcomeTicker: 'Старые радары ещё видят облака и иногда гусей.'
     },
     right: {
@@ -894,7 +894,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: 8, economy: -10 } },
+        { type: 'meter', deltas: { security: 6, tech: 6, economy: -8, public: -4 } },
         { type: 'addModifier', modifierId: 'mod_drone_shield', durationOverride: 9 }
       ],
       outcomeTicker: 'Над столицей зажужжали перехватчики с ИИ-наведением.'
@@ -914,7 +914,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Запретить цирк на обороне',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 6, public: -6, economy: -4 } }],
+      effects: [{ type: 'meter', deltas: { security: 4, public: -6, economy: 4 } }],
       outcomeTicker: 'Михаил обиделся и собирает теперь на игровой ПК.'
     },
     right: {
@@ -922,7 +922,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 6, economy: 4 } },
+        { type: 'meter', deltas: { public: 8, security: 4, economy: -6 } },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ],
       outcomeTicker: 'За ночь собрали на сто дронов с именами вроде «Бульба-1»!'
@@ -942,14 +942,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Безопасность важнее пиццы',
       tone: 'hawk',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { security: 8, tech: -6, public: -4 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, tech: -8, public: -4 } }],
       outcomeTicker: 'Служба доставки перешла на бумажные атласы 1998 года.'
     },
     right: {
       label: 'Включить режим «умных окон»',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 6, tech: 6, security: -6 } }],
+      effects: [{ type: 'meter', deltas: { public: 8, tech: 4, security: -10 } }],
       outcomeTicker: 'Навигаторы вернулись в центр — РЭБ работает только ночью.'
     }
   },
@@ -967,7 +967,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Отменить парад ради экономии',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 8, security: -4, public: -4 } }],
+      effects: [{ type: 'meter', deltas: { economy: 10, security: -8, public: -4 } }],
       outcomeTicker: 'Бюджет сберёг асфальт, а дизайнеры ушли плакать в кофейню.'
     },
     right: {
@@ -975,7 +975,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: -8, tech: 4 } },
+        { type: 'meter', deltas: { public: 8, economy: -8, security: -4 } },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 }
       ],
       outcomeTicker: 'Синий танк стал главным мемом сезона и украсил кружки!'
@@ -995,14 +995,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Делать свои микроспутники',
       tone: 'tech',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { tech: 8, economy: -6, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { tech: 4, economy: 4, security: -8 } }],
       outcomeTicker: 'Отечественный спутник обещали вывести «после апгрейда».'
     },
     right: {
       label: 'Арендовать у Маркуса сейчас',
       tone: 'cynical',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: -8, tech: 6 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: -6, tech: 4, public: -4 } }],
       outcomeTicker: 'Разведка получила снимки в HD раньше всех соседей.'
     }
   },
@@ -1021,7 +1021,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 4, economy: 4, tech: -6 } },
+        { type: 'meter', deltas: { security: -6, economy: 8, tech: -8 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
       outcomeTicker: 'Председатель Вэй молча записал это в столетие планирования.'
@@ -1031,7 +1031,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: 6, economy: -8 } },
+        { type: 'meter', deltas: { security: 6, tech: 4, economy: -6, public: -4 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       outcomeTicker: 'Склады полны «гражданских» чипов и железных труб.'
@@ -1052,14 +1052,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Разоружить и судить жёстко',
       tone: 'hawk',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { security: 10, economy: -8, public: -4 } }],
+      effects: [{ type: 'meter', deltas: { security: 8, economy: -6, public: -4 } }],
       outcomeTicker: 'Спецназ перекрыл мосты — мятеж погасили за ночь.'
     },
     right: {
       label: 'Купить лояльность и встроить',
       tone: 'cynical',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: -10, security: 4, public: -6 } }],
+      effects: [{ type: 'meter', deltas: { economy: -8, security: 4, public: -6 } }],
       outcomeTicker: 'ЧВК получила новый герб, а командир — белую «Тойоту».'
     }
   },
@@ -1077,14 +1077,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'По старинке — на добровольцах',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 6, economy: -4, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { public: 8, economy: 4, security: -8 } }],
       outcomeTicker: 'Сборы прошли тихо, пришло вдвое меньше, зато без паники.'
     },
     right: {
       label: 'Слать пуш-уведомления всем!',
       tone: 'hawk',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { security: 8, public: -8, tech: 4 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, public: -8, tech: -4 } }],
       outcomeTicker: 'Статус «прочитано» в чате теперь приравнен к подписи.'
     }
   },
@@ -1102,14 +1102,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Строить флот катеров-дронов',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 8, security: 6, economy: -6 } }],
+      effects: [{ type: 'meter', deltas: { tech: 6, security: 4, economy: -6, public: -4 } }],
       outcomeTicker: 'Адмиралы ворчат, зато катера реально ходят по морю.'
     },
     right: {
       label: 'Заложить авианосец-гигант',
       tone: 'hawk',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: 6, security: 6, economy: -10 } }],
+      effects: [{ type: 'meter', deltas: { public: 6, security: 6, economy: -8, tech: -4 } }],
       outcomeTicker: 'Огромный корпус красиво дымит на всех открытках.'
     }
   },
@@ -1127,14 +1127,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Только медицина и нормальный суп',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 8, security: 6, economy: -6 } }],
+      effects: [{ type: 'meter', deltas: { public: 8, security: 4, economy: -6 } }],
       outcomeTicker: 'Врачи благодарят, а посредник отменил покупку яхты.'
     },
     right: {
       label: 'Одобрить «элитный» контракт',
       tone: 'cynical',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { economy: 6, public: -8, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { economy: 8, public: -8, security: -6 } }],
       outcomeTicker: 'Видео распаковки «трюфельной тушёнки» взорвало соцсети.'
     }
   },
@@ -1152,14 +1152,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Ограничиться льготой на проезд',
       tone: 'cynical',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { economy: 6, public: -8, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { economy: 10, public: -6, security: -6 } }],
       outcomeTicker: 'Обещания звучат красиво, но очереди в клиниках растут.'
     },
     right: {
       label: 'Запустить большой фонд помощи',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 10, security: 6, economy: -10 } }],
+      effects: [{ type: 'meter', deltas: { public: 10, security: 4, economy: -8 } }],
       outcomeTicker: 'Реабилитационные центры открылись в пяти регионах!'
     }
   },
@@ -1177,14 +1177,14 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Добровольные облигации в банках',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 8, public: 2, security: 4 } }],
+      effects: [{ type: 'meter', deltas: { economy: 10, public: -4, security: -4 } }],
       outcomeTicker: 'Эльвира надела брошку-щит — граждане купили первый выпуск.'
     },
     right: {
       label: 'Принудительная подписка в штатах',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { economy: 12, public: -10, security: 4 } }],
+      effects: [{ type: 'meter', deltas: { economy: 10, public: -8, security: -4 } }],
       outcomeTicker: 'Денег в казне прибавилось, но шуток про СССР стало больше.'
     }
   },
@@ -1202,7 +1202,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Секретный блеф без пусков',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: 6, security: 6, economy: -6 } }],
+      effects: [{ type: 'meter', deltas: { public: 4, security: 6, economy: -6, tech: -4 } }],
       outcomeTicker: 'СМИ Западного Блока спорят, реальный ли это рендер.'
     },
     right: {
@@ -1210,7 +1210,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 6, security: -4 } },
+        { type: 'meter', deltas: { economy: 10, public: 6, security: -10 } },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ],
       outcomeTicker: 'Обе стороны назвали соглашение «ЛУЧШЕЙ СДЕЛКОЙ ВЕКА».'
@@ -1232,7 +1232,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Держать заводы в тонусе',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: -6, public: -4 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: -6, public: -4 } }],
       outcomeTicker: 'Казармы полные, бюджет снова режут ради ангаров.'
     },
     right: {
@@ -1240,7 +1240,7 @@ export const WARFARE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 8, security: -6 } },
+        { type: 'meter', deltas: { public: 10, economy: 10, security: -12 } },
         { type: 'addModifier', modifierId: 'mod_peace_treaty', durationOverride: 6 }
       ],
       outcomeTicker: 'Бывший танковый завод выпустил первый тихий трамвай!'
@@ -1261,7 +1261,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Тихо закрыть уязвимости',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { tech: 8, security: 4, economy: -4 } }],
+      effects: [{ type: 'meter', deltas: { tech: 4, economy: 4, security: -6 } }],
       outcomeTicker: 'Сеть устояла, взломщиков оставили с пустыми логами.'
     },
     right: {
@@ -1270,7 +1270,7 @@ export const WARFARE_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { tech: 6, security: 8, economy: -6 } },
+        { type: 'meter', deltas: { tech: 4, security: 6, economy: -6, public: -4 } },
         { type: 'startCrisis', crisisId: 'crisis_drone_swarm' },
         {
           type: 'newsTicker',
@@ -1296,7 +1296,7 @@ export const WARFARE_CARDS: Card[] = [
       label: 'Отвести смену и звать послов',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 6, public: 2, security: -6 } }],
+      effects: [{ type: 'meter', deltas: { economy: 10, public: 4, security: -10 } }],
       outcomeTicker: 'Послы договорились о паузе — ущелье пока тихое.'
     },
     right: {
@@ -1305,7 +1305,7 @@ export const WARFARE_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 4, economy: -6 } },
+        { type: 'meter', deltas: { security: 6, public: -4, economy: -6 } },
         { type: 'startCrisis', crisisId: 'crisis_border_clash' },
         {
           type: 'newsTicker',

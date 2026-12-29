@@ -19,7 +19,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: -6, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: -6, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Застава вернулась к бумажным картам — сигналы передают эхом.'
@@ -29,7 +29,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 9, security: 3, economy: -5 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 6, economy: -5 }, ignoreScaling: true }
       ],
       outcomeTicker: 'На высоте три тысячи метров наконец ловит служебный чат.'
     }
@@ -61,7 +61,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { tech: 6, security: 6, economy: -7 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 5, security: 4, economy: -7 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Инженеры залатали дамбу раньше, чем вода добралась до сметы.'
     }
@@ -82,7 +82,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 9, economy: -6, public: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 7, economy: -4, public: -5 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Контрабандисты обиделись, но цены на кофе взлетели до пика.'
     },
@@ -91,7 +91,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 9, public: 4, security: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 4, security: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 6 }
       ],
       outcomeTicker: 'На тропе повесили кассу и табличку “Свежий сыр — по тарифу”.'
@@ -113,7 +113,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, security: 3, tech: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, tech: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_alisa', delta: 1 }
       ],
       outcomeTicker: 'Кланы рукоплещут: бюрократия теперь измеряется в тостах.'
@@ -123,7 +123,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: 4, public: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 5, economy: 6, public: -10 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Аксакалы спорят, где в электронном бланке ставить печать рода.'
     }
@@ -145,7 +145,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: -5, public: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: -5, public: -6 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_media_fog', durationOverride: 4 }
       ],
       outcomeTicker: 'Вместо мелодрам по вечерам показывают снег и прогноз лавин.'
@@ -155,7 +155,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, tech: 3, economy: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, economy: -5 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Премьера о любви на перевале обогнала соседей по рейтингам.'
     }
@@ -177,7 +177,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 9, tech: 3, economy: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: -6 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_green_tax', durationOverride: 6 }
       ],
       outcomeTicker: 'Вода снова прозрачная — форель даёт одобрительное интервью.'
@@ -187,7 +187,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: 2, public: -8 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 11, public: -10 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Тоннель строится быстрее, но воздух пахнет свежим скандалом.'
     }
@@ -209,7 +209,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 11, economy: 6, public: -9, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: 8, public: -9, security: -7 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 }
       ],
       outcomeTicker: 'Овцы в шоке, зато у Республики появилась своя орбита.'
@@ -219,7 +219,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, tech: -6, economy: -3 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 7, tech: -6, economy: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Плато осталось тихим: местные благодарят за целый слух.'
     }
@@ -241,7 +241,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 7, security: 3, public: -6, economy: -5 }, ignoreScaling: true }
+        { type: 'meter', deltas: { tech: 5, public: -6, economy: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'На указателях красуется треугольник — туристы гадают, где верх.'
     },
@@ -250,7 +250,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, tech: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 6, tech: -6 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Традиция победила: старый герб снова смотрит грозно.'
     }
@@ -272,7 +272,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 11, tech: 6, security: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, tech: 4, security: -12 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       outcomeTicker: 'Проходчики уже жужжат под горой — касса тоже на подходе.'
@@ -282,7 +282,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -7, tech: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, tech: -5 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Стройка идёт медленно, зато ключи от ворот только наши.'
@@ -305,7 +305,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, public: 5, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 7, public: 4, security: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
       outcomeTicker: 'Горные аулы болтают даже в метель — ведомство нервно ищет рубильник.'
@@ -315,7 +315,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 9, tech: -6, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: -6, public: -5 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_sovereign_net', durationOverride: 5 }
       ],
       outcomeTicker: 'Связь восстановлена строго по списку разрешённых фраз.'
@@ -338,7 +338,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: 8, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: 8, security: -11 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'ХИТ: горный серпантин пахнет резиной и аплодисментами!', tone: 'meme' }
       ]
     },
@@ -347,7 +347,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 7, public: -6, economy: -4 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 6, public: -6, economy: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Колонна прошла тихо — зрители уехали гуглить другой перевал.'
     }
@@ -369,7 +369,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 9, security: 5, economy: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 5, security: 4, economy: -5, public: -4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_drone_shield', durationOverride: 7 }
       ],
       outcomeTicker: 'Дроны и датчики берегут трассу лучше сонного дежурного.'
@@ -379,7 +379,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 6, security: 4, tech: -5, economy: -2 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 5, security: 4, tech: -7, economy: -4 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Старые проводники хвалят тишину без умных уведомлений.'
     }
@@ -405,7 +405,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: -4, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 5, economy: -4, security: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'calm' },
         {
           type: 'scheduleEvent',
@@ -428,7 +428,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -6, public: -2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'warm' },
         {
           type: 'scheduleEvent',
@@ -465,7 +465,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 4, security: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 6 },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'calm' },
         {
@@ -489,7 +489,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 9, tech: 3, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -5 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_defense_pact', durationOverride: 6 },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'warm' },
         {
@@ -527,7 +527,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       nextCardId: 'card_nat_mountain_16',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, economy: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, security: -4, economy: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'calm' }
       ],
       outcomeTicker: 'Две заставы вместе светили фонарями — стрельба отменилась.'
@@ -538,7 +538,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       emotion: 'shock',
       nextCardId: 'card_nat_mountain_16',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: -6, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: -6, economy: -4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_martial_law', durationOverride: 5 },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'war' }
       ],
@@ -562,7 +562,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: 8, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: 8, security: -10 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'MOUNTAIN_STABLE', value: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'calm' },
         { type: 'addModifier', modifierId: 'mod_peace_treaty', durationOverride: 8 },
@@ -580,7 +580,7 @@ export const MOUNTAIN_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 12, tech: 5, public: -4, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: 4, public: -7, economy: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'MOUNTAIN_STABLE', value: true },
         { type: 'setFlag', flag: 'BORDER_TENSION', value: 'warm' },
         { type: 'addModifier', modifierId: 'mod_drone_shield', durationOverride: 8 },

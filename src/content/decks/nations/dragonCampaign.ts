@@ -22,7 +22,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: 4, tech: -5, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 4, economy: 6, tech: -9, public: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 },
         { type: 'newsTicker', headline: 'Пятилетка официально объявлена «вековой» — графики перенесли в 22 век.', tone: 'meme' }
       ],
@@ -33,7 +33,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: -8, public: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_ai_ministries', durationOverride: 6 },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 1 }
       ],
@@ -56,7 +56,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 11, security: 6, economy: -10, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 9, security: 4, economy: -9, public: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dragon_chip_path', value: 'sovereign' },
         { type: 'newsTicker', headline: 'Нефрит-Сити открыл мегафабрику чипов. Первые 1000 штук — коллекционные.', tone: 'neutral' }
       ]
@@ -66,7 +66,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 7, tech: 5, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 7, tech: 4, security: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion', durationOverride: 8 },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
@@ -89,7 +89,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 2, security: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 9, security: -9, tech: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: -1 },
         { type: 'newsTicker', headline: 'Мэра амнистировали: сонные панды признаны культурным наследием.', tone: 'meme' }
       ]
@@ -99,7 +99,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 9, public: -9, economy: 3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 7, public: -8, economy: 4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_sovereign_net', durationOverride: 5 },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 1 }
       ],
@@ -122,7 +122,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: -6, tech: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -4, tech: -8 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Дроны перешли на шёпот и теперь извиняются перед каждой ямой.', tone: 'meme' }
       ]
     },
@@ -131,7 +131,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 8, security: 6, public: -8, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 7, security: 4, public: -8, economy: -5 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_drone_shield', durationOverride: 6 }
       ],
       outcomeTicker: 'Небо над столицей жужжит как огромный системный блок.'
@@ -153,7 +153,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: -4, tech: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -4, tech: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vitalik', delta: 1 },
         { type: 'newsTicker', headline: 'Экспресс замедлили до 450 км/ч — бульон наконец перестал взлетать.', tone: 'meme' }
       ]
@@ -163,7 +163,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: 4, public: -4, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: 5, public: -4, security: -6 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Маглев подаёт лапшу при перегрузке 1.5G. Туристы визжат от восторга.', tone: 'neutral' }
       ]
     }
@@ -184,7 +184,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: -8, security: 3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: -8, security: 4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_insider_brief', durationOverride: 3 },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
@@ -195,7 +195,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 10, economy: -6, public: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -4, public: -5 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Флот взял океанские кабели под охрану. Чайки летают по пропускам.', tone: 'alert' }
       ]
     }
@@ -216,7 +216,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 6, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 5, public: 7, economy: -9 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 },
         { type: 'newsTicker', headline: 'Ответный тариф на красные галстуки обвалил аукционы Голд-Харбора.', tone: 'meme' }
       ]
@@ -226,7 +226,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: -5, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: -4, security: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 6 },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ],
@@ -249,7 +249,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, economy: -8, tech: 3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -9, tech: 4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_green_tax', durationOverride: 6 },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ],
@@ -260,7 +260,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 9, public: -9, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: -7, security: -5, tech: -6 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_media_fog', durationOverride: 4 },
         { type: 'newsTicker', headline: 'Минприроды назвало туман «премиальным ретро-градиентом».', tone: 'meme' }
       ]
@@ -282,7 +282,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 9, economy: 6, public: -7, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: 7, public: -7, security: -6 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Стеклянные башни заполнились серверами и греют район вместо батарей.', tone: 'neutral' }
       ]
     },
@@ -291,7 +291,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, economy: -9, security: 2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 9, economy: -7, security: 4, tech: -8 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_ubi', durationOverride: 5 },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ],
@@ -314,7 +314,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 6, security: -7, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, public: 6, security: -8, tech: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_bot_farm', durationOverride: 5 },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ],
@@ -325,7 +325,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 7, tech: 4, public: -6, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -5, economy: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Завод выпустил строгий отчёт в PDF. Его дочитали два робота.', tone: 'meme' }
       ]
     }
@@ -346,7 +346,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: 5, economy: -9, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: 5, economy: -7, tech: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_war_economy', durationOverride: 5 },
         { type: 'newsTicker', headline: 'Мехи прошли 300 метров и торжественно попросили розетку.', tone: 'meme' }
       ]
@@ -356,7 +356,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: 4, security: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: 5, security: -9 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 }
       ],
       outcomeTicker: 'Генералы бурчат, зато батарейки переделают до зимы.'
@@ -378,7 +378,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 7, security: 4, tech: -5, economy: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, security: 4, tech: -9, economy: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: -1 }
       ],
       outcomeTicker: 'Нефрит-Сити сохранил душу — туристы благодарно фотографируют мосты.'
@@ -388,7 +388,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 9, economy: -8, public: -6, security: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: -6, public: -6, security: 4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 },
         { type: 'newsTicker', headline: 'Жители заблудились в новом районе, но случайно оплатили ЖКХ.', tone: 'meme' }
       ]
@@ -413,7 +413,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: 4, economy: -6, public: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 7, economy: -5, public: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dragon_megaport_mode', value: 'naval' },
         {
           type: 'scheduleEvent',
@@ -436,7 +436,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 8, tech: 4, security: -5, public: -2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, security: -8, public: -4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dragon_megaport_mode', value: 'trade' },
         {
           type: 'scheduleEvent',
@@ -471,7 +471,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 5, economy: -7, tech: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 9, security: 4, economy: -5, tech: -9 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dragon_megaport_ai', value: 'manual' },
         {
           type: 'scheduleEvent',
@@ -494,7 +494,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { tech: 9, economy: 6, public: -8, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: 7, public: -8, security: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_ai_ministries', durationOverride: 5 },
         { type: 'setFlag', flag: 'dragon_megaport_ai', value: 'auto' },
         {
@@ -530,7 +530,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: 3, economy: -9, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, economy: -6, public: -4 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_drone_shield', durationOverride: 5 },
         { type: 'setFlag', flag: 'dragon_megaport_standoff', value: 'force' },
         {
@@ -554,7 +554,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 5, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, public: 5, security: -10, tech: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_peace_treaty', durationOverride: 5 },
         { type: 'setFlag', flag: 'dragon_megaport_standoff', value: 'deal' },
         {
@@ -589,7 +589,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 14, public: 8, tech: 6, security: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 11, public: 7, security: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor', durationOverride: 8 },
         { type: 'addWorldTag', tag: 'jade_megaport_hub', label: 'Нефритовый Мегапорт' },
         { type: 'newsTicker', headline: 'ТРЕНД: Мегапорт-2040 открыт! Каждый третий контейнер мира идёт через Нефрит-Сити.', tone: 'neutral' }
@@ -601,7 +601,7 @@ export const DRAGON_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 14, tech: 8, economy: -7, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 10, tech: 4, economy: -7, public: -7 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_defense_pact', durationOverride: 8 },
         { type: 'addWorldTag', tag: 'jade_megaport_fort', label: 'Морская Цитадель' },
         { type: 'newsTicker', headline: 'ТРЕНД: Мегапорт-2040 превращён в крепость — проход к проливу под полным контролем!', tone: 'alert' }

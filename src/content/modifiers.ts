@@ -224,13 +224,13 @@ export const MODIFIERS: Record<string, Modifier> = {
     id: 'mod_bot_farm',
     name: 'Фабрика ботов',
     shortLabel: 'БОТЫ',
-    description: 'Падения Народа -25%, но каждый ход +2 к Техно.',
+    description: 'Падения Народа -25%, но каждый ход +1 к Техно.',
     kind: 'policy',
     icon: 'chip',
     accentHex: '#4BBFE0',
     durationTurns: 8,
     tags: ['ai', 'media'],
-    perTurnEffects: [{ type: 'meter', deltas: { tech: 2 }, ignoreScaling: true }],
+    perTurnEffects: [{ type: 'meter', deltas: { tech: 1 }, ignoreScaling: true }],
     deltaMultipliers: { publicNegative: 0.75 }
   },
   mod_offshore_cushion: {
@@ -347,76 +347,76 @@ export const MODIFIERS: Record<string, Modifier> = {
     id: 'mod_martial_law',
     name: 'Военное положение',
     shortLabel: 'ВОЕНПОЛ',
-    description: 'Каждый ход: +2 Сила, -1 Народ, -1 Казна; штрафы от бунтов и дипфейков -25%.',
+    description: 'Каждый ход: +1 Сила, -1 Народ, -1 Казна; штрафы от бунтов и дипфейков -25%.',
     kind: 'policy',
     icon: 'shield',
     accentHex: '#E5536A',
     durationTurns: 8,
     tags: ['war', 'security'],
-    perTurnEffects: [{ type: 'meter', deltas: { security: 2, public: -1, economy: -1 }, ignoreScaling: true }],
+    perTurnEffects: [{ type: 'meter', deltas: { security: 1, public: -1, economy: -1 }, ignoreScaling: true }],
     protestScandalDeepfakeReduce: 0.25
   },
   mod_war_economy: {
     id: 'mod_war_economy',
     name: 'Военные рельсы',
     shortLabel: 'ОПК',
-    description: 'Каждый ход: +2 Сила, +1 Техно, -2 Казна.',
+    description: 'Каждый ход: +1 Сила, +1 Техно, -2 Казна.',
     kind: 'policy',
     icon: 'shield',
     accentHex: '#E88D5C',
     durationTurns: 8,
     tags: ['war', 'economy'],
-    perTurnEffects: [{ type: 'meter', deltas: { security: 2, tech: 1, economy: -2 }, ignoreScaling: true }]
+    perTurnEffects: [{ type: 'meter', deltas: { security: 1, tech: 1, economy: -2 }, ignoreScaling: true }]
   },
   mod_drone_shield: {
     id: 'mod_drone_shield',
     name: 'Купол ПВО и дронов',
     shortLabel: 'ПВО',
-    description: 'Каждый ход: +1 Сила, +1 Техно, -1 Казна; внешние и военные штрафы -20%.',
+    description: 'Каждый ход: +1 Техно, -1 Казна; внешние и военные штрафы -20%.',
     kind: 'policy',
     icon: 'chip',
     accentHex: '#4BBFE0',
     durationTurns: 9,
     tags: ['war', 'tech'],
-    perTurnEffects: [{ type: 'meter', deltas: { security: 1, tech: 1, economy: -1 }, ignoreScaling: true }],
+    perTurnEffects: [{ type: 'meter', deltas: { tech: 1, economy: -1 }, ignoreScaling: true }],
     foreignCrisisReduce: 0.2
   },
   mod_defense_pact: {
     id: 'mod_defense_pact',
     name: 'Оборонный пакт соседей',
     shortLabel: 'ПАКТ',
-    description: 'Каждый ход: +1 Сила, +1 Казна; внешние и военные штрафы -25%.',
+    description: 'Каждый ход: +1 Сила, -1 Народ; внешние и военные штрафы -25%.',
     kind: 'policy',
     icon: 'shield',
     accentHex: '#3EC98A',
     durationTurns: 10,
     tags: ['neighbors', 'foreign'],
-    perTurnEffects: [{ type: 'meter', deltas: { security: 1, economy: 1 }, ignoreScaling: true }],
+    perTurnEffects: [{ type: 'meter', deltas: { security: 1, public: -1 }, ignoreScaling: true }],
     foreignCrisisReduce: 0.25
   },
   mod_trade_corridor: {
     id: 'mod_trade_corridor',
     name: 'Транзитный коридор',
     shortLabel: 'ТРАНЗИТ',
-    description: 'Каждый ход: +2 Казна, +1 Народ, -1 Сила.',
+    description: 'Каждый ход: +1 Казна, +1 Народ, -1 Сила.',
     kind: 'policy',
     icon: 'coin',
     accentHex: '#E6B85C',
     durationTurns: 9,
     tags: ['neighbors', 'trade'],
-    perTurnEffects: [{ type: 'meter', deltas: { economy: 2, public: 1, security: -1 }, ignoreScaling: true }]
+    perTurnEffects: [{ type: 'meter', deltas: { economy: 1, public: 1, security: -1 }, ignoreScaling: true }]
   },
   mod_peace_treaty: {
     id: 'mod_peace_treaty',
     name: 'Мирный договор',
     shortLabel: 'МИР',
-    description: 'Каждый ход: +2 Народ, +1 Казна.',
+    description: 'Каждый ход: +1 Народ, +1 Казна, -1 Сила.',
     kind: 'policy',
     icon: 'people',
     accentHex: '#3EC98A',
     durationTurns: 8,
     tags: ['diplomacy', 'neighbors'],
-    perTurnEffects: [{ type: 'meter', deltas: { public: 2, economy: 1 }, ignoreScaling: true }]
+    perTurnEffects: [{ type: 'meter', deltas: { public: 1, economy: 1, security: -1 }, ignoreScaling: true }]
   }
 };
 
@@ -425,7 +425,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_direct_line',
     name: 'Прямая линия',
     shortName: 'ЛИНИЯ',
-    description: 'Снимает скандалы из ленты, даёт +10 Народа и +4 Силы.',
+    description: 'Снимает скандалы из ленты: +10 Народа, +4 Силы, −7 Казны.',
     icon: 'shield',
     cooldownTurns: 10,
     actionType: 'direct_line'
@@ -479,7 +479,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_shitpost_cancel',
     name: 'Пост в Птичке-Х',
     shortName: 'ШИТПОСТ',
-    description: 'Отменяет 1 скандал из ленты и даёт +8 Техно.',
+    description: 'Отменяет 1 скандал из ленты: +7 Техно, −5 Народа.',
     icon: 'chip',
     cooldownTurns: 8,
     actionType: 'shitpost_cancel'
@@ -488,7 +488,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_long_plan',
     name: 'Долгий план',
     shortName: 'ИНСАЙД',
-    description: 'На 3 хода показывает точные знаки ↑ / ↓ на всех шкалах.',
+    description: 'На 3 хода показывает знаки ↑ / ↓ на всех шкалах (−4 Казны).',
     icon: 'eye',
     cooldownTurns: 10,
     actionType: 'long_plan'
@@ -535,7 +535,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_state_council',
     name: 'Совет Безопасности',
     shortName: 'СОВБЕЗ',
-    description: '+6 Силы, +6 Народа и отмена до 2 скандалов в ленте.',
+    description: '+6 Силы, +6 Народа, −6 Казны и отмена до 2 скандалов в ленте.',
     icon: 'crown',
     cooldownTurns: 9,
     actionType: 'state_council'
@@ -544,7 +544,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_state_caravan',
     name: 'Великий караван',
     shortName: 'КАРАВАН',
-    description: '+10 Казны, +4 Народа и +1 к отношениям с соседом.',
+    description: '+10 Казны, −5 Силы и +1 к отношениям с соседом.',
     icon: 'coin',
     cooldownTurns: 9,
     actionType: 'state_caravan'
@@ -553,7 +553,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_state_embargo',
     name: 'Цифровое эмбарго',
     shortName: 'ЭМБАРГО',
-    description: 'Снимает дебафф/Туман, отменяет 1 последствие и даёт +6 Техно.',
+    description: 'Снимает дебафф/Туман, отменяет 1 последствие: +6 Техно, −6 Казны.',
     icon: 'lock',
     cooldownTurns: 8,
     actionType: 'state_embargo'
@@ -562,7 +562,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_state_bastion',
     name: 'Каменный бастион',
     shortName: 'БАСТИОН',
-    description: '+10 Силы; в войне −15% усталости и +1 фронт, иначе +4 Народа.',
+    description: '+9 Силы, −6 Казны; в войне −15% усталости и +1 фронт, иначе +3 Народа.',
     icon: 'shield',
     cooldownTurns: 10,
     actionType: 'state_bastion'
@@ -571,7 +571,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_state_megaplan',
     name: 'Столетний рывок',
     shortName: 'РЫВОК',
-    description: '+6 Техно, +6 Казны и Инсайдер (↑/↓) на 3 мес.',
+    description: '+6 Техно, +5 Казны, −6 Народа и Инсайдер (↑/↓) на 3 мес.',
     icon: 'chip',
     cooldownTurns: 10,
     actionType: 'state_megaplan'
@@ -580,7 +580,7 @@ export const TRUMPS: Record<string, TrumpCard> = {
     id: 'trump_state_sanctions',
     name: 'Пакет санкций',
     shortName: 'САНКЦИИ',
-    description: '+12 Казны (−6 при >78), +4 Силы, −1 враждебному соседу.',
+    description: '+10 Казны (−6 при >78), +4 Силы, −6 Народа, −1 враждебному соседу.',
     icon: 'coin',
     cooldownTurns: 9,
     actionType: 'state_sanctions'

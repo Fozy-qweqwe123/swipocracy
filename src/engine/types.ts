@@ -29,6 +29,13 @@ export type MegaprojectId =
   | 'mp_megaport';
 export type RunModifierMode = 'normal' | 'hardcore' | 'chaos';
 export type DeckBackStyle = 'classic' | 'gold';
+export type RunRank = 'S' | 'A' | 'B' | 'C' | 'D';
+
+export interface RunScoreBreakdown {
+  rank: RunRank;
+  totalPoints: number;
+  items: { label: string; points: number }[];
+}
 
 export interface MegaprojectDef {
   id: MegaprojectId;
@@ -509,6 +516,9 @@ export interface GameState {
   worldTags: { tag: string; label: string }[];
   lastDeltas: MeterDelta;
   lastShiftId: number;
+  goldenBalanceStreak?: number;
+  goldenBalancePointsEarned?: number;
+  runScoreBreakdown?: RunScoreBreakdown | null;
 }
 
 export interface MetaState {
@@ -529,6 +539,7 @@ export interface MetaState {
   unlockedMetaItems: string[];
   selectedDeckBack: DeckBackStyle;
   selectedRunModifier: RunModifierMode;
+  equippedRelicIds?: string[];
 }
 
 export interface RunHistoryEntry {

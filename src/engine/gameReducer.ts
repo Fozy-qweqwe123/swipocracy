@@ -34,6 +34,8 @@ import type {
   PlayableLeaderConfig,
   ReputationTraitId,
   RunModifierMode,
+  RunRank,
+  RunScoreBreakdown,
   SwipeDirection,
   SwipeResult,
   YearlyReport
@@ -41,6 +43,71 @@ import type {
 
 function scaleLegacyPoints(base: number, runModifier: RunModifierMode | undefined): number {
   return runModifier === 'hardcore' || runModifier === 'chaos' ? Math.round(base * 1.5) : base;
+}
+
+export function computeRunScoreBreakdown(
+  state: GameState,
+  content: ContentDatabase,
+  info: {
+    isNewEnding: boolean;
+    isVictory: boolean;
+    survivalPts: number;
+    newEndingPts: number;
+    victoryPts?: number;
+  }
+): RunScoreBreakdown {
+  const completedObjs = (state.objectives ?? []).filter((o) => o.completed);
+  const objsDone = completedObjs.length;
+  const goldenPts = state.goldenBalancePointsEarned ?? 0;
+  const objsPts = completedObjs.reduce(
+    (sum, o) => sum + scaleLegacyPoints(o.rewardPoints, state.runModifier),
+    0
+  );
+  const isVictory = Boolean(
+    info.isVictory || (state.endingId && content.endings[state.endingId]?.isVictory)
+  );
+  const victoryPts = info.victoryPts ?? 0;
+  const newEndingPts = info.newEndingPts;
+  const survivalPts = info.survivalPts;
+
+  const score =
+    state.turn * 1.6 +
+    (isVictory ? 35 : 0) +
+    objsDone * 10 +
+    state.crisesSurvivedThisRun * 8 +
+    state.deepfakesCaughtThisRun * 6 +
+    state.controlledTerritories.length * 8 +
+    goldenPts * 2;
+
+  const rank: RunRank =
+    score >= 95 ? 'S' : score >= 68 ? 'A' : score >= 42 ? 'B' : score >= 22 ? 'C' : 'D';
+
+  const items: { label: string; points: number }[] = [
+    { label: `Месяцы у власти (${state.turn} мес.)`, points: survivalPts }
+  ];
+  if (objsPts > 0) {
+    items.push({
+      label: `Задачи эпохи (${objsDone}/${state.objectives.length})`,
+      points: objsPts
+    });
+  }
+  if (goldenPts > 0) {
+    items.push({ label: 'Золотой баланс', points: goldenPts });
+  }
+  if (info.isNewEnding && newEndingPts > 0) {
+    items.push({ label: 'Новый финал', points: newEndingPts });
+  }
+  if (victoryPts > 0) {
+    items.push({ label: 'Триумф / Победа', points: victoryPts });
+  }
+
+  const totalPoints = survivalPts + objsPts + goldenPts + newEndingPts + victoryPts;
+
+  return {
+    rank,
+    totalPoints,
+    items
+  };
 }
 
 function makeNews(turn: number, headline: string, tone: NewsItem['tone'] = 'neutral'): NewsItem {
@@ -147,7 +214,8 @@ export function createInitialMetaState(leaders: PlayableLeaderConfig[]): MetaSta
     worldLegacy: null,
     unlockedMetaItems: [],
     selectedDeckBack: 'classic',
-    selectedRunModifier: 'normal'
+    selectedRunModifier: 'normal',
+    equippedRelicIds: []
   };
 }
 
@@ -689,6 +757,26 @@ export function startRun(
   for (const [cid, val] of Object.entries(leader.initialLoyaltyOverrides)) {
     loyalty[cid] = clamp(val, -3, 3);
   }
+  if (meta.equippedRelicIds?.includes('meta_royal_seal')) {
+    const preferred = ['char_elvira_key', 'char_general_gromov'];
+    const targetIds: string[] = [];
+    for (const cid of preferred) {
+      if (cid !== leader.characterId && content.characters[cid]) {
+        targetIds.push(cid);
+      }
+    }
+    if (targetIds.length < 2) {
+      for (const cid of Object.keys(content.characters)) {
+        if (cid !== leader.characterId && !targetIds.includes(cid)) {
+          targetIds.push(cid);
+          if (targetIds.length >= 2) break;
+        }
+      }
+    }
+    for (const cid of targetIds) {
+      loyalty[cid] = clamp((loyalty[cid] ?? 0) + 1, -3, 3);
+    }
+  }
 
   let prng = seed || 1337;
   // Уникальная вступительная реплика в бегущей строке
@@ -816,7 +904,10 @@ export function startRun(
     capitalName,
     worldTags,
     lastDeltas: {},
-    lastShiftId: 0
+    lastShiftId: 0,
+    goldenBalanceStreak: 0,
+    goldenBalancePointsEarned: 0,
+    runScoreBreakdown: null
   };
 
   let openingId: string;
@@ -881,11 +972,32 @@ export function resolveSwipe(
     state.status = 'ended';
     events.didEnd = true;
     const endingId = state.endingId ?? 'public_min';
-    if (!nextMeta.discoveredEndingIds.includes(endingId)) {
+    const alreadyDiscovered = nextMeta.discoveredEndingIds.includes(endingId);
+    const priorNewEndingItem = prevState.runScoreBreakdown?.items.find(
+      (it) => it.label === 'Новый финал'
+    );
+    let isNewEnding = false;
+    let newEndingPts = 0;
+    if (!alreadyDiscovered) {
+      isNewEnding = true;
+      newEndingPts = scaleLegacyPoints(25, state.runModifier);
       nextMeta.discoveredEndingIds.push(endingId);
-      nextMeta.legacyPoints += scaleLegacyPoints(25, state.runModifier);
+      nextMeta.legacyPoints += newEndingPts;
+    } else if (priorNewEndingItem) {
+      isNewEnding = true;
+      newEndingPts = priorNewEndingItem.points;
     }
-    nextMeta.legacyPoints += scaleLegacyPoints(Math.max(5, Math.floor(state.turn / 2)), state.runModifier);
+    const survivalPts = scaleLegacyPoints(
+      Math.max(5, Math.floor(state.turn / 2)),
+      state.runModifier
+    );
+    nextMeta.legacyPoints += survivalPts;
+    state.runScoreBreakdown = computeRunScoreBreakdown(state, content, {
+      isNewEnding,
+      isVictory: Boolean(content.endings[endingId]?.isVictory),
+      survivalPts,
+      newEndingPts
+    });
     nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
     recordWorldLegacy(state, nextMeta, content);
     const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -975,11 +1087,22 @@ export function resolveSwipe(
 
   // Если выбор сам завершил игру (секретная/победная концовка)
   if (state.status === 'ended' && state.endingId) {
-    if (!nextMeta.discoveredEndingIds.includes(state.endingId)) {
+    const isVictory = Boolean(content.endings[state.endingId]?.isVictory);
+    const isNewEnding = !nextMeta.discoveredEndingIds.includes(state.endingId);
+    const endingAward = isNewEnding ? scaleLegacyPoints(50, state.runModifier) : 0;
+    const survivalPts = scaleLegacyPoints(Math.max(10, state.turn), state.runModifier);
+    if (isNewEnding) {
       nextMeta.discoveredEndingIds.push(state.endingId);
-      nextMeta.legacyPoints += scaleLegacyPoints(50, state.runModifier);
+      nextMeta.legacyPoints += endingAward;
     }
-    nextMeta.legacyPoints += scaleLegacyPoints(Math.max(10, state.turn), state.runModifier);
+    nextMeta.legacyPoints += survivalPts;
+    state.runScoreBreakdown = computeRunScoreBreakdown(state, content, {
+      isNewEnding,
+      isVictory,
+      survivalPts,
+      newEndingPts: isVictory ? 0 : endingAward,
+      victoryPts: isVictory ? endingAward : 0
+    });
     nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
     recordWorldLegacy(state, nextMeta, content);
     const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -1225,16 +1348,6 @@ export function resolveSwipe(
     state.lastDeltas.public = (state.lastDeltas.public ?? 0) - 2;
   }
 
-  // Мягкий дрейф к равновесию (каждый 2-й ход шкалы > 74 остывают на -1)
-  if (state.turn % 2 === 0) {
-    for (const k of METER_KEYS) {
-      if (state.meters[k] > 74) {
-        state.meters[k] -= 1;
-        state.lastDeltas[k] = (state.lastDeltas[k] ?? 0) - 1;
-      }
-    }
-  }
-
   // Проверка крупного сдвига для screen shake
   if (METER_KEYS.some((k) => Math.abs(state.lastDeltas[k] ?? 0) >= 18)) {
     events.bigShift = true;
@@ -1260,10 +1373,22 @@ export function resolveSwipe(
     state.prngState = deathNext.nextPrngState;
     state.lastShiftId += 1;
     // Сразу фиксируем концовку в мета-архиве, чтобы даже при закрытии вкладки открылась!
-    if (!nextMeta.discoveredEndingIds.includes(survival.dyingEndingId)) {
+    const isNewEnding = !nextMeta.discoveredEndingIds.includes(survival.dyingEndingId);
+    const newEndingPts = isNewEnding ? scaleLegacyPoints(25, state.runModifier) : 0;
+    const survivalPts = scaleLegacyPoints(
+      Math.max(5, Math.floor(state.turn / 2)),
+      state.runModifier
+    );
+    if (isNewEnding) {
       nextMeta.discoveredEndingIds.push(survival.dyingEndingId);
-      nextMeta.legacyPoints += scaleLegacyPoints(25, state.runModifier);
+      nextMeta.legacyPoints += newEndingPts;
     }
+    state.runScoreBreakdown = computeRunScoreBreakdown(state, content, {
+      isNewEnding,
+      isVictory: false,
+      survivalPts,
+      newEndingPts
+    });
     nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
     recordWorldLegacy(state, nextMeta, content);
     const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -1274,6 +1399,31 @@ export function resolveSwipe(
       newlyUnlockedLeaders: unlockCheck.newlyUnlocked,
       events
     };
+  }
+
+  // Серия «Золотого баланса»: все 4 шкалы в коридоре 35..65
+  const inGoldenBalance = METER_KEYS.every(
+    (k) => state.meters[k] >= 35 && state.meters[k] <= 65
+  );
+  if (inGoldenBalance) {
+    const streak = (state.goldenBalanceStreak ?? 0) + 1;
+    state.goldenBalanceStreak = streak;
+    if (streak > 0 && streak % 3 === 0) {
+      const base = nextMeta.equippedRelicIds?.includes('meta_royal_seal') ? 3 : 2;
+      const reward = scaleLegacyPoints(base, state.runModifier);
+      nextMeta.legacyPoints += reward;
+      state.goldenBalancePointsEarned = (state.goldenBalancePointsEarned ?? 0) + reward;
+      pushNews(
+        state,
+        makeNews(
+          state.turn,
+          `ЗОЛОТОЙ БАЛАНС: 3 мес. в коридоре 35–65 (+${reward} ★)!`,
+          'meme'
+        )
+      );
+    }
+  } else {
+    state.goldenBalanceStreak = 0;
   }
 
   // 5. Продвинуть ход, кулдауны и главу
@@ -1450,6 +1600,18 @@ export function resolveSwipe(
       const deathNext = pickNextCard(state, content, nextMeta);
       state.currentCardId = deathNext.cardId;
       state.prngState = deathNext.nextPrngState;
+      const isNewEnding = !nextMeta.discoveredEndingIds.includes('public_min');
+      const newEndingPts = isNewEnding ? scaleLegacyPoints(25, state.runModifier) : 0;
+      const survivalPts = scaleLegacyPoints(
+        Math.max(5, Math.floor(state.turn / 2)),
+        state.runModifier
+      );
+      state.runScoreBreakdown = computeRunScoreBreakdown(state, content, {
+        isNewEnding,
+        isVictory: false,
+        survivalPts,
+        newEndingPts
+      });
       nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
       recordWorldLegacy(state, nextMeta, content);
       const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -1570,9 +1732,11 @@ export function activateTrump(
       state.delayedEvents = state.delayedEvents.filter((e) => !e.tags.includes('scandal'));
       state.meters.public = clamp(state.meters.public + 10, 5, 95);
       state.meters.security = clamp(state.meters.security + 4, 5, 95);
+      state.meters.economy = clamp(state.meters.economy - 7, 5, 95);
       state.lastDeltas.public = 10;
       state.lastDeltas.security = 4;
-      message = 'Прямая линия! Рейтинг +10, Сила +4, скандалы сняты.';
+      state.lastDeltas.economy = -7;
+      message = 'Прямая линия! Рейтинг +10, Сила +4, −7 Казна, скандалы сняты.';
       break;
     }
     case 'express_design': {
@@ -1619,16 +1783,20 @@ export function activateTrump(
     case 'shitpost_cancel': {
       const hadScandal = state.delayedEvents.some((e) => e.tags.includes('scandal'));
       state.delayedEvents = state.delayedEvents.filter((e) => !e.tags.includes('scandal'));
-      state.meters.tech = clamp(state.meters.tech + 8, 5, 95);
-      state.lastDeltas.tech = 8;
+      state.meters.tech = clamp(state.meters.tech + 7, 5, 95);
+      state.meters.public = clamp(state.meters.public - 5, 5, 95);
+      state.lastDeltas.tech = 7;
+      state.lastDeltas.public = -5;
       message = hadScandal
-        ? 'Шитпост снёс скандал из трендов! (+8 Техно)'
-        : 'Вирусный шитпост взорвал ленту! (+8 Техно)';
+        ? 'Шитпост снёс скандал из трендов! (+7 Техно, −5 Народ)'
+        : 'Вирусный шитпост взорвал ленту! (+7 Техно, −5 Народ)';
       break;
     }
     case 'long_plan': {
+      state.meters.economy = clamp(state.meters.economy - 4, 5, 95);
+      state.lastDeltas.economy = -4;
       addModifierToState(state, 'mod_insider_brief', content, 3);
-      message = 'Долгий план: на 3 хода видны точные знаки ↑ / ↓!';
+      message = 'Долгий план: −4 Казна, на 3 хода видны знаки ↑ / ↓!';
       break;
     }
     case 'ice_bath': {
@@ -1740,8 +1908,10 @@ export function activateTrump(
     case 'state_council': {
       state.meters.security = clamp(state.meters.security + 6, 5, 95);
       state.meters.public = clamp(state.meters.public + 6, 5, 95);
+      state.meters.economy = clamp(state.meters.economy - 6, 5, 95);
       state.lastDeltas.security = 6;
       state.lastDeltas.public = 6;
+      state.lastDeltas.economy = -6;
       let removed = 0;
       state.delayedEvents = state.delayedEvents.filter((ev) => {
         if (removed < 2 && (ev.tags.includes('scandal') || ev.tags.includes('crisis'))) {
@@ -1752,24 +1922,24 @@ export function activateTrump(
       });
       message =
         removed > 0
-          ? `Совет Безопасности! +6 Сила, +6 Народ, снято угроз: ${removed}.`
-          : 'Совет Безопасности! +6 Сила, +6 Народ.';
+          ? `Совет Безопасности! +6 Сила, +6 Народ, −6 Казна, снято угроз: ${removed}.`
+          : 'Совет Безопасности! +6 Сила, +6 Народ, −6 Казна.';
       break;
     }
     case 'state_caravan': {
       state.meters.economy = clamp(state.meters.economy + 10, 5, 95);
-      state.meters.public = clamp(state.meters.public + 4, 5, 95);
+      state.meters.security = clamp(state.meters.security - 5, 5, 95);
       state.lastDeltas.economy = 10;
-      state.lastDeltas.public = 4;
+      state.lastDeltas.security = -5;
       const nonWarNeighbor = Object.values(state.diplomacy)
         .filter((rel) => rel.status !== 'war' && rel.nationId !== state.nationId && rel.score < 3)
         .sort((a, b) => a.score - b.score)[0];
       if (nonWarNeighbor) {
         nonWarNeighbor.score = clamp(nonWarNeighbor.score + 1, -3, 3);
         nonWarNeighbor.status = scoreToNeighborStatus(nonWarNeighbor.score, false);
-        message = `Великий караван! +10 Казна, +4 Народ, +1 отношения с ${nonWarNeighbor.shortName}.`;
+        message = `Великий караван! +10 Казна, −5 Сила, +1 отношения с ${nonWarNeighbor.shortName}.`;
       } else {
-        message = 'Великий караван! +10 Казна, +4 Народ.';
+        message = 'Великий караван! +10 Казна, −5 Сила.';
       }
       break;
     }
@@ -1793,13 +1963,17 @@ export function activateTrump(
         }
       }
       state.meters.tech = clamp(state.meters.tech + 6, 5, 95);
+      state.meters.economy = clamp(state.meters.economy - 6, 5, 95);
       state.lastDeltas.tech = 6;
-      message = `Цифровое эмбарго! +6 Техно${hadEvent ? ', событие отменено' : ''}${removedDebuff ? ', дебафф снят' : ''}.`;
+      state.lastDeltas.economy = -6;
+      message = `Цифровое эмбарго! +6 Техно, −6 Казна${hadEvent ? ', событие отменено' : ''}${removedDebuff ? ', дебафф снят' : ''}.`;
       break;
     }
     case 'state_bastion': {
-      state.meters.security = clamp(state.meters.security + 10, 5, 95);
-      state.lastDeltas.security = 10;
+      state.meters.security = clamp(state.meters.security + 9, 5, 95);
+      state.meters.economy = clamp(state.meters.economy - 6, 5, 95);
+      state.lastDeltas.security = 9;
+      state.lastDeltas.economy = -6;
       if (state.warTheater) {
         state.warTheater.warExhaustion = Math.max(0, state.warTheater.warExhaustion - 15);
         state.warTheater.frontline = clamp(state.warTheater.frontline + 1, -3, 3);
@@ -1808,29 +1982,33 @@ export function activateTrump(
           `Каменный бастион укрепил линию (+1 фронт, ${pos >= 0 ? '+' : ''}${pos}, −15% усталости)`,
           ...state.warTheater.battleLog
         ].slice(0, 6);
-        message = 'Каменный бастион! +10 Сила, −15% усталости войны, +1 фронт.';
+        message = 'Каменный бастион! +9 Сила, −6 Казна, −15% усталости войны, +1 фронт.';
       } else {
-        state.meters.public = clamp(state.meters.public + 4, 5, 95);
-        state.lastDeltas.public = 4;
-        message = 'Каменный бастион! +10 Сила, +4 Народ.';
+        state.meters.public = clamp(state.meters.public + 3, 5, 95);
+        state.lastDeltas.public = 3;
+        message = 'Каменный бастион! +9 Сила, −6 Казна, +3 Народ.';
       }
       break;
     }
     case 'state_megaplan': {
       state.meters.tech = clamp(state.meters.tech + 6, 5, 95);
-      state.meters.economy = clamp(state.meters.economy + 6, 5, 95);
+      state.meters.economy = clamp(state.meters.economy + 5, 5, 95);
+      state.meters.public = clamp(state.meters.public - 6, 5, 95);
       state.lastDeltas.tech = 6;
-      state.lastDeltas.economy = 6;
+      state.lastDeltas.economy = 5;
+      state.lastDeltas.public = -6;
       addModifierToState(state, 'mod_insider_brief', content, 3);
-      message = 'Столетний рывок! +6 Техно, +6 Казна, Инсайдер на 3 хода.';
+      message = 'Столетний рывок! +6 Техно, +5 Казна, −6 Народ, Инсайдер на 3 хода.';
       break;
     }
     case 'state_sanctions': {
-      const econDelta = state.meters.economy > 78 ? -6 : 12;
+      const econDelta = state.meters.economy > 78 ? -6 : 10;
       state.meters.economy = clamp(state.meters.economy + econDelta, 5, 95);
       state.meters.security = clamp(state.meters.security + 4, 5, 95);
+      state.meters.public = clamp(state.meters.public - 6, 5, 95);
       state.lastDeltas.economy = econDelta;
       state.lastDeltas.security = 4;
+      state.lastDeltas.public = -6;
       const hostileNeighbor = Object.values(state.diplomacy)
         .filter((rel) => rel.nationId !== state.nationId && rel.score > -3)
         .sort((a, b) => a.score - b.score)[0];
@@ -1840,9 +2018,9 @@ export function activateTrump(
           hostileNeighbor.score,
           hostileNeighbor.status === 'war'
         );
-        message = `Пакет санкций! ${econDelta > 0 ? `+${econDelta}` : econDelta} Казна, +4 Сила, −1 отношения с ${hostileNeighbor.shortName}.`;
+        message = `Пакет санкций! ${econDelta > 0 ? `+${econDelta}` : econDelta} Казна, +4 Сила, −6 Народ, −1 отношения с ${hostileNeighbor.shortName}.`;
       } else {
-        message = `Пакет санкций! ${econDelta > 0 ? `+${econDelta}` : econDelta} Казна, +4 Сила.`;
+        message = `Пакет санкций! ${econDelta > 0 ? `+${econDelta}` : econDelta} Казна, +4 Сила, −6 Народ.`;
       }
       break;
     }
@@ -1981,7 +2159,8 @@ export function performCabinetAction(
 
   const cabinetMods = getActiveModifierDefs(state, content);
   const cabinetCdDelta = cabinetMods.reduce((sum, m) => sum + (m.cabinetCooldownDelta ?? 0), 0);
-  state.cabinetActionCooldown = Math.max(2, 7 + cabinetCdDelta);
+  const relicCdDelta = prevMeta.equippedRelicIds?.includes('meta_crisis_dossier') ? -1 : 0;
+  state.cabinetActionCooldown = Math.max(2, 7 + cabinetCdDelta + relicCdDelta);
   state.lastShiftId += 1;
   pushNews(state, makeNews(state.turn, `СОВЕТ: ${message}`, 'neutral'));
   pushYearlyHighlight(state, message);
@@ -2195,14 +2374,23 @@ export function resolveWarOffer(
           const endingId = getDeathEndingForMeter(fatalKey, state.meters[fatalKey]);
           state.endingId = endingId;
           state.status = 'ended';
-          if (!nextMeta.discoveredEndingIds.includes(endingId)) {
-            nextMeta.discoveredEndingIds.push(endingId);
-            nextMeta.legacyPoints += scaleLegacyPoints(25, state.runModifier);
-          }
-          nextMeta.legacyPoints += scaleLegacyPoints(
+          const isNewEnding = !nextMeta.discoveredEndingIds.includes(endingId);
+          const newEndingPts = isNewEnding ? scaleLegacyPoints(25, state.runModifier) : 0;
+          const survivalPts = scaleLegacyPoints(
             Math.max(5, Math.floor(state.turn / 2)),
             state.runModifier
           );
+          if (isNewEnding) {
+            nextMeta.discoveredEndingIds.push(endingId);
+            nextMeta.legacyPoints += newEndingPts;
+          }
+          nextMeta.legacyPoints += survivalPts;
+          state.runScoreBreakdown = computeRunScoreBreakdown(state, content, {
+            isNewEnding,
+            isVictory: false,
+            survivalPts,
+            newEndingPts
+          });
           nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
           recordWorldLegacy(state, nextMeta, content);
           const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -2253,11 +2441,21 @@ export function resolveWarOffer(
       }
       state.endingId = 'war_victory';
       state.status = 'ended';
-      if (!nextMeta.discoveredEndingIds.includes('war_victory')) {
+      const isNewEnding = !nextMeta.discoveredEndingIds.includes('war_victory');
+      const endingAward = isNewEnding ? scaleLegacyPoints(50, state.runModifier) : 0;
+      const survivalPts = scaleLegacyPoints(Math.max(10, state.turn), state.runModifier);
+      if (isNewEnding) {
         nextMeta.discoveredEndingIds.push('war_victory');
-        nextMeta.legacyPoints += scaleLegacyPoints(50, state.runModifier);
+        nextMeta.legacyPoints += endingAward;
       }
-      nextMeta.legacyPoints += scaleLegacyPoints(Math.max(10, state.turn), state.runModifier);
+      nextMeta.legacyPoints += survivalPts;
+      state.runScoreBreakdown = computeRunScoreBreakdown(state, content, {
+        isNewEnding,
+        isVictory: true,
+        survivalPts,
+        newEndingPts: 0,
+        victoryPts: endingAward
+      });
       nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
       recordWorldLegacy(state, nextMeta, content);
       const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -2350,21 +2548,25 @@ export function performMapAction(
     case 'trade_pact': {
       rel.score = clamp(rel.score + 1, -3, 3);
       rel.status = scoreToNeighborStatus(rel.score, false);
-      state.meters.economy = clamp(state.meters.economy + 4, 5, 95);
-      state.lastDeltas.economy = 4;
-      message = `Торговый пакт с ${rel.shortName}: +1 отношения, +4 Казна.`;
+      state.meters.economy = clamp(state.meters.economy + 5, 5, 95);
+      state.meters.security = clamp(state.meters.security - 4, 5, 95);
+      state.lastDeltas = { economy: 5, security: -4 };
+      message = `Торговый пакт с ${rel.shortName}: +1 отношения, +5 Казна, −4 Сила.`;
       break;
     }
     case 'defense_pact': {
       rel.score = clamp(rel.score + 1, -3, 3);
       rel.status = scoreToNeighborStatus(rel.score, false);
+      state.meters.economy = clamp(state.meters.economy - 5, 5, 95);
+      state.lastDeltas = { economy: -5 };
       addModifierToState(state, 'mod_defense_pact', content);
-      message = `Оборонный пакт с ${rel.shortName}: +1 отношения, щит на 10 ходов.`;
+      message = `Оборонный пакт с ${rel.shortName}: +1 отношения, −5 Казна, щит на 10 ходов.`;
       break;
     }
     case 'spy_network': {
-      state.meters.economy = clamp(state.meters.economy - 5, 5, 95);
-      state.lastDeltas.economy = -5;
+      state.meters.economy = clamp(state.meters.economy - 6, 5, 95);
+      state.meters.public = clamp(state.meters.public - 3, 5, 95);
+      state.lastDeltas = { economy: -6, public: -3 };
       addModifierToState(state, 'mod_insider_brief', content, 3);
       if (state.warTheater?.enemyNationId === targetNationId) {
         state.warTheater.frontline = clamp(state.warTheater.frontline + 1, -3, 3);
@@ -2373,20 +2575,20 @@ export function performMapAction(
           `Разведсеть в ${rel.shortName} вскрыла планы (+1 фронт, ${pos >= 0 ? '+' : ''}${pos})`,
           ...state.warTheater.battleLog
         ].slice(0, 6);
-        message = `Разведсеть в ${rel.shortName}: −5 Казна, Инсайдер (3 хода), +1 фронт.`;
+        message = `Разведсеть в ${rel.shortName}: −6 Казна, −3 Народ, Инсайдер (3 хода), +1 фронт.`;
       } else {
-        message = `Разведсеть в ${rel.shortName}: −5 Казна, Инсайдер на 3 хода.`;
+        message = `Разведсеть в ${rel.shortName}: −6 Казна, −3 Народ, Инсайдер на 3 хода.`;
       }
       break;
     }
     case 'ultimatum': {
       rel.score = clamp(rel.score - 1, -3, 3);
       rel.status = scoreToNeighborStatus(rel.score, false);
-      state.meters.economy = clamp(state.meters.economy + 6, 5, 95);
+      state.meters.economy = clamp(state.meters.economy + 7, 5, 95);
       state.meters.security = clamp(state.meters.security + 4, 5, 95);
-      state.meters.public = clamp(state.meters.public - 4, 5, 95);
-      state.lastDeltas = { economy: 6, security: 4, public: -4 };
-      message = `Ультиматум ${rel.shortName}: −1 отношения, +6 Казна, +4 Сила, −4 Народ.`;
+      state.meters.public = clamp(state.meters.public - 6, 5, 95);
+      state.lastDeltas = { economy: 7, security: 4, public: -6 };
+      message = `Ультиматум ${rel.shortName}: −1 отношения, +7 Казна, +4 Сила, −6 Народ.`;
       break;
     }
   }
@@ -2441,20 +2643,20 @@ export function advanceMegaproject(
       message: 'Мегапроект уже завершён'
     };
   }
-  if (prevState.meters.economy < 8) {
+  if (prevState.meters.economy < 10) {
     return {
       nextState: prevState,
       nextMeta: prevMeta,
       executed: false,
-      message: 'Недостаточно Казны (нужно от 8)'
+      message: 'Недостаточно Казны (нужно от 10)'
     };
   }
 
   const state: GameState = structuredClone(prevState);
   const nextMeta: MetaState = structuredClone(prevMeta);
 
-  state.meters.economy = clamp(state.meters.economy - 6, 0, 100);
-  state.lastDeltas = { economy: -6 };
+  state.meters.economy = clamp(state.meters.economy - 7, 0, 100);
+  state.lastDeltas = { economy: -7 };
 
   const nextStage = Math.min(3, (current?.stage ?? 0) + 1);
   const completed = nextStage >= 3;
@@ -2474,7 +2676,7 @@ export function advanceMegaproject(
     pushYearlyHighlight(state, `Завершён мегапроект «${def.name}»`);
     pushNews(state, makeNews(state.turn, `СТРОЙКА ВЕКА: ${message}`, 'meme'));
   } else {
-    message = `Мегапроект «${def.name}»: этап ${nextStage}/3 (−6 Казна)`;
+    message = `Мегапроект «${def.name}»: этап ${nextStage}/3 (−7 Казна)`;
     pushNews(state, makeNews(state.turn, `СТРОЙКА: ${message}`, 'neutral'));
   }
 
@@ -2501,10 +2703,15 @@ export function purchaseMetaUnlock(
       message: `Не хватает очков наследия (нужно ${item.cost})`
     };
   }
+  const equippedRelicIds = prevMeta.equippedRelicIds ?? [];
   const nextMeta: MetaState = {
     ...prevMeta,
     legacyPoints: prevMeta.legacyPoints - item.cost,
-    unlockedMetaItems: [...unlocked, itemId]
+    unlockedMetaItems: [...unlocked, itemId],
+    equippedRelicIds:
+      item.kind === 'relic' && !equippedRelicIds.includes(itemId)
+        ? [...equippedRelicIds, itemId]
+        : equippedRelicIds
   };
   return {
     nextMeta,

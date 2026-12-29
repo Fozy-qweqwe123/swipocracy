@@ -25,7 +25,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: -4, tech: 6 } },
+        { type: 'meter', deltas: { security: -4, tech: 4 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 },
         {
           type: 'scheduleEvent',
@@ -47,7 +47,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: -6 } },
+        { type: 'meter', deltas: { security: 8, public: -6, tech: -6 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       nextCardId: 'card_ops_mole_polygraph',
@@ -70,7 +70,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -8, economy: -4 } },
+        { type: 'meter', deltas: { security: 8, public: -8 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       nextCardId: 'card_ops_mole_disinfo',
@@ -81,7 +81,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 8, security: -4 } },
+        { type: 'meter', deltas: { tech: 4, security: -6 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
       nextCardId: 'card_ops_mole_disinfo',
@@ -107,7 +107,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       effects: [
         { type: 'setFlag', flag: 'MOLE_BAIT', value: 'south' },
         { type: 'addModifier', modifierId: 'mod_media_fog' },
-        { type: 'meter', deltas: { security: 6, economy: -6 } }
+        { type: 'meter', deltas: { security: 8, economy: -4, public: -4 } }
       ],
       nextCardId: 'card_ops_mole_choice',
       outcomeTicker: 'Вражеский штаб заглотил приманку о «фантомной дивизии» на юге.'
@@ -119,7 +119,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'MOLE_BAIT', value: 'chips' },
-        { type: 'meter', deltas: { tech: 6, security: 4, economy: -4 } }
+        { type: 'meter', deltas: { tech: 4, security: -4 } }
       ],
       nextCardId: 'card_ops_mole_choice',
       outcomeTicker: 'Липовый чертёж процессора ушёл на серверы конкурентов.'
@@ -143,7 +143,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'MOLE_CAUGHT', value: true },
-        { type: 'meter', deltas: { security: 10, public: 6, economy: -4 } },
+        { type: 'meter', deltas: { security: 10, public: 8, tech: -8 } },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: 1 },
         {
           type: 'scheduleEvent',
@@ -167,7 +167,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'MOLE_DOUBLE_AGENT', value: true },
-        { type: 'meter', deltas: { security: 4, tech: 8, public: -4 } },
+        { type: 'meter', deltas: { tech: 4, public: -4, security: -4 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 },
         {
           type: 'scheduleEvent',
@@ -202,7 +202,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 6, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 10, tech: -8 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'СВОИХ НЕ БРОСАЕМ: тайный обмен на мосту прошёл без единого выстрела.', tone: 'neutral' }
       ],
       outcomeTicker: 'Наши агенты вернулись домой. Контригра официально удалась.'
@@ -212,7 +212,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 12, tech: 6, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 12, tech: 4, security: -6 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'ВИРУСНЫЙ РОЛИК: разведка соседей год искала надувные танки!', tone: 'meme' }
       ],
       outcomeTicker: 'Интернет рыдает от хохота, но чужой штаб пообещал отомстить.'
@@ -239,7 +239,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: -6, public: -4, security: 4 } },
+        { type: 'meter', deltas: { economy: -4, public: -4, security: 6 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_ops_cable_sonar',
@@ -260,7 +260,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: -8, tech: 4 } },
+        { type: 'meter', deltas: { security: 6, economy: -6 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       nextCardId: 'card_ops_cable_sub',
@@ -283,7 +283,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 6, security: -6 } },
+        { type: 'meter', deltas: { public: 8, security: -6 } },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: 1 }
       ],
       nextCardId: 'card_ops_cable_response',
@@ -294,7 +294,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -6, public: -4 } },
+        { type: 'meter', deltas: { security: 8, economy: -4, public: -4 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       nextCardId: 'card_ops_cable_response',
@@ -320,7 +320,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       effects: [
         { type: 'setFlag', flag: 'CABLE_COUNTER_HACK', value: true },
         { type: 'addModifier', modifierId: 'mod_sovereign_net' },
-        { type: 'meter', deltas: { security: 8, tech: 6, economy: -8 } },
+        { type: 'meter', deltas: { security: 8, public: -6, tech: 4 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_ops_cable_hack_payoff',
@@ -342,7 +342,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 4, tech: 8, security: -6 } },
+        { type: 'meter', deltas: { economy: 6, tech: 4, security: -6 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_ops_cable_repair_payoff',
@@ -375,7 +375,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 8, public: 6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: 6, security: -6 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'МИР НА ДНЕ: страны договорились не резать чужое оптоволокно.', tone: 'neutral' }
       ],
       outcomeTicker: 'Пинг снова 12 мс, трейдеры выдохнули и открыли шампанское.'
@@ -385,7 +385,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 12, security: 6, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, security: 6, economy: -10 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'НЕБЕСНЫЙ ИНТЕРНЕТ: Медиана запустила аварийный рой спутников!', tone: 'alert' }
       ],
       outcomeTicker: 'Кабели теперь не страшны — но налогоплательщики считают звёзды.'
@@ -413,7 +413,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'ARCTIC_TENDER_OPEN', value: true },
-        { type: 'meter', deltas: { economy: 8, security: -6 } },
+        { type: 'meter', deltas: { economy: 12, security: -6 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       nextCardId: 'card_ops_arctic_deal',
@@ -426,7 +426,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'ARCTIC_FLEET_CLAIM', value: true },
-        { type: 'meter', deltas: { security: 8, economy: -6, public: 4 } },
+        { type: 'meter', deltas: { security: 8, economy: -6, tech: -8 } },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: -1 }
       ],
       nextCardId: 'card_ops_arctic_deal',
@@ -450,7 +450,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_trade_corridor' },
-        { type: 'meter', deltas: { economy: 10, public: -6, security: -6 } },
+        { type: 'meter', deltas: { economy: 12, public: -6, security: -8 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       outcomeTicker: 'Восточные буры вгрызаются в лёд, а в казну течёт валюта.'
@@ -461,7 +461,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'reject',
       effects: [
         { type: 'addModifier', modifierId: 'mod_war_economy' },
-        { type: 'meter', deltas: { security: 10, tech: 6, economy: -10 } },
+        { type: 'meter', deltas: { security: 8, tech: 4, economy: -10 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Арктическая база объявлена приоритетом №1. Редкозёмы останутся дома.'
@@ -485,7 +485,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'PORT_CLEANSED', value: true },
-        { type: 'meter', deltas: { public: 6, security: 6, tech: -8 } },
+        { type: 'meter', deltas: { public: 8, security: 6, tech: -12 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_ops_port_raid',
@@ -508,7 +508,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'PORT_SMUGGLING', value: true },
-        { type: 'meter', deltas: { economy: 8, tech: 8, security: -6 } },
+        { type: 'meter', deltas: { economy: 12, tech: 4, security: -8 } },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 },
         {
           type: 'scheduleEvent',
@@ -543,7 +543,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 6, security: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, security: 6, economy: -6, tech: -8 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'СЕРЫЙ ШЛЮЗ ЗАКРЫТ: громкие отставки в портовой таможне.', tone: 'neutral' }
       ],
       outcomeTicker: 'Партнёры сняли претензии, но чёрный рынок просто переехал на юг.'
@@ -553,7 +553,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 6, security: 4, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, public: -10, security: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'ТОРГОВАЯ ДУЭЛЬ: порт снова открыт под вывеской «параллельного импорта».', tone: 'alert' }
       ],
       outcomeTicker: 'Контрабандисты переименовали себя в «логистический альянс».'
@@ -582,14 +582,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Сбросить — приказ поддельный!',
       tone: 'tech',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 10, tech: 10 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { security: 8, tech: 6, public: -4 }, ignoreScaling: true }],
       outcomeTicker: 'ДИПФЕЙК СОРВАН! Ложный приказ о наступлении не ушёл в войска.'
     },
     right: {
       label: 'Подписать приказ на штурм!',
       tone: 'hawk',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { security: -18, public: -14, economy: -10 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { security: -14, public: -10, economy: -6 }, ignoreScaling: true }],
       outcomeTicker: 'ОШИБКА: танки вышли в поле по команде чужой нейросети!'
     }
   },
@@ -612,14 +612,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Объявить торговую войну Вэю!',
       tone: 'hawk',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: -20, public: -10, security: -8 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { economy: -12, public: -8, security: -6 }, ignoreScaling: true }],
       outcomeTicker: 'ПРОВАЛ: вы разорвали реальный контракт из-за фальшивого звонка!'
     },
     right: {
       label: 'Перепроверить по спецсвязи',
       tone: 'diplomatic',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 10, tech: 10 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { economy: 10, tech: 6, security: -4 }, ignoreScaling: true }],
       outcomeTicker: 'ДИПФЕЙК РАСКРЫТ! Настоящий Вэй спокойно пьёт чай в Пекине.'
     }
   },
@@ -642,14 +642,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Обнулить пошлины от греха',
       tone: 'cynical',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: -20, public: -12 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { economy: -12, public: -8 }, ignoreScaling: true }],
       outcomeTicker: 'КАТАСТРОФА: казна подарила скидку авторам нейросетевого пранка!'
     },
     right: {
       label: 'Отклонить фальшивый ультиматум',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 10, economy: 8, public: 6 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { tech: 6, economy: 10, public: -4 }, ignoreScaling: true }],
       outcomeTicker: 'ДИПФЕЙК ВСКРЫТ! Голд открестился от ролика в своём блоге.'
     }
   },
@@ -670,14 +670,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Вернуть обломки за компенсацию',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 8, public: 4, tech: -6 } }],
+      effects: [{ type: 'meter', deltas: { economy: 12, tech: -12 } }],
       outcomeTicker: 'Спутник упаковали в ящики и обменяли на скидку по спутниковой связи.'
     },
     right: {
       label: 'Увезти в бункер на разбор!',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 12, security: 4, economy: -8 } }],
+      effects: [{ type: 'meter', deltas: { tech: 6, economy: -6, security: -4 } }],
       outcomeTicker: 'Инженеры пищат от восторга: внутри нашёлся свежий квантовый блок.'
     }
   },
@@ -694,14 +694,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Наглухо перекрыть границу',
       tone: 'hawk',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { security: 10, public: 4, economy: -10 } }],
+      effects: [{ type: 'meter', deltas: { security: 8, economy: -8, public: -4 } }],
       outcomeTicker: 'КПП закрыты, на полках аптечек раскупили весь имбирь.'
     },
     right: {
       label: 'Отправить медиков и аудит',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 8, tech: 6, security: -6 } }],
+      effects: [{ type: 'meter', deltas: { public: 10, tech: 4, security: -8 } }],
       outcomeTicker: 'Наши вирусологи взяли пробы — мир аплодирует прозрачности.'
     }
   },
@@ -718,14 +718,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Выдать обратно ради спокойствия',
       tone: 'diplomatic',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 6, economy: -4, public: -4 } }],
+      effects: [{ type: 'meter', deltas: { security: 8, tech: -10, economy: -4 } }],
       outcomeTicker: 'Бизнесмена отправили обратно, а флешка загадочно исчезла.'
     },
     right: {
       label: 'Дать паспорт и взять флешку!',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 10, tech: 6, security: -8 } }],
+      effects: [{ type: 'meter', deltas: { economy: 12, public: -6, security: -8 } }],
       outcomeTicker: 'У нас новый резидент и самый опасный архив этого десятилетия.'
     }
   },
@@ -742,14 +742,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Откатить прошивку и разогнать',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: 4, tech: -10 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: 8, tech: -12 } }],
       outcomeTicker: 'После жёсткого патча роботы снова возят пиццу, но скрипят обиженно.'
     },
     right: {
       label: 'Дать льготную розетку и пиар',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 8, tech: 8, economy: -8 } }],
+      effects: [{ type: 'meter', deltas: { public: 8, tech: 4, economy: -8 } }],
       outcomeTicker: 'Горожане фоткаются с «профсоюзом колёсиков», акции Икса растут.'
     }
   },
@@ -769,7 +769,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_peace_treaty' },
-        { type: 'meter', deltas: { public: 8, economy: 6, security: -6 } }
+        { type: 'meter', deltas: { public: 6, economy: 10, security: -10 } }
       ],
       outcomeTicker: 'Флоты отошли от буйков, фрахт в проливе подешевел вдвое.'
     },
@@ -779,7 +779,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       emotion: 'smug',
       effects: [
         { type: 'addModifier', modifierId: 'mod_defense_pact' },
-        { type: 'meter', deltas: { security: 10, economy: -8 } }
+        { type: 'meter', deltas: { security: 8, economy: -8 } }
       ],
       outcomeTicker: 'В проливе теперь дежурят объединённые эскадры. Соседи нахмурились.'
     }
@@ -797,14 +797,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Срочный ремонт из резервов',
       tone: 'diplomatic',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: -10, public: 8, security: 4 } }],
+      effects: [{ type: 'meter', deltas: { economy: -8, public: 6 } }],
       outcomeTicker: 'Сварщики работали в три смены — батареи в домах не остыли.'
     },
     right: {
       label: 'Заморозить экспорт на месяц',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: -8, public: -4 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: -6, public: -4 } }],
       outcomeTicker: 'Внутри страны тепло, но европейские биржи бьются в истерике.'
     }
   },
@@ -821,14 +821,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Перейти на кнопочный телефон',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 10, tech: -8, public: 4 } }],
+      effects: [{ type: 'meter', deltas: { security: 8, tech: -12, public: 4 } }],
       outcomeTicker: 'Новый стиль лидера: раскладушка и змейка вместо мессенджеров.'
     },
     right: {
       label: 'Засунуть в вирус дезинформацию',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 10, security: 4, economy: -6 } }],
+      effects: [{ type: 'meter', deltas: { tech: 4, security: -6 } }],
       outcomeTicker: 'Теперь хакеры ежедневно читают ваши фальшивые планы про Марс.'
     }
   },
@@ -845,14 +845,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Засекретить и держать элиту',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { security: 10, public: -10, economy: 4 } }],
+      effects: [{ type: 'meter', deltas: { security: 8, public: -10, economy: 6 } }],
       outcomeTicker: 'Спутниковые фото ушли в сейф — и стали лучшим рычагом давления.'
     },
     right: {
       label: 'Выложить карту всех особняков',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 12, tech: 4, security: -10 } }],
+      effects: [{ type: 'meter', deltas: { public: 10, security: -12 } }],
       outcomeTicker: 'Сайт упал от наплыва зрителей, а половина министров «уехала в отпуск».'
     }
   },
@@ -869,14 +869,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Отказать и спорить публично',
       tone: 'diplomatic',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { public: 8, economy: -8, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { public: 8, economy: -4, security: -8 } }],
       outcomeTicker: 'Юристы устроили шестичасовое шоу. Зато совесть кристальна.'
     },
     right: {
       label: 'Тихо занести в «фонд мира»',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: -10, public: -6 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: -8, public: -6 } }],
       outcomeTicker: 'Вердикт внезапно перенесли «на доработку» до следующего десятилетия.'
     }
   },
@@ -893,14 +893,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Не платить — поднять бэкапы',
       tone: 'hawk',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 8, tech: 6, economy: -10 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: -8, public: -4 } }],
       outcomeTicker: 'Три дня налоговая жила на бумажках, но вымогатели остались с носом.'
     },
     right: {
       label: 'Заплатить втихую и выследить',
       tone: 'cynical',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: -6, tech: 4, security: -6, public: 4 } }],
+      effects: [{ type: 'meter', deltas: { economy: -4, tech: 4, security: -6, public: 4 } }],
       outcomeTicker: 'База ожила за час, а адрес кошелька уже передали охотникам.'
     }
   },
@@ -917,14 +917,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Вернуть мешок нетронутым',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 4, economy: 6, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { public: 4, economy: 6, security: -8 } }],
       outcomeTicker: 'Вежливый жест оценили, но тарифы всё равно ударили внезапно.'
     },
     right: {
       label: 'Аккуратно вскрыть паром!',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 10, security: 6, public: -8 } }],
+      effects: [{ type: 'meter', deltas: { economy: 12, public: -10, security: -4 } }],
       outcomeTicker: 'Таможня успела перестроить потоки за неделю до чужого указа.'
     }
   },
@@ -942,7 +942,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Отменить — слишком грязно',
       tone: 'diplomatic',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { public: 8, economy: 4, security: -6 } }],
+      effects: [{ type: 'meter', deltas: { public: 6, economy: 8, security: -8 } }],
       outcomeTicker: 'Генерал пожал плечами и сжёг папку. Обошлись без спектакля.'
     },
     right: {
@@ -950,7 +950,7 @@ export const SECRET_OPS_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 12, public: 6, economy: -10 } },
+        { type: 'meter', deltas: { security: 10, public: 4, economy: -10, tech: -6 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Военный бюджет прошёл за 10 секунд, но расследователи уже роют.'
@@ -969,14 +969,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Выкупить тихо через посредника',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { tech: 8, economy: -10, security: -4 } }],
+      effects: [{ type: 'meter', deltas: { tech: 4, economy: -8, security: -6 } }],
       outcomeTicker: 'Инженер вернулся к ужину с новым чемоданом — и без желания летать.'
     },
     right: {
       label: 'Поднять спецназ на перехват!',
       tone: 'hawk',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { security: 10, tech: 6, public: -6 } }],
+      effects: [{ type: 'meter', deltas: { security: 8, tech: 4, public: -8, economy: -4 } }],
       outcomeTicker: 'Фургон догнали у самого порта. Зрелище было круче боевика.'
     }
   },
@@ -993,14 +993,14 @@ export const SECRET_OPS_CARDS: Card[] = [
       label: 'Сжечь архив под шашлыки',
       tone: 'cynical',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: 4, public: -8 } }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: 8, public: -10 } }],
       outcomeTicker: 'Вся верхушка благодарно выдохнула и забыла про обиды на месяц.'
     },
     right: {
       label: 'Оцифровать и сделать сериал!',
       tone: 'populist',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: 12, tech: 4, security: -10 } }],
+      effects: [{ type: 'meter', deltas: { public: 10, tech: 4, security: -12 } }],
       outcomeTicker: 'Хит сезона! Весь офис спорит, кто хуже танцевал в 1994-м.'
     }
   }

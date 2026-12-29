@@ -26,7 +26,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: 4, public: -9 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, security: 4, public: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_gov_budget_stance', value: 'hardline' },
         {
           type: 'newsTicker',
@@ -40,7 +40,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: -9, security: 2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 9, economy: -12, security: 4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_gov_budget_stance', value: 'advance' },
         {
           type: 'newsTicker',
@@ -68,7 +68,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 7, economy: 4, public: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 5, economy: 4, public: -10 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_ministries_location', value: 'capital' },
         {
           type: 'newsTicker',
@@ -82,7 +82,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 4, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 10, tech: 4, economy: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_ministries_location', value: 'regions' },
         {
           type: 'newsTicker',
@@ -112,7 +112,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       showEchoHint: true,
       nextCardId: 'card_dom_north_audit',
       effects: [
-        { type: 'meter', deltas: { security: 6, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 5, public: -6 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_path', value: 'audit' },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 1 }
       ],
@@ -124,7 +124,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: -10, public: 5, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -11, public: 5, security: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_path', value: 'bribe' },
         {
           type: 'scheduleEvent',
@@ -160,7 +160,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 10, security: 6, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, security: 4, public: -11 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_audit_result', value: 'arrested' },
         {
           type: 'scheduleEvent',
@@ -182,7 +182,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: -6, public: 4, security: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -8, public: 5, security: -7 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_audit_result', value: 'hushed' },
         {
           type: 'scheduleEvent',
@@ -217,7 +217,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: -5, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, economy: -5, security: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_response', value: 'talks' },
         {
           type: 'scheduleEvent',
@@ -239,7 +239,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 9, public: -9, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 7, public: -9, tech: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_response', value: 'blockade' },
         {
           type: 'scheduleEvent',
@@ -273,7 +273,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 11, economy: 8, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 9, economy: 7, security: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_resolved', value: 'federalized' },
         { type: 'addWorldTag', tag: 'north_federation', label: 'СЕВЕРНАЯ ФЕДЕРАЦИЯ' },
         {
@@ -288,7 +288,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 12, economy: 4, public: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 9, economy: 5, public: -13 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_north_resolved', value: 'governor_general' },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 },
         {
@@ -318,7 +318,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: -4, economy: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: -6, economy: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_metro2_fate', value: 'sealed' },
         {
           type: 'scheduleEvent',
@@ -341,7 +341,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       showEchoHint: true,
       nextCardId: 'card_dom_metro2_use',
       effects: [
-        { type: 'meter', deltas: { public: 3, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 5, security: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_metro2_fate', value: 'evaluating' }
       ],
       outcomeTicker: 'Бункер оцепили, пока наверху спорят о его будущем.'
@@ -365,7 +365,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: 5, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: 4, security: -10 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_metro2_fate', value: 'museum' },
         {
           type: 'scheduleEvent',
@@ -387,7 +387,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { tech: 11, economy: -5, security: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 7, economy: -6, security: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_metro2_fate', value: 'datacenter' },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 },
         {
@@ -421,7 +421,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 5, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, tech: 4, security: -12 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_metro2_secret', value: 'leaked' },
         {
           type: 'newsTicker',
@@ -435,7 +435,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: 6, public: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: 4, public: -11 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_sovereign_net' },
         { type: 'setFlag', flag: 'dom_metro2_secret', value: 'secured' },
         {
@@ -465,7 +465,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 7, tech: 6, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, tech: 4, security: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 },
         { type: 'setFlag', flag: 'dom_rail_path', value: 'wei' },
         {
@@ -489,7 +489,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       showEchoHint: true,
       nextCardId: 'card_dom_rail_choice',
       effects: [
-        { type: 'meter', deltas: { security: 3, economy: -3 }, ignoreScaling: true }
+        { type: 'meter', deltas: { security: 4, economy: -5 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Сделку с Востоком отложили — Минфин считает шпалы вручную.'
     }
@@ -512,7 +512,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: -10, public: 6, tech: 5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -11, public: 7, tech: 4 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_rail_path', value: 'domestic' },
         {
           type: 'scheduleEvent',
@@ -534,7 +534,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 6, public: -8, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 6, public: -7, tech: -6 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_rail_path', value: 'frozen' },
         {
           type: 'scheduleEvent',
@@ -567,7 +567,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 11, public: 7, security: -5 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, public: 7, security: -10 }, ignoreScaling: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor' },
         {
           type: 'newsTicker',
@@ -581,7 +581,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 9, security: 6, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 9, security: 4, public: -12 }, ignoreScaling: true },
         {
           type: 'newsTicker',
           headline: 'Билет на экспресс стоит как крыло самолёта, зато казна довольна.',
@@ -606,7 +606,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 7, security: 5, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 7, security: 4, economy: -10 }, ignoreScaling: true },
         {
           type: 'newsTicker',
           headline: 'Бывших подрядчиков трассы отправили чинить её лопатами.',
@@ -619,7 +619,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 6, economy: -4, tech: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, economy: -5, tech: -5 }, ignoreScaling: true },
         {
           type: 'newsTicker',
           headline: 'Самая дорогая велодорожка планеты попала в книгу рекордов!',
@@ -647,7 +647,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'approve',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: -11, tech: 9, public: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -13, tech: 7, public: 5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_fusion_path', value: 'launch' },
         {
           type: 'scheduleEvent',
@@ -670,7 +670,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       showEchoHint: true,
       nextCardId: 'card_dom_fusion_deal',
       effects: [
-        { type: 'meter', deltas: { economy: 3, tech: -3 }, ignoreScaling: true }
+        { type: 'meter', deltas: { economy: 4, tech: -6 }, ignoreScaling: true }
       ],
       outcomeTicker: 'В институте застыли в ожидании: продадут ли их разработки.'
     }
@@ -693,7 +693,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 12, tech: -7, public: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 10, tech: -9, public: -5 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_fusion_path', value: 'sold' },
         {
           type: 'scheduleEvent',
@@ -715,7 +715,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       emotion: 'shock',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, tech: 4, economy: -9 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'dom_fusion_path', value: 'evacuated' },
         {
           type: 'scheduleEvent',
@@ -749,7 +749,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 11, economy: 6, tech: -3 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 9, economy: 5, tech: -7 }, ignoreScaling: true },
         { type: 'addWorldTag', tag: 'fusion_power', label: 'ЭРА ТЕРМОЯДА' },
         {
           type: 'newsTicker',
@@ -763,7 +763,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 11, economy: 9, public: -7 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: 7, public: -11 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 },
         {
           type: 'newsTicker',
@@ -788,13 +788,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Отменить дорожный сбор сразу',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 9, economy: -8, security: -3 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, economy: -10, security: -4 } }]
     },
     right: {
       label: 'Ввести штраф за простой фур',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { economy: 7, security: 6, public: -10 } }]
+      effects: [{ type: 'meter', deltas: { economy: 6, security: 5, public: -12 } }]
     }
   },
   {
@@ -810,13 +810,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Продать излишки за границу',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 11, public: -7 } }]
+      effects: [{ type: 'meter', deltas: { economy: 9, public: -8 } }]
     },
     right: {
       label: 'Оставить зерно внутри страны',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 9, security: 4, economy: -7 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, security: 4, economy: -10 } }]
     }
   },
   {
@@ -833,7 +833,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 9, economy: 6, security: -8 } },
+        { type: 'meter', deltas: { public: 8, economy: 5, security: -11 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 }
       ]
     },
@@ -841,7 +841,7 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Заменить подрядчика без шума',
       tone: 'cynical',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: -6, public: -5 } }]
+      effects: [{ type: 'meter', deltas: { security: 6, economy: -6, public: -6 } }]
     }
   },
   {
@@ -857,13 +857,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Срочно поднять весь резерв МЧС',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 10, economy: -9, security: 4 } }]
+      effects: [{ type: 'meter', deltas: { public: 10, economy: -11, security: 4 } }]
     },
     right: {
       label: 'Не тушить — дорого для казны',
       tone: 'cynical',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { economy: 7, public: -11, tech: -3 } }]
+      effects: [{ type: 'meter', deltas: { economy: 6, public: -12, tech: -5 } }]
     }
   },
   {
@@ -879,13 +879,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Урезать шоу и смету вдвое',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 8, public: -6 } }]
+      effects: [{ type: 'meter', deltas: { economy: 7, public: -6 } }]
     },
     right: {
       label: 'Строить с размахом и фейерверками',
       tone: 'populist',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: 10, tech: 4, economy: -10 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, tech: 4, economy: -12 } }]
     }
   },
   {
@@ -901,13 +901,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Пусть ездят только врачи',
       tone: 'populist',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 8, economy: -6, tech: -5 } }]
+      effects: [{ type: 'meter', deltas: { public: 7, economy: -6, tech: -8 } }]
     },
     right: {
       label: 'Запустить робо-бригады в серию',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 10, economy: 6, public: -7 } }]
+      effects: [{ type: 'meter', deltas: { tech: 7, economy: 5, public: -9 } }]
     }
   },
   {
@@ -923,13 +923,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Отдать жилу в разработку',
       tone: 'cynical',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { economy: 11, security: 3, public: -7 } }]
+      effects: [{ type: 'meter', deltas: { economy: 9, security: 4, public: -9 } }]
     },
     right: {
       label: 'Закрыть тайгу под заповедник',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 9, economy: -7 } }]
+      effects: [{ type: 'meter', deltas: { public: 8, economy: -7 } }]
     }
   },
   {
@@ -945,13 +945,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Ввести разовый сбор с богатых',
       tone: 'hawk',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 10, public: 6, tech: -5 } }]
+      effects: [{ type: 'meter', deltas: { economy: 8, public: 5, tech: -8 } }]
     },
     right: {
       label: 'Обещать неприкосновенность',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 6, tech: 5, public: -8 } }]
+      effects: [{ type: 'meter', deltas: { economy: 5, tech: 4, public: -9 } }]
     }
   },
   {
@@ -967,13 +967,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Поставить бронзового маршала',
       tone: 'hawk',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 8, public: -6 } }]
+      effects: [{ type: 'meter', deltas: { security: 6, public: -7 } }]
     },
     right: {
       label: 'Утвердить памятник мем-коту',
       tone: 'populist',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: 10, security: -6, economy: 4 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, security: -8, economy: 4 } }]
     }
   },
   {
@@ -989,13 +989,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Отменить торги и всё вернуть',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { public: 9, security: 5, economy: -9 } }]
+      effects: [{ type: 'meter', deltas: { public: 8, security: 4, economy: -11 } }]
     },
     right: {
       label: 'Продать с двойной наценкой',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 12, public: -8, security: -4 } }]
+      effects: [{ type: 'meter', deltas: { economy: 9, public: -8, security: -6 } }]
     }
   },
   {
@@ -1011,13 +1011,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Зарезать закон до чтения',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 9, economy: -6 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, economy: -7 } }]
     },
     right: {
       label: 'Обложить стриминги налогом',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 9, public: -8, tech: -3 } }]
+      effects: [{ type: 'meter', deltas: { economy: 8, public: -8, tech: -5 } }]
     }
   },
   {
@@ -1033,13 +1033,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Заблокировать сайт расследований',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 8, tech: -6, public: -8 } }]
+      effects: [{ type: 'meter', deltas: { security: 6, tech: -9, public: -8 } }]
     },
     right: {
       label: 'Открыть данные и устроить чистку',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 9, tech: 6, security: -6 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, tech: 4, security: -9 } }]
     }
   },
   {
@@ -1055,13 +1055,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Обязать сервисы доплатить людям',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 10, economy: -5, tech: -4 } }]
+      effects: [{ type: 'meter', deltas: { public: 9, economy: -6, tech: -7 } }]
     },
     right: {
       label: 'Ставка на дроны-доставщики',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 9, economy: 5, public: -8 } }]
+      effects: [{ type: 'meter', deltas: { tech: 6, economy: 4, public: -9 } }]
     }
   },
   {
@@ -1077,13 +1077,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Нельзя торговать креслом',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 7, economy: -5 } }]
+      effects: [{ type: 'meter', deltas: { security: 5, economy: -6 } }]
     },
     right: {
       label: 'Крутим барабан в прямом эфире!',
       tone: 'populist',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 10, public: 7, security: -9 } }]
+      effects: [{ type: 'meter', deltas: { economy: 8, public: 6, security: -12 } }]
     }
   },
   {
@@ -1099,13 +1099,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Сохранить режим секретности',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 9, economy: -6, tech: -5 } }]
+      effects: [{ type: 'meter', deltas: { security: 7, economy: -6, tech: -8 } }]
     },
     right: {
       label: 'Открыть город для венчура',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 10, economy: 7, security: -7 } }]
+      effects: [{ type: 'meter', deltas: { tech: 7, economy: 6, security: -10 } }]
     }
   },
   {
@@ -1121,14 +1121,14 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Оставить бумажные учебники',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 6, security: 4, tech: -6 } }]
+      effects: [{ type: 'meter', deltas: { public: 6, security: 4, tech: -10 } }]
     },
     right: {
       label: 'Внедрить ИИ в каждый класс',
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: 4, public: -7 } },
+        { type: 'meter', deltas: { tech: 7, economy: 4, public: -9 } },
         { type: 'addModifier', modifierId: 'mod_ai_ministries' }
       ]
     }
@@ -1146,13 +1146,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Ремонтировать старые кварталы',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 9, economy: -9 } }]
+      effects: [{ type: 'meter', deltas: { public: 8, economy: -8 } }]
     },
     right: {
       label: 'Расселить в модули за городом',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 8, tech: 4, public: -8 } }]
+      effects: [{ type: 'meter', deltas: { economy: 7, tech: 4, public: -9 } }]
     }
   },
   {
@@ -1168,13 +1168,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Экстренный импорт любой ценой',
       tone: 'populist',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { public: 10, economy: -10 } }]
+      effects: [{ type: 'meter', deltas: { public: 10, economy: -11 } }]
     },
     right: {
       label: 'Свои заводы — но через квартал',
       tone: 'tech',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { tech: 8, economy: 4, public: -9 } }]
+      effects: [{ type: 'meter', deltas: { tech: 6, economy: 5, public: -11 } }]
     }
   },
   {
@@ -1190,13 +1190,13 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Устроить показательный рейд',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { economy: 10, security: 6, public: -9 } }]
+      effects: [{ type: 'meter', deltas: { economy: 8, security: 4, public: -10 } }]
     },
     right: {
       label: 'Амнистия за честную ставку 5%',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 7, economy: 6, security: -5 } }]
+      effects: [{ type: 'meter', deltas: { public: 6, economy: 5, security: -8 } }]
     }
   },
   {
@@ -1212,14 +1212,14 @@ export const DOMESTIC_STORY_CARDS: Card[] = [
       label: 'Отменить и вернуть полосы авто',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 6, security: 4, public: -5 } }]
+      effects: [{ type: 'meter', deltas: { economy: 5, security: 4, public: -6 } }]
     },
     right: {
       label: 'Закрыть центр на три дня!',
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 4, economy: -7 } },
+        { type: 'meter', deltas: { public: 8, tech: 4, economy: -9 } },
         { type: 'addModifier', modifierId: 'mod_green_tax' }
       ]
     }

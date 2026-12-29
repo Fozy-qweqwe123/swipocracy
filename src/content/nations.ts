@@ -62,7 +62,7 @@ export const NATIONS: NationConfig[] = [
     doctrineDescription: 'Каждые 3 мес. +2 Казны; торговые потери Народа снижены.',
     selectionBuffModifierId: 'mod_state_steppe',
     startingTrumpId: 'trump_state_caravan',
-    startingMeters: { public: 50, economy: 65, security: 45, tech: 40 },
+    startingMeters: { public: 50, economy: 60, security: 45, tech: 45 },
     initialDiplomacy: {
       nation_mediana: 1,
       nation_portonord: 0,
@@ -90,7 +90,7 @@ export const NATIONS: NationConfig[] = [
     doctrineDescription: 'Иммунитет к Туману Медиа; ×2 бонус за раскрытые дипфейки.',
     selectionBuffModifierId: 'mod_state_portonord',
     startingTrumpId: 'trump_state_embargo',
-    startingMeters: { public: 55, economy: 60, security: 40, tech: 45 },
+    startingMeters: { public: 55, economy: 55, security: 42, tech: 48 },
     initialDiplomacy: {
       nation_mediana: 0,
       nation_steppe: 0,
@@ -118,7 +118,7 @@ export const NATIONS: NationConfig[] = [
     doctrineDescription: 'Потери в войнах и кризисах −25%; силовой порог Выборов 55.',
     selectionBuffModifierId: 'mod_state_mountain',
     startingTrumpId: 'trump_state_bastion',
-    startingMeters: { public: 45, economy: 40, security: 70, tech: 45 },
+    startingMeters: { public: 48, economy: 44, security: 62, tech: 46 },
     initialDiplomacy: {
       nation_mediana: 1,
       nation_steppe: 1,
@@ -146,7 +146,7 @@ export const NATIONS: NationConfig[] = [
     doctrineDescription: 'Указы действуют +3 мес.; каждые 4 мес. +2 Техно; +20% к плюсам Техно.',
     selectionBuffModifierId: 'mod_state_dragon',
     startingTrumpId: 'trump_state_megaplan',
-    startingMeters: { public: 40, economy: 60, security: 45, tech: 55 },
+    startingMeters: { public: 44, economy: 56, security: 46, tech: 54 },
     initialDiplomacy: {
       nation_mediana: 1,
       nation_steppe: 2,
@@ -174,7 +174,7 @@ export const NATIONS: NationConfig[] = [
     doctrineDescription: '+25% к плюсам Казны; падения Казны ослаблены на 20%.',
     selectionBuffModifierId: 'mod_state_west',
     startingTrumpId: 'trump_state_sanctions',
-    startingMeters: { public: 45, economy: 65, security: 35, tech: 55 },
+    startingMeters: { public: 48, economy: 60, security: 40, tech: 52 },
     initialDiplomacy: {
       nation_mediana: -1,
       nation_steppe: 0,

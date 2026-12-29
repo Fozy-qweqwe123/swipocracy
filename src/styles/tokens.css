@@ -1,19 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  --bg-deep: #141218;
-  --bg-surface: #1d1a24;
-  --bg-elevated: #262230;
-  --border-subtle: rgba(230, 184, 92, 0.18);
-  --border-strong: rgba(230, 184, 92, 0.42);
-  --text-main: #f6f2ea;
-  --text-muted: #a39bae;
-  --gold: #e6b85c;
-  --meter-public: #3ec98a;
-  --meter-economy: #e6b85c;
-  --meter-security: #e5536a;
-  --meter-tech: #4bbfe0;
-  --danger: #ff4757;
+  /* «Сукно и Пергамент» — Diplomatic Baize & Archival Parchment */
+  --baize-light: #1B4D3A;
+  --baize-mid: #143B2D;
+  --baize-deep: #0D251C;
+
+  --parchment-top: #FBF4E5;
+  --parchment-bot: #EFE2C6;
+  --parchment-edge: #D7C29B;
+
+  --walnut-top: #3C2618;
+  --walnut-bot: #24160D;
+
+  --brass: #B58B42;
+  --brass-bright: #E2BE6F;
+  --brass-deep: #7B5A20;
+
+  --ink-main: #241911;
+  --ink-muted: #5E4B39;
+  --ink-ivory: #F8F0DF;
+
+  --wax: #9E2A2B;
+  --wax-bright: #C43B3C;
+
+  --meter-public: #1E8A58;
+  --meter-economy: #C68B1B;
+  --meter-security: #B02A34;
+  --meter-tech: #1E6FA8;
+  --danger: #B02A34;
+
+  /* Совместимость со старыми токенами */
+  --bg-deep: #102b20;
+  --bg-surface: #fbf4e5;
+  --bg-elevated: #efe2c6;
+  --border-subtle: rgba(168, 124, 45, 0.32);
+  --border-strong: rgba(168, 124, 45, 0.62);
+  --text-main: #241911;
+  --text-muted: #5e4b39;
+  --gold: #b58b42;
 }
 
 * {
@@ -29,7 +54,7 @@ body,
   margin: 0;
   padding: 0;
   background-color: var(--bg-deep);
-  color: var(--text-main);
+  color: var(--ink-ivory);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overscroll-behavior: none;
 }

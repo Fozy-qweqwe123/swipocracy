@@ -12,12 +12,64 @@ export interface CabinetActionModalProps {
   onExecute: (action: CabinetActionId, targetId?: string) => void;
 }
 
-const STATUS_META: Record<NeighborStatus, { label: string; color: string; bg: string }> = {
-  ally: { label: 'Союзник', color: '#3EC98A', bg: 'rgba(62,201,138,0.16)' },
-  trade: { label: 'Торговля', color: '#4BBFE0', bg: 'rgba(75,191,224,0.16)' },
-  neutral: { label: 'Нейтрал', color: '#A39BAE', bg: 'rgba(163,155,174,0.16)' },
-  tense: { label: 'Напряжённо', color: '#E88D5C', bg: 'rgba(232,141,92,0.18)' },
-  war: { label: 'Война', color: '#E5536A', bg: 'rgba(229,83,106,0.2)' }
+const BAIZE_SHELL_STYLE = {
+  background:
+    'radial-gradient(ellipse at 50% 0%, rgba(35, 97, 74, 0.55) 0%, rgba(16, 51, 39, 0) 60%), linear-gradient(180deg, #174534 0%, #113528 52%, #0D271E 100%)'
+} as const;
+
+const WALNUT_HEADER_STYLE = {
+  background: 'linear-gradient(180deg, #4A301F 0%, #301E13 100%)',
+  borderBottom: '1.5px solid #B58B42',
+  boxShadow: 'inset 0 1px 0 rgba(242, 211, 140, 0.25), 0 4px 14px rgba(0, 0, 0, 0.35)'
+} as const;
+
+const PARCHMENT_DECREE_STYLE = {
+  background: 'linear-gradient(180deg, #FBF4E5 0%, #EFE2C6 100%)',
+  border: '1px solid #B58B42',
+  boxShadow:
+    'inset 0 1px 0 rgba(255, 250, 238, 0.9), 0 6px 18px rgba(6, 18, 13, 0.36)'
+} as const;
+
+const DISABLED_BTN_STYLE = {
+  background: '#DFD2B8',
+  border: '1px solid #BEA984',
+  color: '#7A6852'
+} as const;
+
+const STATUS_META: Record<
+  NeighborStatus,
+  { label: string; color: string; bg: string; border: string }
+> = {
+  ally: {
+    label: 'Союзник',
+    color: '#186E48',
+    bg: 'rgba(24, 110, 72, 0.13)',
+    border: 'rgba(24, 110, 72, 0.42)'
+  },
+  trade: {
+    label: 'Торговля',
+    color: '#8E631D',
+    bg: 'rgba(181, 139, 66, 0.15)',
+    border: 'rgba(142, 99, 29, 0.42)'
+  },
+  neutral: {
+    label: 'Нейтрал',
+    color: '#5E4B39',
+    bg: 'rgba(94, 75, 57, 0.11)',
+    border: 'rgba(94, 75, 57, 0.34)'
+  },
+  tense: {
+    label: 'Напряжённо',
+    color: '#A44F1E',
+    bg: 'rgba(194, 98, 39, 0.14)',
+    border: 'rgba(164, 79, 30, 0.42)'
+  },
+  war: {
+    label: 'Война',
+    color: '#9E2A2B',
+    bg: 'rgba(158, 42, 43, 0.14)',
+    border: 'rgba(158, 42, 43, 0.48)'
+  }
 };
 
 function formatLoyalty(val: number): string {
@@ -69,52 +121,98 @@ export function CabinetActionModal({
   );
 
   return (
-    <div className="modal-enter absolute inset-0 z-50 bg-[#141218]/96 backdrop-blur-md flex flex-col p-4 overflow-hidden">
-      {/* Шапка */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#F6F2EA]/10 shrink-0">
+    <div
+      className="modal-enter baize-felt absolute inset-0 z-50 flex flex-col overflow-hidden"
+      style={BAIZE_SHELL_STYLE}
+    >
+      {/* Шапка: полированный орех, латунь и печать готовности */}
+      <div
+        className="flex items-center justify-between px-3.5 py-2.5 shrink-0 gap-2"
+        style={WALNUT_HEADER_STYLE}
+      >
         <div className="min-w-0">
-          <h2 className="font-serif-title text-xl font-bold text-[#F6F2EA] leading-tight truncate">
+          <h2 className="font-serif-title text-[18px] font-bold text-[#FBF4E5] leading-tight truncate tracking-wide">
             Совет при правителе
           </h2>
           <div className="flex items-center gap-1.5 mt-1">
             <span
-              className="inline-block w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: isOnCooldown ? '#E88D5C' : '#3EC98A' }}
-            />
-            <span
-              className="font-ui text-[10.5px] font-semibold tracking-wide"
-              style={{ color: isOnCooldown ? '#E88D5C' : '#3EC98A' }}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-ui text-[9.5px] font-bold tracking-wide whitespace-nowrap"
+              style={
+                isOnCooldown
+                  ? {
+                      color: '#FBE5C8',
+                      backgroundColor: 'rgba(158, 42, 43, 0.45)',
+                      border: '1px solid #D97A6C'
+                    }
+                  : {
+                      color: '#E8FAEF',
+                      backgroundColor: 'rgba(24, 110, 72, 0.55)',
+                      border: '1px solid #5AD49B'
+                    }
+              }
             >
+              <span
+                className="inline-block w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: isOnCooldown ? '#F5A694' : '#6CE6AE' }}
+              />
               {isOnCooldown
                 ? `Перезарядка: ${gameState.cabinetActionCooldown} мес.`
                 : 'Готово к приказу'}
             </span>
           </div>
         </div>
+
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1.5 rounded-full bg-[#262230] border border-[#F6F2EA]/12 font-ui text-xs font-semibold text-[#F6F2EA] cursor-pointer shrink-0 hover:brightness-110"
+          className="px-3 py-1.5 rounded-full font-ui text-[11px] font-bold text-[#FBF4E5] cursor-pointer hover:brightness-110 active:scale-95 transition-all shrink-0"
+          style={{
+            background: 'linear-gradient(180deg, #5C3D28 0%, #3A2416 100%)',
+            border: '1px solid #C99D4A',
+            boxShadow: 'inset 0 1px 0 rgba(242, 211, 140, 0.3), 0 2px 6px rgba(0, 0, 0, 0.35)'
+          }}
         >
           Закрыть
         </button>
       </div>
 
-      {/* Список 4 действий */}
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar mt-3 space-y-2.5 pb-1">
+      {/* 4 тисненых пергаментных указа */}
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 py-2.5 space-y-2.5">
         {/* 1. Вызвать на ковёр */}
-        <section className="reigns-panel p-3 space-y-2.5">
+        <section
+          className="parchment-panel rounded-2xl p-3 space-y-2.5"
+          style={PARCHMENT_DECREE_STYLE}
+        >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
-                Вызвать на ковёр
-              </h3>
-              <p className="font-ui text-[10px] font-semibold text-[#E6B85C] mt-0.5">
-                +2 к лояльности · −6 Казны
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="font-serif-title text-[16px] font-bold text-[#241911] leading-snug">
+                  Вызвать на ковёр
+                </h3>
+                <span
+                  className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none"
+                  style={{
+                    color: '#8E631D',
+                    backgroundColor: 'rgba(181, 139, 66, 0.16)',
+                    border: '1px solid rgba(142, 99, 29, 0.4)'
+                  }}
+                >
+                  Кадры
+                </span>
+              </div>
+              <p className="font-ui text-[10px] font-semibold text-[#5E4B39] mt-0.5">
+                <span className="text-[#186E48] font-bold">+2 лояльность</span> ·{' '}
+                <span className="text-[#8E631D] font-bold">−6 Казны</span>
               </p>
             </div>
-            <span className="w-7 h-7 rounded-full bg-[#E6B85C]/15 border border-[#E6B85C]/35 flex items-center justify-center shrink-0">
-              <SmallPixelIcon name="star" color="#E6B85C" size={13} />
+            <span
+              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: 'linear-gradient(135deg, #F5E2B3 0%, #DFBE74 100%)',
+                border: '1px solid #8E631D'
+              }}
+            >
+              <SmallPixelIcon name="star" color="#5C3D12" size={13} />
             </span>
           </div>
 
@@ -128,19 +226,34 @@ export function CabinetActionModal({
             {advisors.map((advisor) => {
               const loy = gameState.loyalty[advisor.id] ?? 0;
               const isSelected = advisor.id === activeAdvisorId;
-              const loyColor = loy > 0 ? '#3EC98A' : loy < 0 ? '#E5536A' : '#A39BAE';
+              const loyColor = loy > 0 ? '#186E48' : loy < 0 ? '#9E2A2B' : '#5E4B39';
               return (
                 <button
                   key={advisor.id}
                   type="button"
                   onClick={() => setSelectedAdvisorId(advisor.id)}
-                  className={`shrink-0 w-[72px] flex flex-col items-center p-1.5 rounded-xl border transition-all cursor-pointer ${
+                  className="shrink-0 w-[72px] flex flex-col items-center p-1.5 rounded-xl transition-all cursor-pointer"
+                  style={
                     isSelected
-                      ? 'bg-[#2A2436] border-[#E6B85C] shadow-[0_0_0_1px_rgba(230,184,92,0.35)]'
-                      : 'bg-[#17141F] border-[#F6F2EA]/10 hover:border-[#F6F2EA]/25'
-                  }`}
+                      ? {
+                          background: 'linear-gradient(180deg, #F7E8C3 0%, #EAD29A 100%)',
+                          border: '1.5px solid #8E631D',
+                          boxShadow:
+                            '0 0 0 1px rgba(142, 99, 29, 0.25), 0 3px 8px rgba(36, 25, 17, 0.16)'
+                        }
+                      : {
+                          background: 'rgba(255, 250, 238, 0.65)',
+                          border: '1px solid rgba(181, 139, 66, 0.45)'
+                        }
+                  }
                 >
-                  <div className="w-10 h-10 rounded-full overflow-hidden border border-[#F6F2EA]/15 shrink-0">
+                  <div
+                    className="w-10 h-10 rounded-full overflow-hidden shrink-0"
+                    style={{
+                      border: isSelected ? '2px solid #8E631D' : '1.5px solid #B58B42',
+                      boxShadow: 'inset 0 0 0 1px rgba(251, 244, 229, 0.6)'
+                    }}
+                  >
                     <PortraitView
                       src={advisor.portraitUrl}
                       alt={advisor.shortName}
@@ -148,7 +261,7 @@ export function CabinetActionModal({
                       accentHex={advisor.accentHex}
                     />
                   </div>
-                  <span className="font-ui text-[9.5px] font-semibold text-[#F6F2EA] mt-1 truncate w-full text-center">
+                  <span className="font-ui text-[9.5px] font-bold text-[#241911] mt-1 truncate w-full text-center">
                     {advisor.shortName}
                   </span>
                   <span
@@ -166,39 +279,73 @@ export function CabinetActionModal({
             type="button"
             disabled={isOnCooldown || !activeAdvisorId}
             onClick={() => onExecute('summon_advisor', activeAdvisorId)}
-            className={`reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer ${
+            className="reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer"
+            style={
               isOnCooldown || !activeAdvisorId
-                ? 'bg-[#24202E] text-[#A39BAE] border border-[#F6F2EA]/10'
-                : 'gold-shimmer text-[#141218]'
-            }`}
+                ? DISABLED_BTN_STYLE
+                : {
+                    background: 'linear-gradient(180deg, #E3B860 0%, #BD8A32 100%)',
+                    border: '1px solid #8E631D',
+                    color: '#241911',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 247, 220, 0.6), 0 4px 10px rgba(36, 25, 17, 0.22)'
+                  }
+            }
           >
             Вызвать на ковёр
           </button>
         </section>
 
         {/* 2. Делегация к соседу */}
-        <section className="reigns-panel p-3 space-y-2.5">
+        <section
+          className="parchment-panel rounded-2xl p-3 space-y-2.5"
+          style={PARCHMENT_DECREE_STYLE}
+        >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
+                <h3 className="font-serif-title text-[16px] font-bold text-[#241911] leading-snug">
                   Делегация к соседу
                 </h3>
-                {hasPeacemaker && (
-                  <span className="px-1.5 py-0.5 rounded-full font-ui text-[8.5px] font-bold uppercase leading-none text-[#3EC98A] bg-[#3EC98A]/16 border border-[#3EC98A]/45">
+                {hasPeacemaker ? (
+                  <span
+                    className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none"
+                    style={{
+                      color: '#186E48',
+                      backgroundColor: 'rgba(24, 110, 72, 0.14)',
+                      border: '1px solid rgba(24, 110, 72, 0.45)'
+                    }}
+                  >
                     Миротворец
+                  </span>
+                ) : (
+                  <span
+                    className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none"
+                    style={{
+                      color: '#1D5F8F',
+                      backgroundColor: 'rgba(29, 95, 143, 0.12)',
+                      border: '1px solid rgba(29, 95, 143, 0.38)'
+                    }}
+                  >
+                    Дипломатия
                   </span>
                 )}
               </div>
-              <p className="font-ui text-[10px] font-semibold text-[#4BBFE0] mt-0.5">
-                {isSelectedNeighborAtWar ? '−20% усталости тыла · ' : ''}
-                {hasPeacemaker
-                  ? '+1 к отношениям · −3 Казны · +6 к Народу'
-                  : '+1 к отношениям · −5 Казны · +4 к Народу'}
+              <p className="font-ui text-[10px] font-semibold text-[#5E4B39] mt-0.5">
+                {isSelectedNeighborAtWar && (
+                  <span className="text-[#9E2A2B] font-bold">−20% усталости тыла · </span>
+                )}
+                <span className="text-[#1D5F8F] font-bold">+1 отношения</span> ·{' '}
+                <span>{hasPeacemaker ? '−3 Казны · +6 Народа' : '−5 Казны · +4 Народа'}</span>
               </p>
             </div>
-            <span className="w-7 h-7 rounded-full bg-[#4BBFE0]/15 border border-[#4BBFE0]/35 flex items-center justify-center shrink-0">
-              <SmallPixelIcon name="history" color="#4BBFE0" size={13} />
+            <span
+              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: 'linear-gradient(135deg, #DDECF7 0%, #BBD6EA 100%)',
+                border: '1px solid #1D5F8F'
+              }}
+            >
+              <SmallPixelIcon name="history" color="#1D5F8F" size={13} />
             </span>
           </div>
 
@@ -218,21 +365,30 @@ export function CabinetActionModal({
                     key={neighbor.nationId}
                     type="button"
                     onClick={() => setSelectedNeighborId(neighbor.nationId)}
-                    className={`shrink-0 px-2.5 py-1.5 rounded-xl border text-left transition-all cursor-pointer min-w-[98px] max-w-[132px] ${
+                    className="shrink-0 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer min-w-[98px] max-w-[132px]"
+                    style={
                       isSelected
-                        ? 'bg-[#2A2436] border-[#E6B85C] shadow-[0_0_0_1px_rgba(230,184,92,0.35)]'
-                        : 'bg-[#17141F] border-[#F6F2EA]/10 hover:border-[#F6F2EA]/25'
-                    }`}
+                        ? {
+                            background: 'linear-gradient(180deg, #E6F0F8 0%, #CEE2F2 100%)',
+                            border: '1.5px solid #1D5F8F',
+                            boxShadow: '0 3px 8px rgba(29, 95, 143, 0.16)'
+                          }
+                        : {
+                            background: 'rgba(255, 250, 238, 0.65)',
+                            border: '1px solid rgba(181, 139, 66, 0.45)'
+                          }
+                    }
                   >
-                    <div className="font-ui text-[10px] font-bold text-[#F6F2EA] truncate">
+                    <div className="font-ui text-[10px] font-bold text-[#241911] truncate">
                       {neighbor.shortName || neighbor.name}
                     </div>
                     <div className="flex items-center justify-between gap-1 mt-1">
                       <span
-                        className="px-1.5 py-0.5 rounded-full font-ui text-[8.5px] font-bold uppercase leading-none truncate"
+                        className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none truncate"
                         style={{
                           color: statusInfo.color,
-                          backgroundColor: statusInfo.bg
+                          backgroundColor: statusInfo.bg,
+                          border: `1px solid ${statusInfo.border}`
                         }}
                       >
                         {statusInfo.label}
@@ -243,7 +399,13 @@ export function CabinetActionModal({
               })}
             </div>
           ) : (
-            <div className="font-body text-[11px] text-[#A39BAE] bg-[#17141F] rounded-xl px-3 py-2 border border-[#F6F2EA]/10">
+            <div
+              className="font-body text-[11px] text-[#5E4B39] rounded-xl px-3 py-2"
+              style={{
+                backgroundColor: 'rgba(255, 250, 238, 0.65)',
+                border: '1px solid rgba(181, 139, 66, 0.4)'
+              }}
+            >
               Нет доступных соседей для переговоров.
             </div>
           )}
@@ -252,38 +414,72 @@ export function CabinetActionModal({
             type="button"
             disabled={isOnCooldown || !activeNeighborId}
             onClick={() => onExecute('diplomatic_envoy', activeNeighborId)}
-            className={`reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer ${
+            className="reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer"
+            style={
               isOnCooldown || !activeNeighborId
-                ? 'bg-[#24202E] text-[#A39BAE] border border-[#F6F2EA]/10'
-                : 'bg-[#4BBFE0] text-[#141218]'
-            }`}
+                ? DISABLED_BTN_STYLE
+                : {
+                    background: 'linear-gradient(180deg, #2778B0 0%, #195580 100%)',
+                    border: '1px solid #144365',
+                    color: '#FBF4E5',
+                    boxShadow: 'inset 0 1px 0 rgba(190, 224, 248, 0.4), 0 4px 10px rgba(25, 85, 128, 0.28)'
+                  }
+            }
           >
             Отправить делегацию
           </button>
         </section>
 
         {/* 3. Внеплановые учения */}
-        <section className="reigns-panel p-3 space-y-2.5">
+        <section
+          className="parchment-panel rounded-2xl p-3 space-y-2.5"
+          style={PARCHMENT_DECREE_STYLE}
+        >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
+                <h3 className="font-serif-title text-[16px] font-bold text-[#241911] leading-snug">
                   Внеплановые учения
                 </h3>
-                {hasHawk && (
-                  <span className="px-1.5 py-0.5 rounded-full font-ui text-[8.5px] font-bold uppercase leading-none text-[#E5536A] bg-[#E5536A]/18 border border-[#E5536A]/45">
+                {hasHawk ? (
+                  <span
+                    className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none"
+                    style={{
+                      color: '#9E2A2B',
+                      backgroundColor: 'rgba(158, 42, 43, 0.14)',
+                      border: '1px solid rgba(158, 42, 43, 0.45)'
+                    }}
+                  >
                     Ястреб
+                  </span>
+                ) : (
+                  <span
+                    className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none"
+                    style={{
+                      color: '#9E2A2B',
+                      backgroundColor: 'rgba(158, 42, 43, 0.12)',
+                      border: '1px solid rgba(158, 42, 43, 0.36)'
+                    }}
+                  >
+                    Армия
                   </span>
                 )}
               </div>
-              <p className="font-ui text-[10px] font-semibold text-[#E5536A] mt-0.5">
-                {hasHawk
-                  ? '+10 к Силе · +1 фронт (в войне) · −6 Казны · −4 Народа'
-                  : '+8 к Силе · +1 фронт (в войне) · −6 Казны · −4 Народа'}
+              <p className="font-ui text-[10px] font-semibold text-[#5E4B39] mt-0.5">
+                <span className="text-[#9E2A2B] font-bold">
+                  {hasHawk ? '+10 к Силе' : '+8 к Силе'}
+                </span>{' '}
+                · +1 фронт (в войне) · −6 Казны · −4 Народа
               </p>
             </div>
-            <span className="w-7 h-7 rounded-full bg-[#E5536A]/15 border border-[#E5536A]/35 flex items-center justify-center shrink-0">
-              <SmallPixelIcon name="bolt" color="#E5536A" size={13} />
+            <span
+              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: 'linear-gradient(135deg, #F5D5D5 0%, #E3B0B1 100%)',
+                border: '1px solid #9E2A2B'
+              }}
+            >
+              <SmallPixelIcon name="bolt" color="#9E2A2B" size={13} />
             </span>
           </div>
 
@@ -291,29 +487,57 @@ export function CabinetActionModal({
             type="button"
             disabled={isOnCooldown}
             onClick={() => onExecute('snap_drills')}
-            className={`reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer ${
+            className="reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer"
+            style={
               isOnCooldown
-                ? 'bg-[#24202E] text-[#A39BAE] border border-[#F6F2EA]/10'
-                : 'bg-[#E5536A] text-[#F6F2EA]'
-            }`}
+                ? DISABLED_BTN_STYLE
+                : {
+                    background: 'linear-gradient(180deg, #B53536 0%, #862021 100%)',
+                    border: '1px solid #6D191A',
+                    color: '#FBF4E5',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 198, 198, 0.35), 0 4px 10px rgba(134, 32, 33, 0.3)'
+                  }
+            }
           >
             Провести учения
           </button>
         </section>
 
         {/* 4. Тайный аудит */}
-        <section className="reigns-panel p-3 space-y-2.5">
+        <section
+          className="parchment-panel rounded-2xl p-3 space-y-2.5"
+          style={PARCHMENT_DECREE_STYLE}
+        >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-serif-title text-[16px] font-bold text-[#F6F2EA] leading-snug">
-                Тайный аудит
-              </h3>
-              <p className="font-ui text-[10px] font-semibold text-[#E88D5C] mt-0.5">
-                снять 1 скандал или −1 к эскалации кризиса · −6 Силы · −4 Казны
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="font-serif-title text-[16px] font-bold text-[#241911] leading-snug">
+                  Тайный аудит
+                </h3>
+                <span
+                  className="px-1.5 py-0.5 rounded-full font-ui text-[8px] font-bold uppercase leading-none"
+                  style={{
+                    color: '#186E48',
+                    backgroundColor: 'rgba(24, 110, 72, 0.13)',
+                    border: '1px solid rgba(24, 110, 72, 0.4)'
+                  }}
+                >
+                  Контроль
+                </span>
+              </div>
+              <p className="font-ui text-[10px] font-semibold text-[#5E4B39] mt-0.5">
+                <span className="text-[#186E48] font-bold">снять 1 скандал</span> или −1 эскалации ·
+                −6 Силы · −4 Казны
               </p>
             </div>
-            <span className="w-7 h-7 rounded-full bg-[#E88D5C]/15 border border-[#E88D5C]/35 flex items-center justify-center shrink-0">
-              <SmallPixelIcon name="target" color="#E88D5C" size={13} />
+            <span
+              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: 'linear-gradient(135deg, #D5EDE1 0%, #B1DAC6 100%)',
+                border: '1px solid #186E48'
+              }}
+            >
+              <SmallPixelIcon name="target" color="#186E48" size={13} />
             </span>
           </div>
 
@@ -321,11 +545,17 @@ export function CabinetActionModal({
             type="button"
             disabled={isOnCooldown}
             onClick={() => onExecute('secret_audit')}
-            className={`reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer ${
+            className="reigns-btn w-full py-2.5 font-ui text-[11px] font-bold tracking-wider uppercase cursor-pointer"
+            style={
               isOnCooldown
-                ? 'bg-[#24202E] text-[#A39BAE] border border-[#F6F2EA]/10'
-                : 'bg-[#E88D5C] text-[#141218]'
-            }`}
+                ? DISABLED_BTN_STYLE
+                : {
+                    background: 'linear-gradient(180deg, #1E7D54 0%, #14583B 100%)',
+                    border: '1px solid #0E412B',
+                    color: '#FBF4E5',
+                    boxShadow: 'inset 0 1px 0 rgba(182, 238, 212, 0.35), 0 4px 10px rgba(20, 88, 59, 0.28)'
+                  }
+            }
           >
             Запустить аудит
           </button>

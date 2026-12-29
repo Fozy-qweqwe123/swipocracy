@@ -68,7 +68,7 @@ export interface MetaShopItem {
   name: string;
   description: string;
   cost: number;
-  kind: 'cosmetic' | 'archive' | 'difficulty';
+  kind: 'cosmetic' | 'archive' | 'difficulty' | 'relic';
   accentHex: string;
 }
 
@@ -104,5 +104,21 @@ export const META_SHOP_ITEMS: MetaShopItem[] = [
     cost: 60,
     kind: 'difficulty',
     accentHex: '#B48CE8'
+  },
+  {
+    id: 'meta_royal_seal',
+    name: 'Сургучная печать',
+    description: 'На старте +1 лояльности двум советникам и +1 ★ к каждому бонусу «Золотого баланса».',
+    cost: 50,
+    kind: 'relic',
+    accentHex: '#9E2A2B'
+  },
+  {
+    id: 'meta_crisis_dossier',
+    name: 'Архивное досье',
+    description: 'Совет при правителе откатывается на 1 мес. быстрее.',
+    cost: 75,
+    kind: 'relic',
+    accentHex: '#1E6FA8'
   }
 ];

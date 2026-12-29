@@ -13,28 +13,28 @@ export const METERS: MeterMeta[] = [
     key: 'public',
     label: 'Народ',
     shortLabel: 'НАР',
-    color: '#3BE08A',
+    color: '#1E8A58',
     description: 'Рейтинг, хайп, соцсети, улица и доверие граждан'
   },
   {
     key: 'economy',
     label: 'Казна',
     shortLabel: 'КАЗ',
-    color: '#F5B82E',
+    color: '#C68B1B',
     description: 'Бюджет, рынок, валюта, акции и корпорации'
   },
   {
     key: 'security',
     label: 'Сила',
     shortLabel: 'СИЛ',
-    color: '#FF4D6A',
+    color: '#B02A34',
     description: 'Армия, спецслужбы, полиция, границы и порядок'
   },
   {
     key: 'tech',
     label: 'Техно',
     shortLabel: 'ТЕХ',
-    color: '#42C5FF',
+    color: '#1E6FA8',
     description: 'ИИ, облака, связь, алгоритмы и дата-центры'
   }
 ];

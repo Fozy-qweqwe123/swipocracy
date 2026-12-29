@@ -362,6 +362,7 @@ interface StoreState {
   runMapAction: (action: MapActionId, targetNationId: string) => boolean;
   runMegaproject: (projectId: MegaprojectId) => boolean;
   buyMetaUnlock: (itemId: string) => boolean;
+  toggleMetaRelic: (itemId: string) => void;
   setDeckBack: (style: DeckBackStyle) => void;
   setRunModifier: (mode: RunModifierMode) => void;
   clearAllySave: () => void;
@@ -830,6 +831,23 @@ export const useGameStore = create<StoreState>()(
         return true;
       },
 
+      toggleMetaRelic: (itemId) => {
+        const { metaState } = get();
+        if (!metaState.unlockedMetaItems?.includes(itemId)) return;
+        soundEngine.unlock();
+        soundEngine.thresholdTick();
+        const equipped = metaState.equippedRelicIds ?? [];
+        const nextEquipped = equipped.includes(itemId)
+          ? equipped.filter((id) => id !== itemId)
+          : [...equipped, itemId];
+        set({
+          metaState: {
+            ...metaState,
+            equippedRelicIds: nextEquipped
+          }
+        });
+      },
+
       setDeckBack: (style) => {
         soundEngine.unlock();
         soundEngine.thresholdTick();
@@ -993,6 +1011,9 @@ export const useGameStore = create<StoreState>()(
           if (!state.metaState.selectedRunModifier) {
             state.metaState.selectedRunModifier = 'normal';
           }
+          if (!state.metaState.equippedRelicIds) {
+            state.metaState.equippedRelicIds = [];
+          }
           if (state.gameState) {
             if (!state.gameState.objectives) state.gameState.objectives = [];
             if (state.gameState.consecutiveComfortTurns === undefined)
@@ -1029,6 +1050,12 @@ export const useGameStore = create<StoreState>()(
             if (!state.gameState.yearlyHighlights) state.gameState.yearlyHighlights = [];
             if (state.gameState.inheritedLegacyFrom === undefined)
               state.gameState.inheritedLegacyFrom = null;
+            if (state.gameState.goldenBalanceStreak === undefined)
+              state.gameState.goldenBalanceStreak = 0;
+            if (state.gameState.goldenBalancePointsEarned === undefined)
+              state.gameState.goldenBalancePointsEarned = 0;
+            if (state.gameState.runScoreBreakdown === undefined)
+              state.gameState.runScoreBreakdown = null;
           }
         }
       }

@@ -9,6 +9,7 @@ import type {
   NeighborPactEvent,
   NeighborStatus
 } from '../../engine/types';
+import { assetUrl } from '../../utils/assetUrl';
 
 export interface WorldMapModalProps {
   open: boolean;
@@ -20,13 +21,124 @@ export interface WorldMapModalProps {
   onBuildMegaproject?: (projectId: MegaprojectId) => void;
 }
 
+const BAIZE_SHELL_STYLE = {
+  background:
+    'radial-gradient(ellipse at 50% 0%, rgba(35, 97, 74, 0.55) 0%, rgba(16, 51, 39, 0) 60%), linear-gradient(180deg, #174534 0%, #113528 52%, #0D271E 100%)'
+} as const;
+
+const WALNUT_HEADER_STYLE = {
+  background: 'linear-gradient(180deg, #4A301F 0%, #301E13 100%)',
+  borderBottom: '1.5px solid #B58B42',
+  boxShadow: 'inset 0 1px 0 rgba(242, 211, 140, 0.25), 0 4px 14px rgba(0, 0, 0, 0.35)'
+} as const;
+
+const PARCHMENT_CARD_STYLE = {
+  background: 'linear-gradient(180deg, #FBF4E5 0%, #EFE2C6 100%)',
+  border: '1px solid #B58B42',
+  boxShadow:
+    'inset 0 1px 0 rgba(255, 250, 238, 0.88), 0 6px 16px rgba(6, 18, 13, 0.34)'
+} as const;
+
+const WALNUT_ACTIVE_PILL_STYLE = {
+  background: 'linear-gradient(180deg, #4B3221 0%, #2F1E13 100%)',
+  border: '1px solid #C99D4A',
+  color: '#FBF4E5',
+  boxShadow: 'inset 0 1px 0 rgba(242, 211, 140, 0.32), 0 2px 6px rgba(36, 25, 17, 0.28)'
+} as const;
+
 const PACT_META: Record<
   NeighborPactEvent['kind'],
   { label: string; color: string; dash: string }
 > = {
-  defense: { label: 'Пакт обороны', color: '#3EC98A', dash: '3.2 2.8' },
-  trade: { label: 'Торг. союз', color: '#E6B85C', dash: '2.6 2.8' },
-  feud: { label: 'Вражда', color: '#E5536A', dash: '1.8 2.4' }
+  defense: { label: 'Пакт обороны', color: '#186E48', dash: '3.2 2.6' },
+  trade: { label: 'Торг. союз', color: '#8E631D', dash: '2.6 2.6' },
+  feud: { label: 'Вражда', color: '#9E2A2B', dash: '2 2.4' }
+};
+
+/** Архивные чернильные цвета для светлого пергамента */
+const STATUS_META: Record<
+  NeighborStatus,
+  {
+    label: string;
+    ink: string;
+    pinFill: string;
+    overlayFill: string;
+    badgeBg: string;
+    badgeBorder: string;
+  }
+> = {
+  ally: {
+    label: 'Союз',
+    ink: '#186E48',
+    pinFill: '#1D8256',
+    overlayFill: 'rgba(24, 110, 72, 0.14)',
+    badgeBg: 'rgba(24, 110, 72, 0.13)',
+    badgeBorder: 'rgba(24, 110, 72, 0.45)'
+  },
+  trade: {
+    label: 'Торговля',
+    ink: '#8E631D',
+    pinFill: '#B8842B',
+    overlayFill: 'rgba(181, 139, 66, 0.14)',
+    badgeBg: 'rgba(181, 139, 66, 0.16)',
+    badgeBorder: 'rgba(142, 99, 29, 0.45)'
+  },
+  neutral: {
+    label: 'Нейтрал',
+    ink: '#5E4B39',
+    pinFill: '#7D6954',
+    overlayFill: 'rgba(94, 75, 57, 0.08)',
+    badgeBg: 'rgba(94, 75, 57, 0.11)',
+    badgeBorder: 'rgba(94, 75, 57, 0.35)'
+  },
+  tense: {
+    label: 'Напряжение',
+    ink: '#A44F1E',
+    pinFill: '#C26227',
+    overlayFill: 'rgba(194, 98, 39, 0.15)',
+    badgeBg: 'rgba(194, 98, 39, 0.14)',
+    badgeBorder: 'rgba(164, 79, 30, 0.45)'
+  },
+  war: {
+    label: 'Война',
+    ink: '#9E2A2B',
+    pinFill: '#9E2A2B',
+    overlayFill: 'rgba(158, 42, 43, 0.2)',
+    badgeBg: 'rgba(158, 42, 43, 0.14)',
+    badgeBorder: 'rgba(158, 42, 43, 0.55)'
+  }
+};
+
+const STATUS_ORDER: NeighborStatus[] = ['ally', 'trade', 'neutral', 'tense', 'war'];
+
+/** Полупрозрачные контуры регионов поверх иллюстрированной карты (viewBox 320×236) */
+const NATION_COAST_PATHS: Record<string, string> = {
+  nation_mediana:
+    'M 124 106 C 128 88, 147 79, 167 81 C 187 83, 200 96, 198 115 C 196 132, 187 146, 167 149 C 148 152, 129 143, 122 126 C 119 119, 121 112, 124 106 Z',
+  nation_portonord:
+    'M 30 52 C 28 34, 48 21, 74 19 C 98 17, 118 27, 120 44 C 122 62, 107 78, 85 83 C 65 88, 44 80, 34 67 C 30 62, 30 57, 30 52 Z',
+  nation_mountain:
+    'M 199 56 C 201 37, 222 22, 248 20 C 276 18, 297 31, 299 50 C 301 69, 286 85, 264 89 C 242 93, 219 86, 205 73 C 200 68, 198 62, 199 56 Z',
+  nation_west_bloc:
+    'M 19 149 C 17 131, 32 117, 52 117 C 71 117, 87 130, 89 148 C 91 164, 79 178, 59 181 C 41 184, 23 172, 19 156 Z',
+  nation_steppe:
+    'M 215 138 C 217 121, 236 109, 260 111 C 283 113, 301 125, 301 142 C 301 159, 287 171, 264 173 C 242 175, 223 167, 215 151 Z',
+  nation_east_dragon:
+    'M 235 204 C 236 190, 250 183, 270 183 C 290 183, 304 190, 305 204 C 306 218, 292 226, 270 226 C 248 226, 234 218, 235 204 Z'
+};
+
+/** Берега по обе стороны Южного Пролива */
+const SOUTH_STRAIT_PATH =
+  'M 122 206 C 122 193, 136 187, 152 188 C 149 197, 149 210, 152 221 C 136 222, 122 217, 122 206 Z M 164 188 C 180 187, 194 193, 196 206 C 197 217, 182 222, 165 221 C 168 210, 168 197, 164 188 Z';
+
+const ROUTE_BEND: Record<string, number> = {
+  nation_portonord: -0.15,
+  nation_mountain: 0.15,
+  nation_steppe: -0.14,
+  nation_west_bloc: 0.14,
+  nation_east_dragon: 0.12,
+  nation_mediana: 0.12,
+  nation_south_strait: -0.12
 };
 
 function getRegionPos(regionId: string): { x: number; y: number } | null {
@@ -44,11 +156,67 @@ function getPairBend(a: string, b: string): number {
   return hash % 2 === 0 ? 0.16 : -0.16;
 }
 
+function buildCurvePath(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  bend: number
+): { d: string; mid: { x: number; y: number } } {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const cx = (from.x + to.x) / 2 - dy * bend;
+  const cy = (from.y + to.y) / 2 + dx * bend;
+  return {
+    d: `M ${from.x.toFixed(1)} ${from.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`,
+    mid: {
+      x: 0.25 * from.x + 0.5 * cx + 0.25 * to.x,
+      y: 0.25 * from.y + 0.5 * cy + 0.25 * to.y
+    }
+  };
+}
+
+function getStraitMeta(controller: GameState['straitController']) {
+  if (controller === 'player') {
+    return {
+      fill: 'rgba(24, 110, 72, 0.2)',
+      stroke: '#186E48',
+      dot: '#186E48',
+      label: 'Под вашим контролем',
+      short: 'Наш'
+    };
+  }
+  if (controller === 'enemy') {
+    return {
+      fill: 'rgba(158, 42, 43, 0.22)',
+      stroke: '#9E2A2B',
+      dot: '#9E2A2B',
+      label: 'Контролирует противник',
+      short: 'Врага'
+    };
+  }
+  return {
+    fill: 'rgba(181, 139, 66, 0.16)',
+    stroke: '#8E631D',
+    dot: '#8E631D',
+    label: 'Спорная зона',
+    short: 'Спорный'
+  };
+}
+
+function formatScore(score: number): string {
+  if (score > 0) return `+${score}`;
+  return `${score}`;
+}
+
+/** Приближённая ширина пергаментной плашки под названием державы */
+function estimateLabelWidth(text: string, fontSize: number): number {
+  return Math.max(30, Math.round(text.length * fontSize * 0.62 + 10));
+}
+
 function MegaprojectIcon({ icon, color }: { icon: string; color: string }) {
   const stroke = {
     fill: 'none',
     stroke: color,
-    strokeWidth: 1.4,
+    strokeWidth: 1.5,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const
   };
@@ -58,21 +226,25 @@ function MegaprojectIcon({ icon, color }: { icon: string; color: string }) {
         <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
           <path d="M 1.5 11.5 H 14.5" {...stroke} />
           <path d="M 4 11.5 V 4.5 M 12 11.5 V 4.5" {...stroke} />
-          <path d="M 1.5 9 Q 4 5 8 8.5 Q 12 5 14.5 9" {...stroke} strokeWidth={1.1} />
+          <path d="M 1.5 9 Q 4 5 8 8.5 Q 12 5 14.5 9" {...stroke} strokeWidth={1.15} />
         </svg>
       );
     case 'dome':
       return (
         <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
           <path d="M 2.5 11.5 A 5.5 5.5 0 0 1 13.5 11.5 Z" {...stroke} />
-          <path d="M 8 3 V 6 M 5.5 6.5 L 10.5 6.5" {...stroke} strokeWidth={1.1} />
+          <path d="M 8 3 V 6 M 5.5 6.5 L 10.5 6.5" {...stroke} strokeWidth={1.15} />
         </svg>
       );
     case 'chip':
       return (
         <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
           <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" {...stroke} />
-          <path d="M 6.5 2.5 V 4.5 M 9.5 2.5 V 4.5 M 6.5 11.5 V 13.5 M 9.5 11.5 V 13.5 M 2.5 6.5 H 4.5 M 2.5 9.5 H 4.5 M 11.5 6.5 H 13.5 M 11.5 9.5 H 13.5" {...stroke} strokeWidth={1.1} />
+          <path
+            d="M 6.5 2.5 V 4.5 M 9.5 2.5 V 4.5 M 6.5 11.5 V 13.5 M 9.5 11.5 V 13.5 M 2.5 6.5 H 4.5 M 2.5 9.5 H 4.5 M 11.5 6.5 H 13.5 M 11.5 9.5 H 13.5"
+            {...stroke}
+            strokeWidth={1.15}
+          />
         </svg>
       );
     case 'canal':
@@ -101,192 +273,6 @@ function MegaprojectIcon({ icon, color }: { icon: string; color: string }) {
           <polygon points="8,2 14,8 8,14 2,8" {...stroke} />
         </svg>
       );
-  }
-}
-
-const STATUS_META: Record<
-  NeighborStatus,
-  { label: string; color: string; bg: string; border: string }
-> = {
-  ally: {
-    label: 'Союз',
-    color: '#3EC98A',
-    bg: 'rgba(62, 201, 138, 0.16)',
-    border: 'rgba(62, 201, 138, 0.5)'
-  },
-  trade: {
-    label: 'Торговля',
-    color: '#E6B85C',
-    bg: 'rgba(230, 184, 92, 0.16)',
-    border: 'rgba(230, 184, 92, 0.5)'
-  },
-  neutral: {
-    label: 'Нейтрал',
-    color: '#A39BAE',
-    bg: 'rgba(163, 155, 174, 0.14)',
-    border: 'rgba(163, 155, 174, 0.42)'
-  },
-  tense: {
-    label: 'Напряжение',
-    color: '#E88D5C',
-    bg: 'rgba(232, 141, 92, 0.16)',
-    border: 'rgba(232, 141, 92, 0.5)'
-  },
-  war: {
-    label: 'Война',
-    color: '#E5536A',
-    bg: 'rgba(229, 83, 106, 0.2)',
-    border: 'rgba(229, 83, 106, 0.65)'
-  }
-};
-
-const STATUS_ORDER: NeighborStatus[] = ['ally', 'trade', 'neutral', 'tense', 'war'];
-
-/** Органические контуры суши и береговые линии (viewBox 320×236) */
-const NATION_COAST_PATHS: Record<string, string> = {
-  nation_mediana:
-    'M 118 106 C 122 86, 144 76, 166 78 C 188 80, 204 94, 202 114 C 200 132, 190 148, 168 152 C 146 156, 124 146, 116 128 C 113 120, 115 113, 118 106 Z',
-  nation_portonord:
-    'M 28 52 C 26 34, 48 20, 74 18 C 98 16, 120 26, 122 44 C 124 62, 108 78, 86 84 C 66 89, 44 82, 32 68 C 28 63, 28 57, 28 52 Z',
-  nation_mountain:
-    'M 198 56 C 200 36, 222 20, 248 18 C 276 16, 298 30, 300 50 C 302 70, 286 86, 264 90 C 242 94, 218 88, 204 74 C 199 69, 197 62, 198 56 Z',
-  nation_west_bloc:
-    'M 18 148 C 16 128, 32 112, 54 112 C 74 112, 92 126, 94 146 C 96 164, 84 180, 62 184 C 42 187, 22 174, 18 156 Z',
-  nation_steppe:
-    'M 214 138 C 216 120, 236 108, 260 110 C 284 112, 302 124, 302 142 C 302 160, 288 172, 264 174 C 242 176, 222 168, 214 152 Z',
-  nation_east_dragon:
-    'M 226 196 C 230 182, 250 176, 272 178 C 292 180, 306 192, 304 208 C 302 222, 284 228, 262 226 C 242 224, 224 212, 226 196 Z'
-};
-
-/** Берега по обе стороны Южного Пролива */
-const SOUTH_STRAIT_PATH =
-  'M 118 206 C 118 192, 134 185, 152 186 C 148 196, 148 210, 152 222 C 134 224, 118 218, 118 206 Z M 164 186 C 182 185, 198 192, 200 206 C 201 218, 184 224, 165 222 C 169 210, 169 196, 164 186 Z';
-
-/** Деликатное искривление маршрутов, чтобы линии выглядели как антикварный атлас */
-const ROUTE_BEND: Record<string, number> = {
-  nation_portonord: -0.16,
-  nation_mountain: 0.16,
-  nation_steppe: -0.14,
-  nation_west_bloc: 0.15,
-  nation_east_dragon: 0.12,
-  nation_mediana: 0.12,
-  nation_south_strait: -0.14
-};
-
-function buildCurvePath(
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-  bend: number
-): { d: string; mid: { x: number; y: number } } {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const cx = (from.x + to.x) / 2 - dy * bend;
-  const cy = (from.y + to.y) / 2 + dx * bend;
-  return {
-    d: `M ${from.x.toFixed(1)} ${from.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`,
-    mid: {
-      x: 0.25 * from.x + 0.5 * cx + 0.25 * to.x,
-      y: 0.25 * from.y + 0.5 * cy + 0.25 * to.y
-    }
-  };
-}
-
-function getStraitMeta(controller: GameState['straitController']) {
-  if (controller === 'player') {
-    return {
-      fill: 'rgba(62, 201, 138, 0.26)',
-      stroke: '#3EC98A',
-      dot: '#3EC98A',
-      label: 'Под вашим контролем',
-      short: 'Наш'
-    };
-  }
-  if (controller === 'enemy') {
-    return {
-      fill: 'rgba(229, 83, 106, 0.28)',
-      stroke: '#E5536A',
-      dot: '#E5536A',
-      label: 'Контролирует противник',
-      short: 'Врага'
-    };
-  }
-  return {
-    fill: 'rgba(230, 184, 92, 0.14)',
-    stroke: '#A39BAE',
-    dot: '#E6B85C',
-    label: 'Спорная зона',
-    short: 'Спорный'
-  };
-}
-
-function formatScore(score: number): string {
-  if (score > 0) return `+${score}`;
-  return `${score}`;
-}
-
-/** Тонкие картографические глифы рельефа внутри каждого региона */
-function TerrainGlyph({ nationId, color }: { nationId: string; color: string }) {
-  const strokeProps = {
-    fill: 'none',
-    stroke: color,
-    strokeOpacity: 0.42,
-    strokeWidth: 0.9,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const
-  };
-
-  switch (nationId) {
-    case 'nation_mountain':
-      return (
-        <g pointerEvents="none">
-          <path d="M 224 44 L 233 30 L 241 42 L 248 25 L 258 43 L 265 33 L 273 44" {...strokeProps} />
-          <path d="M 244 31 L 248 25 L 252 31" {...strokeProps} strokeOpacity={0.62} />
-        </g>
-      );
-    case 'nation_portonord':
-      return (
-        <g pointerEvents="none">
-          <path d="M 48 49 L 49.5 36 L 52.5 36 L 54 49" {...strokeProps} />
-          <line x1="47.5" y1="36" x2="54.5" y2="36" {...strokeProps} />
-          <path d="M 44 33 Q 46 31 48 33 M 54 33 Q 56 31 58 33" {...strokeProps} strokeOpacity={0.5} />
-          <path d="M 90 48 Q 95 45 100 48 Q 105 51 110 48" {...strokeProps} />
-          <path d="M 92 53 Q 97 50 102 53" {...strokeProps} strokeOpacity={0.32} />
-        </g>
-      );
-    case 'nation_steppe':
-      return (
-        <g pointerEvents="none">
-          <path d="M 227 132 Q 241 122 256 129 Q 271 120 286 130" {...strokeProps} />
-          <path d="M 234 137 Q 252 130 272 135" {...strokeProps} strokeOpacity={0.28} />
-        </g>
-      );
-    case 'nation_mediana':
-      return (
-        <g pointerEvents="none">
-          <path d="M 129 121 L 129 109 L 132 109 L 132 112 L 135 112 L 135 109 L 138 109 L 138 121" {...strokeProps} />
-          <path d="M 181 121 L 181 108 L 184 108 L 184 111 L 187 111 L 187 108 L 190 108 L 190 121" {...strokeProps} />
-          <line x1="126" y1="121" x2="140" y2="121" {...strokeProps} strokeOpacity={0.28} />
-          <line x1="179" y1="121" x2="193" y2="121" {...strokeProps} strokeOpacity={0.28} />
-        </g>
-      );
-    case 'nation_east_dragon':
-      return (
-        <g pointerEvents="none">
-          <path d="M 240 198 L 254 198 M 242 194 L 252 194 M 244 190 L 250 190 M 247 187 L 247 198" {...strokeProps} />
-          <path d="M 282 195 Q 290 185 297 196" {...strokeProps} />
-          <path d="M 284 199 Q 291 193 296 199" {...strokeProps} strokeOpacity={0.26} />
-        </g>
-      );
-    case 'nation_west_bloc':
-      return (
-        <g pointerEvents="none">
-          <path d="M 46 125 L 58 125 L 58 133 Q 58 139 52 142 Q 46 139 46 133 Z" {...strokeProps} />
-          <line x1="52" y1="125" x2="52" y2="141" {...strokeProps} strokeOpacity={0.28} />
-          <path d="M 73 156 Q 78 153 83 156" {...strokeProps} strokeOpacity={0.34} />
-        </g>
-      );
-    default:
-      return null;
   }
 }
 
@@ -357,7 +343,7 @@ export function WorldMapModal({
   const mapCooldown = gameState.mapActionCooldown ?? 0;
   const mpCooldown = gameState.megaprojectCooldown ?? 0;
   const economyValue = Math.round(gameState.meters.economy);
-  const canAffordMegaproject = gameState.meters.economy >= 8;
+  const canAffordMegaproject = gameState.meters.economy >= 10;
 
   const resolveRelation = (targetId: string): { score: number; status: NeighborStatus } => {
     const existing = gameState.diplomacy[targetId];
@@ -409,6 +395,8 @@ export function WorldMapModal({
     !gameState.warTheater &&
     Boolean(onDeclareWar);
 
+  const defensePactEligible = !isSelectedAtWar && selectedRel.score >= 1;
+
   const selectedTerritoryControlled = Boolean(
     selectedNation?.territoryName &&
       gameState.controlledTerritories.includes(selectedNation.territoryName)
@@ -434,241 +422,238 @@ export function WorldMapModal({
   };
 
   return (
-    <div className="modal-enter absolute inset-0 z-50 bg-[#141218]/98 backdrop-blur-md flex flex-col p-3.5 overflow-hidden">
-      {/* Шапка */}
-      <div className="flex items-center justify-between pb-2 border-b border-[#E6B85C]/20 shrink-0 gap-2">
+    <div
+      className="modal-enter baize-felt absolute inset-0 z-50 flex flex-col overflow-hidden"
+      style={BAIZE_SHELL_STYLE}
+    >
+      {/* Шапка: полированный орех и латунь */}
+      <div
+        className="flex items-center justify-between px-3.5 py-2.5 shrink-0 gap-2"
+        style={WALNUT_HEADER_STYLE}
+      >
         <div className="min-w-0">
-          <h2 className="font-serif-title text-lg font-bold text-[#F6F2EA] leading-tight truncate">
-            Атлас региона
-          </h2>
-          <p className="font-ui text-[9.5px] text-[#A39BAE] truncate">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{
+                background: 'linear-gradient(135deg, #F5D993 0%, #B58B42 100%)',
+                boxShadow: '0 0 6px rgba(226, 190, 111, 0.55)'
+              }}
+              aria-hidden="true"
+            />
+            <h2 className="font-serif-title text-[18px] font-bold text-[#FBF4E5] leading-tight truncate tracking-wide">
+              Атлас региона
+            </h2>
+          </div>
+          <p className="font-ui text-[9.5px] text-[#E6D6B8] truncate mt-0.5">
             {playerNation.name}
             {gameState.warTheater ? ` · Война: ${gameState.warTheater.enemyName}` : ''}
           </p>
         </div>
+
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1 rounded-full bg-[#241E2E] border border-[#E6B85C]/28 font-ui text-xs font-semibold text-[#F6F2EA] cursor-pointer hover:brightness-110 shrink-0"
+          className="px-3 py-1.5 rounded-full font-ui text-[11px] font-bold text-[#FBF4E5] cursor-pointer hover:brightness-110 active:scale-95 transition-all shrink-0"
+          style={{
+            background: 'linear-gradient(180deg, #5C3D28 0%, #3A2416 100%)',
+            border: '1px solid #C99D4A',
+            boxShadow: 'inset 0 1px 0 rgba(242, 211, 140, 0.3), 0 2px 6px rgba(0, 0, 0, 0.35)'
+          }}
         >
           Закрыть
         </button>
       </div>
 
-      {/* Основная область */}
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar mt-2 flex flex-col gap-2">
-        {/* Компактная сводка дипломатии */}
-        <div className="px-2.5 py-1.5 rounded-xl bg-[#1A1622] border border-[#E6B85C]/20 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-ui text-[9.5px] text-[#DDD6E5] shrink-0">
+      {/* Основная прокручиваемая область */}
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-2.5 py-2 flex flex-col gap-2">
+        {/* Пергаментная сводка дипломатии */}
+        <div
+          className="parchment-panel px-2.5 py-1.5 rounded-xl flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-ui text-[9.5px] text-[#241911] shrink-0"
+          style={PARCHMENT_CARD_STYLE}
+        >
           <span>
-            Союз: <strong className="text-[#3EC98A]">{allyCount}</strong>
+            Союз: <strong style={{ color: '#186E48' }}>{allyCount}</strong>
           </span>
-          <span className="text-[#A39BAE]/50">·</span>
+          <span className="text-[#8E631D]/55">•</span>
           <span>
-            Торговля: <strong className="text-[#E6B85C]">{tradeCount}</strong>
+            Торговля: <strong style={{ color: '#8E631D' }}>{tradeCount}</strong>
           </span>
-          <span className="text-[#A39BAE]/50">·</span>
+          <span className="text-[#8E631D]/55">•</span>
           <span>
             Война:{' '}
-            <strong className={warCount > 0 ? 'text-[#E5536A]' : 'text-[#A39BAE]'}>
+            <strong style={{ color: warCount > 0 ? '#9E2A2B' : '#5E4B39' }}>
               {warCount}
             </strong>
           </span>
-          <span className="text-[#A39BAE]/50">·</span>
+          <span className="text-[#8E631D]/55">•</span>
           <span>
             Пролив:{' '}
             <strong style={{ color: straitMeta.dot }}>{straitMeta.short}</strong>
           </span>
         </div>
 
-        {/* SVG-карта в стиле тёмного таро */}
-        <div className="relative rounded-2xl overflow-hidden border border-[#E6B85C]/35 bg-[#100D16] shadow-[inset_0_0_28px_rgba(0,0,0,0.8),0_8px_24px_rgba(0,0,0,0.45)] shrink-0">
+        {/* Музейная иллюстрированная SVG-карта на архивном пергаменте */}
+        <div
+          className="relative rounded-2xl overflow-hidden shrink-0"
+          style={{
+            border: '2px solid #9C732C',
+            boxShadow:
+              '0 10px 24px rgba(5, 16, 11, 0.55), inset 0 0 0 1px rgba(226, 190, 111, 0.65)',
+            backgroundColor: '#E8D9B8'
+          }}
+        >
           <svg
             viewBox="0 0 320 236"
             className="w-full h-auto block select-none"
             role="img"
-            aria-label="Стилизованная карта региона и соседних держав"
+            aria-label="Иллюстрированная карта региона и соседних держав"
           >
             <defs>
-              <radialGradient id="wm-seaGlow" cx="50%" cy="46%" r="68%">
-                <stop offset="0%" stopColor="#1E1929" />
-                <stop offset="60%" stopColor="#13101B" />
-                <stop offset="100%" stopColor="#0C0912" />
+              {/* Тёплая сепия-виньетка по краям */}
+              <radialGradient id="wm-vignette" cx="50%" cy="50%" r="64%">
+                <stop offset="62%" stopColor="#3B2414" stopOpacity="0" />
+                <stop offset="88%" stopColor="#3B2414" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#26160B" stopOpacity="0.34" />
               </radialGradient>
-              <linearGradient id="wm-seaSheen" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#E6B85C" stopOpacity="0.06" />
-                <stop offset="50%" stopColor="#E5536A" stopOpacity="0.02" />
-                <stop offset="100%" stopColor="#4BBFE0" stopOpacity="0.05" />
+
+              <linearGradient id="wm-brassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#E2BE6F" />
+                <stop offset="48%" stopColor="#9C732C" />
+                <stop offset="100%" stopColor="#E2BE6F" />
               </linearGradient>
-              <linearGradient id="wm-goldFrame" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#F5D78E" />
-                <stop offset="50%" stopColor="#C9963A" />
-                <stop offset="100%" stopColor="#E6B85C" />
+
+              <linearGradient id="wm-waxSeal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#C13B3C" />
+                <stop offset="60%" stopColor="#9E2A2B" />
+                <stop offset="100%" stopColor="#6D191A" />
               </linearGradient>
-              <filter id="wm-nodeGlow" x="-70%" y="-70%" width="240%" height="240%">
-                <feGaussianBlur stdDeviation="2.1" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
+
+              <linearGradient id="wm-brassPin" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#F5DA95" />
+                <stop offset="55%" stopColor="#C9983E" />
+                <stop offset="100%" stopColor="#8E631D" />
+              </linearGradient>
+
+              <filter id="wm-pinShadow" x="-60%" y="-60%" width="220%" height="220%">
+                <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" floodColor="#241911" floodOpacity="0.45" />
               </filter>
-              <filter id="wm-mpGlow" x="-110%" y="-110%" width="320%" height="320%">
-                <feGaussianBlur stdDeviation="2.4" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
+
+              <filter id="wm-waxShadow" x="-70%" y="-70%" width="240%" height="240%">
+                <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" floodColor="#241911" floodOpacity="0.55" />
               </filter>
             </defs>
 
-            {/* Бархатный фон моря */}
-            <rect x="0" y="0" width="320" height="236" fill="url(#wm-seaGlow)" />
-            <rect x="0" y="0" width="320" height="236" fill="url(#wm-seaSheen)" />
-
-            {/* Тонкая астрологическая / картографическая сетка */}
-            <g stroke="#E6B85C" strokeOpacity="0.08" strokeWidth="0.5">
-              <circle cx="160" cy="118" r="64" fill="none" strokeDasharray="2 5" />
-              <circle cx="160" cy="118" r="108" fill="none" strokeDasharray="1.5 6" />
-              <line x1="160" y1="8" x2="160" y2="228" />
-              <line x1="8" y1="118" x2="312" y2="118" />
-            </g>
-
-            {/* Декоративные морские волны */}
-            <g fill="none" stroke="#E6B85C" strokeOpacity="0.11" strokeWidth="0.65" strokeLinecap="round">
-              <path d="M 18 96 Q 28 92 38 96 Q 48 100 58 96" />
-              <path d="M 122 36 Q 134 32 146 36 Q 158 40 170 36" />
-              <path d="M 140 166 Q 152 162 164 166 Q 176 170 188 166" />
-              <path d="M 74 202 Q 86 198 98 202 Q 108 205 116 202" />
-              <path d="M 188 102 Q 202 98 214 102" />
-              <path d="M 18 190 Q 26 187 34 190" />
-            </g>
-
-            {/* Двойная золотая рамка таро */}
-            <rect
-              x="3"
-              y="3"
-              width="314"
-              height="230"
-              rx="10"
-              fill="none"
-              stroke="url(#wm-goldFrame)"
-              strokeWidth="1.1"
-              strokeOpacity="0.65"
-            />
-            <rect
-              x="6.5"
-              y="6.5"
-              width="307"
-              height="223"
-              rx="7.5"
-              fill="none"
-              stroke="#E6B85C"
-              strokeWidth="0.55"
-              strokeOpacity="0.32"
+            {/* Фон: гравированный архивный атлас */}
+            <image
+              href={assetUrl('sprites/map/atlas_parchment_bg.jpg')}
+              x="0"
+              y="0"
+              width="320"
+              height="236"
+              preserveAspectRatio="xMidYMid slice"
             />
 
-            {/* Деликатные угловые орнаменты */}
-            <g fill="none" stroke="#E6B85C" strokeWidth="0.9" strokeOpacity="0.72">
-              {/* Левый верхний */}
-              <path d="M 11 19 L 11 11 L 19 11" />
-              <circle cx="11" cy="11" r="1.4" fill="#E6B85C" />
-              {/* Правый верхний */}
-              <path d="M 301 11 L 309 11 L 309 19" />
-              <circle cx="309" cy="11" r="1.4" fill="#E6B85C" />
-              {/* Левый нижний */}
-              <path d="M 11 217 L 11 225 L 19 225" />
-              <circle cx="11" cy="225" r="1.4" fill="#E6B85C" />
-              {/* Правый нижний */}
-              <path d="M 301 225 L 309 225 L 309 217" />
-              <circle cx="309" cy="225" r="1.4" fill="#E6B85C" />
-            </g>
+            {/* Деликатная сепия-виньетка для глубины */}
+            <rect x="0" y="0" width="320" height="236" fill="url(#wm-vignette)" pointerEvents="none" />
 
-            {/* Органические силуэты суши держав */}
+            {/* Двойная антикварная латунная рамка */}
+            <rect
+              x="2.5"
+              y="2.5"
+              width="315"
+              height="231"
+              rx="8"
+              fill="none"
+              stroke="url(#wm-brassBorder)"
+              strokeWidth="1.6"
+              pointerEvents="none"
+            />
+            <rect
+              x="6"
+              y="6"
+              width="308"
+              height="224"
+              rx="5.5"
+              fill="none"
+              stroke="#E2BE6F"
+              strokeWidth="0.65"
+              strokeOpacity="0.78"
+              pointerEvents="none"
+            />
+
+            {/* Мягкие полупрозрачные контуры регионов поверх карты */}
             {NATIONS.map((nation) => {
               const isPlayer = nation.id === playerNation.id;
               const isSelected = selectedId === nation.id;
               const rel = resolveRelation(nation.id);
+              const meta = STATUS_META[rel.status];
               const fillColor = isPlayer
-                ? 'rgba(230, 184, 92, 0.2)'
-                : rel.status === 'war'
-                  ? 'rgba(229, 83, 106, 0.22)'
-                  : rel.status === 'ally'
-                    ? 'rgba(62, 201, 138, 0.14)'
-                    : `${nation.accentHex}18`;
+                ? 'rgba(226, 190, 111, 0.2)'
+                : meta.overlayFill;
               const strokeColor = isSelected
-                ? '#F6F2EA'
+                ? '#241911'
                 : isPlayer
-                  ? '#E6B85C'
+                  ? '#8E631D'
                   : rel.status === 'war'
-                    ? '#E5536A'
-                    : nation.accentHex;
+                    ? '#9E2A2B'
+                    : meta.ink;
               const d = NATION_COAST_PATHS[nation.id];
 
               return (
                 <g key={`land-${nation.id}`}>
-                  {/* Мягкий береговой ореол */}
-                  <path
-                    d={d}
-                    fill="none"
-                    stroke={isPlayer ? '#E6B85C' : rel.status === 'war' ? '#E5536A' : '#E6B85C'}
-                    strokeOpacity={isSelected || isPlayer ? 0.22 : 0.09}
-                    strokeWidth="3.5"
-                    strokeLinejoin="round"
-                  />
-                  {/* Основная суша */}
+                  {isSelected && (
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="#FBF4E5"
+                      strokeOpacity="0.75"
+                      strokeWidth="3.2"
+                      strokeLinejoin="round"
+                      pointerEvents="none"
+                    />
+                  )}
                   <path
                     d={d}
                     fill={fillColor}
                     stroke={strokeColor}
-                    strokeOpacity={isSelected || isPlayer ? 0.92 : 0.48}
-                    strokeWidth={isSelected ? 1.4 : isPlayer ? 1.2 : 0.85}
+                    strokeOpacity={isSelected ? 0.92 : isPlayer ? 0.72 : 0.42}
+                    strokeWidth={isSelected ? 1.45 : isPlayer ? 1.25 : 0.85}
+                    strokeDasharray={isPlayer || isSelected || rel.status === 'war' ? undefined : '3 2.2'}
                     strokeLinejoin="round"
                     className="cursor-pointer transition-opacity"
                     onClick={() => handleSelectRegion(nation.id)}
-                  />
-                  {/* Тонкий глиф рельефа */}
-                  <TerrainGlyph
-                    nationId={nation.id}
-                    color={isPlayer ? '#E6B85C' : rel.status === 'war' ? '#FF889A' : nation.accentHex}
                   />
                 </g>
               );
             })}
 
-            {/* Пролив: два берега + узкий канал */}
+            {/* Зона Южного Пролива */}
             <g>
-              <path
-                d={SOUTH_STRAIT_PATH}
-                fill="none"
-                stroke={straitMeta.stroke}
-                strokeOpacity="0.16"
-                strokeWidth="3"
-              />
+              {selectedIsStrait && (
+                <path
+                  d={SOUTH_STRAIT_PATH}
+                  fill="none"
+                  stroke="#FBF4E5"
+                  strokeOpacity="0.78"
+                  strokeWidth="3"
+                  pointerEvents="none"
+                />
+              )}
               <path
                 d={SOUTH_STRAIT_PATH}
                 fill={straitMeta.fill}
-                stroke={selectedIsStrait ? '#F6F2EA' : straitMeta.stroke}
-                strokeOpacity={selectedIsStrait ? 0.95 : 0.72}
+                stroke={selectedIsStrait ? '#241911' : straitMeta.stroke}
+                strokeOpacity={selectedIsStrait ? 0.92 : 0.62}
                 strokeWidth={selectedIsStrait ? 1.4 : 0.95}
                 strokeDasharray="3 2"
                 strokeLinejoin="round"
                 className="cursor-pointer"
                 onClick={() => handleSelectRegion(SOUTH_STRAIT_META.id)}
               />
-              {/* Течения пролива */}
-              <g
-                pointerEvents="none"
-                fill="none"
-                stroke={straitMeta.dot}
-                strokeOpacity="0.55"
-                strokeWidth="0.75"
-                strokeLinecap="round"
-              >
-                <path d="M 155 190 Q 158 193 155 196 Q 153 198 156 200" />
-                <path d="M 161 191 Q 163 194 160 197" strokeOpacity="0.38" />
-              </g>
             </g>
 
-            {/* Тонкие пунктирные дуги пактов и вражды между соседями */}
+            {/* Тонкие пунктирные дуги автономных пактов соседей */}
             {recentPactArcs.length > 0 && (
               <g pointerEvents="none">
                 {recentPactArcs.map((pact) => {
@@ -683,8 +668,8 @@ export function WorldMapModal({
                       d={curve.d}
                       fill="none"
                       stroke={meta.color}
-                      strokeWidth="0.95"
-                      strokeOpacity="0.48"
+                      strokeWidth="1.05"
+                      strokeOpacity="0.52"
                       strokeDasharray={meta.dash}
                       strokeLinecap="round"
                     />
@@ -693,10 +678,10 @@ export function WorldMapModal({
               </g>
             )}
 
-            {/* Изогнутые дипломатические маршруты к соседям */}
+            {/* Изогнутые дипломатические чернильные маршруты от игрока */}
             {neighbors.map((nation) => {
               const rel = resolveRelation(nation.id);
-              const color = STATUS_META[rel.status].color;
+              const meta = STATUS_META[rel.status];
               const isWar = rel.status === 'war';
               const isTradeOrAlly = rel.status === 'ally' || rel.status === 'trade';
               const isSelected = selectedId === nation.id;
@@ -705,66 +690,90 @@ export function WorldMapModal({
                 nation.mapPos,
                 ROUTE_BEND[nation.id] ?? 0.14
               );
-              const pathId = `wm-route-${nation.id}`;
 
               return (
                 <g key={`link-${nation.id}`}>
+                  {/* Тонкая пергаментная подложка под линией для контраста */}
                   <path
-                    id={pathId}
                     d={curve.d}
                     fill="none"
-                    stroke={color}
-                    strokeWidth={isWar ? 2 : isSelected ? 1.85 : 1.25}
-                    strokeOpacity={isWar ? 0.95 : isSelected ? 0.88 : 0.56}
-                    strokeDasharray={isWar ? '4.5 3.5' : rel.status === 'neutral' ? '2.5 3.5' : undefined}
+                    stroke="#FBF4E5"
+                    strokeWidth={isWar ? 3.2 : isSelected ? 2.9 : 2.1}
+                    strokeOpacity={isWar ? 0.55 : isSelected ? 0.58 : 0.35}
                     strokeLinecap="round"
+                    pointerEvents="none"
+                  />
+
+                  <path
+                    d={curve.d}
+                    fill="none"
+                    stroke={meta.ink}
+                    strokeWidth={isWar ? 2 : isSelected ? 1.8 : 1.25}
+                    strokeOpacity={isWar ? 0.95 : isSelected ? 0.92 : 0.68}
+                    strokeDasharray={
+                      isWar ? '4.5 3.2' : rel.status === 'neutral' ? '2.5 3' : undefined
+                    }
+                    strokeLinecap="round"
+                    pointerEvents="none"
                   >
                     {isWar && (
-                      <>
-                        <animate
-                          attributeName="stroke-dashoffset"
-                          from="0"
-                          to="-16"
-                          dur="1s"
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="stroke-opacity"
-                          values="0.48;1;0.48"
-                          dur="1.2s"
-                          repeatCount="indefinite"
-                        />
-                      </>
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from="0"
+                        to="-15.4"
+                        dur="1.05s"
+                        repeatCount="indefinite"
+                      />
                     )}
                   </path>
 
-                  {/* Мягкая бегущая точка по союзным / торговым маршрутам */}
+                  {/* Бегущая точка по торговым / союзным маршрутам */}
                   {isTradeOrAlly && (
-                    <circle r={rel.status === 'ally' ? 1.9 : 1.5} fill={color} opacity="0.9">
-                      <animateMotion
-                        dur={rel.status === 'ally' ? '3.8s' : '5s'}
-                        repeatCount="indefinite"
-                        path={curve.d}
-                      />
-                    </circle>
+                    <g pointerEvents="none">
+                      <circle r={rel.status === 'ally' ? 2.6 : 2.2} fill="#FBF4E5" opacity="0.9">
+                        <animateMotion
+                          dur={rel.status === 'ally' ? '3.8s' : '5s'}
+                          repeatCount="indefinite"
+                          path={curve.d}
+                        />
+                      </circle>
+                      <circle r={rel.status === 'ally' ? 1.8 : 1.5} fill={meta.ink}>
+                        <animateMotion
+                          dur={rel.status === 'ally' ? '3.8s' : '5s'}
+                          repeatCount="indefinite"
+                          path={curve.d}
+                        />
+                      </circle>
+                    </g>
                   )}
 
-                  {/* Бейдж ⚔ на линии фронта */}
+                  {/* Сургучная печать ⚔ на линии фронта */}
                   {isWar && (
-                    <g transform={`translate(${curve.mid.x.toFixed(1)}, ${curve.mid.y.toFixed(1)})`}>
-                      <circle r="7.5" fill="#2A0F18" stroke="#E5536A" strokeWidth="1.2">
+                    <g
+                      transform={`translate(${curve.mid.x.toFixed(1)}, ${curve.mid.y.toFixed(1)})`}
+                      filter="url(#wm-waxShadow)"
+                      pointerEvents="none"
+                    >
+                      <circle r="8.2" fill="url(#wm-waxSeal)" stroke="#E2BE6F" strokeWidth="0.9">
                         <animate
                           attributeName="r"
-                          values="7;8.3;7"
-                          dur="1.2s"
+                          values="7.6;8.9;7.6"
+                          dur="1.25s"
                           repeatCount="indefinite"
                         />
                       </circle>
+                      <circle
+                        r="6.2"
+                        fill="none"
+                        stroke="#FBF4E5"
+                        strokeOpacity="0.45"
+                        strokeWidth="0.55"
+                      />
                       <text
                         y="2.7"
                         textAnchor="middle"
-                        fill="#FF9EB0"
-                        fontSize="8"
+                        fill="#FBF4E5"
+                        fontSize="7.6"
                         fontWeight="700"
                       >
                         ⚔
@@ -781,58 +790,61 @@ export function WorldMapModal({
               const isWar =
                 gameState.warTheater?.enemyNationId === SOUTH_STRAIT_META.id ||
                 straitRel.status === 'war';
-              const color = isWar
-                ? '#E5536A'
+              const strokeInk = isWar
+                ? '#9E2A2B'
                 : gameState.straitController === 'player'
-                  ? '#3EC98A'
+                  ? '#186E48'
                   : gameState.straitController === 'enemy'
-                    ? '#E5536A'
-                    : STATUS_META[straitRel.status].color;
+                    ? '#9E2A2B'
+                    : '#5E4B39';
               const curve = buildCurvePath(
                 playerNation.mapPos,
                 SOUTH_STRAIT_META.mapPos,
                 ROUTE_BEND[SOUTH_STRAIT_META.id]
               );
               return (
-                <g>
+                <g pointerEvents="none">
                   <path
                     d={curve.d}
                     fill="none"
-                    stroke={color}
-                    strokeWidth={isWar ? 2 : selectedIsStrait ? 1.75 : 1.15}
-                    strokeOpacity={isWar ? 0.95 : 0.72}
-                    strokeDasharray={isWar ? '4.5 3.5' : '3 3'}
+                    stroke="#FBF4E5"
+                    strokeWidth={isWar ? 3 : 2.1}
+                    strokeOpacity="0.48"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={curve.d}
+                    fill="none"
+                    stroke={strokeInk}
+                    strokeWidth={isWar ? 1.95 : selectedIsStrait ? 1.65 : 1.15}
+                    strokeOpacity={isWar ? 0.94 : 0.72}
+                    strokeDasharray={isWar ? '4.5 3.2' : '3 2.8'}
                     strokeLinecap="round"
                   >
                     {isWar && (
-                      <>
-                        <animate
-                          attributeName="stroke-dashoffset"
-                          from="0"
-                          to="-16"
-                          dur="1s"
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="stroke-opacity"
-                          values="0.5;1;0.5"
-                          dur="1.2s"
-                          repeatCount="indefinite"
-                        />
-                      </>
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from="0"
+                        to="-15.4"
+                        dur="1.05s"
+                        repeatCount="indefinite"
+                      />
                     )}
                   </path>
                   {isWar && (
-                    <g transform={`translate(${curve.mid.x.toFixed(1)}, ${curve.mid.y.toFixed(1)})`}>
-                      <circle r="7.5" fill="#2A0F18" stroke="#E5536A" strokeWidth="1.2">
+                    <g
+                      transform={`translate(${curve.mid.x.toFixed(1)}, ${curve.mid.y.toFixed(1)})`}
+                      filter="url(#wm-waxShadow)"
+                    >
+                      <circle r="8.2" fill="url(#wm-waxSeal)" stroke="#E2BE6F" strokeWidth="0.9">
                         <animate
                           attributeName="r"
-                          values="7;8.3;7"
-                          dur="1.2s"
+                          values="7.6;8.9;7.6"
+                          dur="1.25s"
                           repeatCount="indefinite"
                         />
                       </circle>
-                      <text y="2.7" textAnchor="middle" fill="#FF9EB0" fontSize="8" fontWeight="700">
+                      <text y="2.7" textAnchor="middle" fill="#FBF4E5" fontSize="7.6" fontWeight="700">
                         ⚔
                       </text>
                     </g>
@@ -841,177 +853,54 @@ export function WorldMapModal({
               );
             })()}
 
-            {/* Изящная роза ветров в левом нижнем углу */}
-            <g transform="translate(30, 206)" opacity="0.76" pointerEvents="none">
-              <circle r="13.5" fill="#120E19" fillOpacity="0.65" stroke="#E6B85C" strokeWidth="0.6" strokeOpacity="0.45" />
-              <circle r="10.5" fill="none" stroke="#E6B85C" strokeWidth="0.45" strokeOpacity="0.32" strokeDasharray="1.5 2.5" />
-              {/* Диагональные лучи */}
-              <polygon points="-7,-7 -1.2,-1.2 0,0 -1.2,0" fill="#E6B85C" fillOpacity="0.32" />
-              <polygon points="7,-7 1.2,0 0,0 1.2,-1.2" fill="#E6B85C" fillOpacity="0.32" />
-              <polygon points="7,7 1.2,1.2 0,0 0,1.2" fill="#E6B85C" fillOpacity="0.32" />
-              <polygon points="-7,7 0,1.2 0,0 -1.2,1.2" fill="#E6B85C" fillOpacity="0.32" />
-              {/* Главные лучи */}
-              <polygon points="0,-11.5 2.2,-2.2 0,0 -2.2,-2.2" fill="#E6B85C" />
-              <polygon points="0,11.5 2.2,2.2 0,0 -2.2,2.2" fill="#E6B85C" fillOpacity="0.42" />
-              <polygon points="-11.5,0 -2.2,-2.2 0,0 -2.2,2.2" fill="#E6B85C" fillOpacity="0.42" />
-              <polygon points="11.5,0 2.2,-2.2 0,0 2.2,2.2" fill="#E6B85C" fillOpacity="0.42" />
-              <circle r="1.4" fill="#F5D78E" />
+            {/* Анимированная латунная роза ветров в левом нижнем углу */}
+            <g transform="translate(33, 200)" pointerEvents="none" filter="url(#wm-pinShadow)">
+              <circle
+                r="15.5"
+                fill="#FBF4E5"
+                fillOpacity="0.88"
+                stroke="#9C732C"
+                strokeWidth="1.1"
+              />
+              <circle
+                r="12.5"
+                fill="none"
+                stroke="#B58B42"
+                strokeWidth="0.55"
+                strokeDasharray="1.6 2"
+              />
+              <g className="compass-sway" style={{ transformOrigin: '0px 0px' }}>
+                <polygon points="-7.2,-7.2 -1.3,-1.3 0,0 -1.3,0" fill="#8E631D" fillOpacity="0.48" />
+                <polygon points="7.2,-7.2 1.3,0 0,0 1.3,-1.3" fill="#8E631D" fillOpacity="0.48" />
+                <polygon points="7.2,7.2 1.3,1.3 0,0 0,1.3" fill="#8E631D" fillOpacity="0.48" />
+                <polygon points="-7.2,7.2 0,1.3 0,0 -1.3,1.3" fill="#8E631D" fillOpacity="0.48" />
+                {/* Главные лучи */}
+                <polygon points="0,-11.2 2.2,-2.2 0,0 -2.2,-2.2" fill="#9E2A2B" />
+                <polygon points="0,11.2 2.2,2.2 0,0 -2.2,2.2" fill="#5E4B39" fillOpacity="0.85" />
+                <polygon points="-11.2,0 -2.2,-2.2 0,0 -2.2,2.2" fill="#8E631D" fillOpacity="0.8" />
+                <polygon points="11.2,0 2.2,-2.2 0,0 2.2,2.2" fill="#8E631D" fillOpacity="0.8" />
+                <circle r="1.8" fill="#E2BE6F" stroke="#241911" strokeWidth="0.5" />
+              </g>
               <text
-                y="-15"
+                y="-17.5"
                 textAnchor="middle"
-                fill="#E6B85C"
-                fontSize="5.8"
-                fontWeight="700"
+                fill="#241911"
+                fontSize="5.6"
+                fontWeight="800"
                 className="font-ui"
               >
                 С
               </text>
               <text
-                x="16.5"
+                x="18.2"
                 y="2"
                 textAnchor="middle"
-                fill="#E6B85C"
-                fillOpacity="0.6"
+                fill="#5E4B39"
                 fontSize="4.8"
-                fontWeight="600"
+                fontWeight="700"
                 className="font-ui"
               >
                 В
-              </text>
-            </g>
-
-            {/* Узлы держав */}
-            {NATIONS.map((nation) => {
-              const isPlayer = nation.id === playerNation.id;
-              const isSelected = selectedId === nation.id;
-              const rel = resolveRelation(nation.id);
-              const nodeColor = isPlayer ? '#E6B85C' : STATUS_META[rel.status].color;
-              const labelY =
-                nation.id === 'nation_east_dragon'
-                  ? 220.5
-                  : nation.mapPos.y + 17.5;
-              const labelX =
-                nation.id === 'nation_west_bloc'
-                  ? 55
-                  : nation.id === 'nation_east_dragon'
-                    ? 265
-                    : nation.mapPos.x;
-
-              return (
-                <g
-                  key={`node-${nation.id}`}
-                  className="cursor-pointer"
-                  onClick={() => handleSelectRegion(nation.id)}
-                >
-                  {(isSelected || isPlayer) && (
-                    <circle
-                      cx={nation.mapPos.x}
-                      cy={nation.mapPos.y}
-                      r={isPlayer ? 11 : 10}
-                      fill="none"
-                      stroke={isSelected ? '#F6F2EA' : '#E6B85C'}
-                      strokeWidth={isSelected ? 1.5 : 1.1}
-                      strokeOpacity={isSelected ? 0.95 : 0.72}
-                      filter="url(#wm-nodeGlow)"
-                    />
-                  )}
-
-                  <circle
-                    cx={nation.mapPos.x}
-                    cy={nation.mapPos.y}
-                    r={isPlayer ? 7.2 : 5.8}
-                    fill="#141218"
-                    stroke={nodeColor}
-                    strokeWidth={isPlayer ? 2.1 : 1.7}
-                  />
-                  <circle
-                    cx={nation.mapPos.x}
-                    cy={nation.mapPos.y}
-                    r={isPlayer ? 3.1 : 2.5}
-                    fill={nodeColor}
-                  />
-
-                  {isPlayer && (
-                    <path
-                      d={`M ${nation.mapPos.x - 4.8} ${nation.mapPos.y - 11.5} L ${nation.mapPos.x - 5.8} ${nation.mapPos.y - 16.5} L ${nation.mapPos.x - 2.2} ${nation.mapPos.y - 13.8} L ${nation.mapPos.x} ${nation.mapPos.y - 18} L ${nation.mapPos.x + 2.2} ${nation.mapPos.y - 13.8} L ${nation.mapPos.x + 5.8} ${nation.mapPos.y - 16.5} L ${nation.mapPos.x + 4.8} ${nation.mapPos.y - 11.5} Z`}
-                      fill="#E6B85C"
-                      stroke="#141218"
-                      strokeWidth="0.6"
-                      strokeLinejoin="round"
-                    />
-                  )}
-
-                  <circle cx={nation.mapPos.x} cy={nation.mapPos.y} r="17" fill="transparent" />
-
-                  <text
-                    x={labelX}
-                    y={labelY}
-                    textAnchor="middle"
-                    fill={isSelected ? '#F6F2EA' : isPlayer ? '#E6B85C' : '#E2DBE9'}
-                    fontSize={isPlayer ? '8.2' : nation.id === 'nation_east_dragon' ? '7.2' : '7.5'}
-                    fontWeight={isPlayer || isSelected ? '700' : '600'}
-                    stroke="#0C0912"
-                    strokeWidth="2.8"
-                    strokeLinejoin="round"
-                    paintOrder="stroke"
-                    className="font-ui"
-                  >
-                    {nation.shortName}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Узел Южного Пролива */}
-            <g
-              className="cursor-pointer"
-              onClick={() => handleSelectRegion(SOUTH_STRAIT_META.id)}
-            >
-              {selectedIsStrait && (
-                <circle
-                  cx={SOUTH_STRAIT_META.mapPos.x}
-                  cy={SOUTH_STRAIT_META.mapPos.y}
-                  r="9.2"
-                  fill="none"
-                  stroke="#F6F2EA"
-                  strokeWidth="1.4"
-                  filter="url(#wm-nodeGlow)"
-                />
-              )}
-              <circle
-                cx={SOUTH_STRAIT_META.mapPos.x}
-                cy={SOUTH_STRAIT_META.mapPos.y}
-                r="5.2"
-                fill="#141218"
-                stroke={straitMeta.dot}
-                strokeWidth="1.75"
-              />
-              <circle
-                cx={SOUTH_STRAIT_META.mapPos.x}
-                cy={SOUTH_STRAIT_META.mapPos.y}
-                r="2.1"
-                fill={straitMeta.dot}
-              />
-              <circle
-                cx={SOUTH_STRAIT_META.mapPos.x}
-                cy={SOUTH_STRAIT_META.mapPos.y}
-                r="16"
-                fill="transparent"
-              />
-              <text
-                x={SOUTH_STRAIT_META.mapPos.x}
-                y={222.5}
-                textAnchor="middle"
-                fill={selectedIsStrait ? '#F6F2EA' : '#D5D0DC'}
-                fontSize="7.1"
-                fontWeight={selectedIsStrait ? '700' : '600'}
-                stroke="#0C0912"
-                strokeWidth="2.6"
-                strokeLinejoin="round"
-                paintOrder="stroke"
-                className="font-ui"
-              >
-                {SOUTH_STRAIT_META.shortName}
               </text>
             </g>
 
@@ -1029,86 +918,243 @@ export function WorldMapModal({
                   onClick={() => setActiveTab('megaprojects')}
                 >
                   <title>{`${mp.name} (${stage}/3)`}</title>
-                  <circle r="8" fill="transparent" />
+                  <circle r="8.5" fill="transparent" />
                   {stage === 0 ? (
                     <circle
-                      r="1.7"
-                      fill={mp.accentHex}
-                      fillOpacity="0.34"
-                      stroke="#E6B85C"
-                      strokeOpacity="0.28"
-                      strokeWidth="0.55"
+                      r="2.2"
+                      fill="#FBF4E5"
+                      fillOpacity="0.72"
+                      stroke="#8E631D"
+                      strokeOpacity="0.6"
+                      strokeWidth="0.75"
                     />
                   ) : isCompleted ? (
-                    <g filter="url(#wm-mpGlow)">
-                      <circle
-                        r="7.4"
-                        fill="#E6B85C"
-                        fillOpacity="0.16"
-                      >
-                        <animate
-                          attributeName="r"
-                          values="6.8;8.6;6.8"
-                          dur="2.8s"
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="fill-opacity"
-                          values="0.12;0.28;0.12"
-                          dur="2.8s"
-                          repeatCount="indefinite"
-                        />
-                      </circle>
+                    <g filter="url(#wm-pinShadow)">
                       <polygon
                         points="0,-5.8 5.8,0 0,5.8 -5.8,0"
-                        fill="#E6B85C"
-                        stroke="#FFF1C2"
-                        strokeWidth="0.85"
+                        fill="url(#wm-brassPin)"
+                        stroke="#241911"
+                        strokeWidth="0.7"
                         strokeLinejoin="round"
                       />
                       <path
-                        d="M 0 -3.2 L 0.9 -0.9 L 3.2 0 L 0.9 0.9 L 0 3.2 L -0.9 0.9 L -3.2 0 L -0.9 -0.9 Z"
-                        fill="#FFF8DC"
+                        d="M 0 -2.9 L 0.85 -0.85 L 2.9 0 L 0.85 0.85 L 0 2.9 L -0.85 0.85 L -2.9 0 L -0.85 -0.85 Z"
+                        fill="#FBF4E5"
                       />
                     </g>
                   ) : (
-                    <g>
+                    <g filter="url(#wm-pinShadow)">
                       <circle
-                        r={stage === 1 ? 4.8 : 5.5}
-                        fill="#141218"
-                        fillOpacity="0.85"
-                        stroke="#E6B85C"
-                        strokeWidth="1"
-                        strokeDasharray={stage === 1 ? '2.2 2.5' : '4 1.6'}
-                        strokeOpacity={stage === 1 ? 0.78 : 0.95}
+                        r="4.8"
+                        fill="#FBF4E5"
+                        stroke="#8E631D"
+                        strokeWidth="1.05"
+                        strokeDasharray={stage === 1 ? '2.2 2.2' : '4 1.4'}
                       />
-                      <circle r="1.9" fill={mp.accentHex} fillOpacity="0.95" />
-                      {stage === 2 && (
-                        <circle
-                          r="2.9"
-                          fill="none"
-                          stroke="#E6B85C"
-                          strokeWidth="0.5"
-                          strokeOpacity="0.7"
-                        />
-                      )}
+                      <circle r="1.9" fill={stage === 2 ? '#186E48' : '#8E631D'} />
                     </g>
                   )}
                 </g>
               );
             })}
+
+            {/* Скульптурные латунные/сургучные булавки столиц и пергаментные плашки */}
+            {NATIONS.map((nation) => {
+              const isPlayer = nation.id === playerNation.id;
+              const isSelected = selectedId === nation.id;
+              const rel = resolveRelation(nation.id);
+              const meta = STATUS_META[rel.status];
+              const isWar = !isPlayer && rel.status === 'war';
+
+              const labelText = nation.shortName;
+              const fontSize = isPlayer ? 7.2 : nation.id === 'nation_east_dragon' ? 6.5 : 6.7;
+              const pillW = estimateLabelWidth(labelText, fontSize);
+              const pillH = 10.2;
+              const labelX =
+                nation.id === 'nation_west_bloc'
+                  ? 56
+                  : nation.id === 'nation_east_dragon'
+                    ? 270
+                    : nation.mapPos.x;
+              const labelY =
+                nation.id === 'nation_east_dragon'
+                  ? 218.5
+                  : nation.mapPos.y + 15.8;
+
+              return (
+                <g
+                  key={`node-${nation.id}`}
+                  className="cursor-pointer"
+                  onClick={() => handleSelectRegion(nation.id)}
+                >
+                  {/* Двойное кольцо выделения */}
+                  {isSelected && (
+                    <circle
+                      cx={nation.mapPos.x}
+                      cy={nation.mapPos.y}
+                      r={isPlayer ? 11.4 : 10.2}
+                      fill="none"
+                      stroke="#241911"
+                      strokeWidth="1.4"
+                      strokeOpacity="0.92"
+                    />
+                  )}
+                  {(isSelected || isPlayer) && (
+                    <circle
+                      cx={nation.mapPos.x}
+                      cy={nation.mapPos.y}
+                      r={isPlayer ? 9.8 : 8.7}
+                      fill="none"
+                      stroke={isPlayer ? '#E2BE6F' : '#FBF4E5'}
+                      strokeWidth="1.2"
+                      strokeOpacity="0.95"
+                    />
+                  )}
+
+                  {/* Скульптурная булавка */}
+                  <g filter="url(#wm-pinShadow)">
+                    <circle
+                      cx={nation.mapPos.x}
+                      cy={nation.mapPos.y}
+                      r={isPlayer ? 7.2 : 6}
+                      fill={isWar ? 'url(#wm-waxSeal)' : isPlayer ? 'url(#wm-brassPin)' : '#FBF4E5'}
+                      stroke={isWar ? '#FBF4E5' : isPlayer ? '#241911' : '#9C732C'}
+                      strokeWidth={isPlayer ? 1.15 : 1.1}
+                    />
+                    <circle
+                      cx={nation.mapPos.x}
+                      cy={nation.mapPos.y}
+                      r={isPlayer ? 3 : 2.6}
+                      fill={isWar ? '#FBF4E5' : isPlayer ? '#241911' : meta.pinFill}
+                    />
+                  </g>
+
+                  {/* Корона над столицей игрока */}
+                  {isPlayer && (
+                    <path
+                      d={`M ${nation.mapPos.x - 4.8} ${nation.mapPos.y - 10.8} L ${nation.mapPos.x - 5.8} ${nation.mapPos.y - 15.6} L ${nation.mapPos.x - 2.1} ${nation.mapPos.y - 13} L ${nation.mapPos.x} ${nation.mapPos.y - 17} L ${nation.mapPos.x + 2.1} ${nation.mapPos.y - 13} L ${nation.mapPos.x + 5.8} ${nation.mapPos.y - 15.6} L ${nation.mapPos.x + 4.8} ${nation.mapPos.y - 10.8} Z`}
+                      fill="url(#wm-brassPin)"
+                      stroke="#241911"
+                      strokeWidth="0.65"
+                      strokeLinejoin="round"
+                    />
+                  )}
+
+                  {/* Удобная зона нажатия */}
+                  <circle cx={nation.mapPos.x} cy={nation.mapPos.y} r="17" fill="transparent" />
+
+                  {/* Пергаментная плашка-подложка под эспрессо-подписью */}
+                  <g filter="url(#wm-pinShadow)">
+                    <rect
+                      x={labelX - pillW / 2}
+                      y={labelY - pillH / 2}
+                      width={pillW}
+                      height={pillH}
+                      rx="3.5"
+                      fill={isSelected ? '#241911' : isPlayer ? '#3A2416' : '#FBF4E5'}
+                      fillOpacity={isSelected || isPlayer ? 0.94 : 0.93}
+                      stroke={isSelected || isPlayer ? '#E2BE6F' : isWar ? '#9E2A2B' : '#B58B42'}
+                      strokeWidth={isSelected ? 0.95 : 0.7}
+                    />
+                    <text
+                      x={labelX}
+                      y={labelY + 2.3}
+                      textAnchor="middle"
+                      fill={isSelected || isPlayer ? '#FBF4E5' : '#241911'}
+                      fontSize={fontSize}
+                      fontWeight={isPlayer || isSelected ? '700' : '600'}
+                      className="font-ui"
+                    >
+                      {labelText}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
+
+            {/* Узел Южного Пролива */}
+            {(() => {
+              const labelW = estimateLabelWidth(SOUTH_STRAIT_META.shortName, 6.4);
+              const labelY = 221.5;
+              return (
+                <g
+                  className="cursor-pointer"
+                  onClick={() => handleSelectRegion(SOUTH_STRAIT_META.id)}
+                >
+                  {selectedIsStrait && (
+                    <circle
+                      cx={SOUTH_STRAIT_META.mapPos.x}
+                      cy={SOUTH_STRAIT_META.mapPos.y}
+                      r="9.2"
+                      fill="none"
+                      stroke="#241911"
+                      strokeWidth="1.35"
+                    />
+                  )}
+                  <g filter="url(#wm-pinShadow)">
+                    <circle
+                      cx={SOUTH_STRAIT_META.mapPos.x}
+                      cy={SOUTH_STRAIT_META.mapPos.y}
+                      r="5.4"
+                      fill="#FBF4E5"
+                      stroke={straitMeta.stroke}
+                      strokeWidth="1.35"
+                    />
+                    <circle
+                      cx={SOUTH_STRAIT_META.mapPos.x}
+                      cy={SOUTH_STRAIT_META.mapPos.y}
+                      r="2.2"
+                      fill={straitMeta.dot}
+                    />
+                  </g>
+                  <circle
+                    cx={SOUTH_STRAIT_META.mapPos.x}
+                    cy={SOUTH_STRAIT_META.mapPos.y}
+                    r="16"
+                    fill="transparent"
+                  />
+                  <g filter="url(#wm-pinShadow)">
+                    <rect
+                      x={SOUTH_STRAIT_META.mapPos.x - labelW / 2}
+                      y={labelY - 4.8}
+                      width={labelW}
+                      height="9.6"
+                      rx="3"
+                      fill={selectedIsStrait ? '#241911' : '#FBF4E5'}
+                      fillOpacity="0.93"
+                      stroke={selectedIsStrait ? '#E2BE6F' : '#B58B42'}
+                      strokeWidth="0.7"
+                    />
+                    <text
+                      x={SOUTH_STRAIT_META.mapPos.x}
+                      y={labelY + 2.2}
+                      textAnchor="middle"
+                      fill={selectedIsStrait ? '#FBF4E5' : '#241911'}
+                      fontSize="6.4"
+                      fontWeight={selectedIsStrait ? '700' : '600'}
+                      className="font-ui"
+                    >
+                      {SOUTH_STRAIT_META.shortName}
+                    </text>
+                  </g>
+                </g>
+              );
+            })()}
           </svg>
         </div>
 
-        {/* Компактная легенда статусов */}
-        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 px-1 shrink-0">
+        {/* Пергаментная легенда статусов */}
+        <div
+          className="parchment-panel flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 px-2.5 py-1 rounded-xl shrink-0"
+          style={PARCHMENT_CARD_STYLE}
+        >
           {STATUS_ORDER.map((status) => (
             <div key={status} className="flex items-center gap-1">
               <span
-                className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: STATUS_META[status].color }}
+                className="w-2 h-2 rounded-full shrink-0 border border-[#241911]/25"
+                style={{ backgroundColor: STATUS_META[status].pinFill }}
               />
-              <span className="font-ui text-[8.8px] text-[#A39BAE] whitespace-nowrap">
+              <span className="font-ui text-[8.8px] font-semibold text-[#5E4B39] whitespace-nowrap">
                 {STATUS_META[status].label}
               </span>
             </div>
@@ -1117,7 +1163,8 @@ export function WorldMapModal({
 
         {/* Переключатель вкладок: Регион / Мегапроекты */}
         <div
-          className="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#1A1622] border border-[#E6B85C]/22 shrink-0"
+          className="parchment-panel grid grid-cols-2 gap-1 p-1 rounded-xl shrink-0"
+          style={PARCHMENT_CARD_STYLE}
           role="tablist"
           aria-label="Разделы атласа"
         >
@@ -1126,11 +1173,10 @@ export function WorldMapModal({
             role="tab"
             aria-selected={activeTab === 'region'}
             onClick={() => setActiveTab('region')}
-            className={`px-2 py-1.5 rounded-[10px] font-ui text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'region'
-                ? 'bg-[#E6B85C]/20 border border-[#E6B85C]/55 text-[#E6B85C]'
-                : 'border border-transparent text-[#A39BAE] hover:text-[#F6F2EA]'
+            className={`px-2 py-1.5 rounded-[9px] font-ui text-[10.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'region' ? '' : 'text-[#5E4B39] hover:text-[#241911]'
             }`}
+            style={activeTab === 'region' ? WALNUT_ACTIVE_PILL_STYLE : undefined}
           >
             Регион
           </button>
@@ -1139,19 +1185,19 @@ export function WorldMapModal({
             role="tab"
             aria-selected={activeTab === 'megaprojects'}
             onClick={() => setActiveTab('megaprojects')}
-            className={`px-2 py-1.5 rounded-[10px] font-ui text-[10px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'megaprojects'
-                ? 'bg-[#E6B85C]/20 border border-[#E6B85C]/55 text-[#E6B85C]'
-                : 'border border-transparent text-[#A39BAE] hover:text-[#F6F2EA]'
+            className={`px-2 py-1.5 rounded-[9px] font-ui text-[10.5px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'megaprojects' ? '' : 'text-[#5E4B39] hover:text-[#241911]'
             }`}
+            style={activeTab === 'megaprojects' ? WALNUT_ACTIVE_PILL_STYLE : undefined}
           >
             <span>Мегапроекты</span>
             <span
-              className={`px-1.5 py-px rounded-full text-[8.5px] font-bold leading-tight ${
+              className="px-1.5 py-px rounded-full text-[8.5px] font-bold leading-tight"
+              style={
                 activeTab === 'megaprojects'
-                  ? 'bg-[#E6B85C]/25 text-[#FFF1C2]'
-                  : 'bg-[#262230] text-[#C8C1D1]'
-              }`}
+                  ? { backgroundColor: 'rgba(226, 190, 111, 0.28)', color: '#F5DA95' }
+                  : { backgroundColor: 'rgba(94, 75, 57, 0.14)', color: '#5E4B39' }
+              }
             >
               {completedMegaprojectsCount}/{megaprojectDefs.length}
             </span>
@@ -1160,56 +1206,62 @@ export function WorldMapModal({
 
         {activeTab === 'region' ? (
           <>
-            {/* Карточка выбранного региона */}
-            <div className="reigns-panel p-3 shrink-0 space-y-2 border-[#E6B85C]/20">
+            {/* Пергаментное досье выбранного региона */}
+            <div
+              className="parchment-panel p-3 rounded-2xl shrink-0 space-y-2.5"
+              style={PARCHMENT_CARD_STYLE}
+            >
               {selectedIsStrait ? (
                 <>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-serif-title text-[15px] font-bold text-[#F6F2EA] leading-tight truncate">
+                      <div className="font-serif-title text-[16px] font-bold text-[#241911] leading-tight truncate">
                         {SOUTH_STRAIT_META.name}
                       </div>
-                      <div className="font-ui text-[9.5px] text-[#A39BAE] truncate mt-0.5">
+                      <div className="font-ui text-[9.5px] font-medium text-[#5E4B39] truncate mt-0.5">
                         Стратегический пролив · {straitMeta.label}
                       </div>
                     </div>
                     <span
                       className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
                       style={{
-                        color: selectedStatusMeta.color,
-                        backgroundColor: selectedStatusMeta.bg,
-                        borderColor: selectedStatusMeta.border
+                        color: selectedStatusMeta.ink,
+                        backgroundColor: selectedStatusMeta.badgeBg,
+                        borderColor: selectedStatusMeta.badgeBorder
                       }}
                     >
                       {selectedStatusMeta.label}
                     </span>
                   </div>
 
-                  <p className="font-body text-[11px] text-[#D8D0DF] leading-snug">
+                  <p className="font-body text-[11px] text-[#3F2F22] leading-snug">
                     Ключ к морским пошлинам и флотской логистике всего региона.
                   </p>
 
-                  {/* Шкала отношений (-3..+3) */}
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-ui text-[10px] text-[#A39BAE]">Отношения:</span>
+                  {/* 7-точечная шкала отношений */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-ui text-[10px] font-semibold text-[#5E4B39]">
+                      Отношения:
+                    </span>
                     <span
                       className="font-ui text-[10.5px] font-bold"
-                      style={{ color: selectedStatusMeta.color }}
+                      style={{ color: selectedStatusMeta.ink }}
                     >
                       {formatScore(selectedRel.score)}
                     </span>
                     <div className="flex items-center gap-1 ml-0.5" aria-hidden="true">
                       {[-3, -2, -1, 0, 1, 2, 3].map((step) => {
                         const active = step === selectedRel.score;
-                        const fill = step < 0 ? '#E5536A' : step === 0 ? '#E6B85C' : '#3EC98A';
+                        const fill = step < 0 ? '#9E2A2B' : step === 0 ? '#8E631D' : '#186E48';
                         return (
                           <span
                             key={step}
-                            className="w-2 h-2 rounded-full transition-all"
+                            className="w-2.5 h-2.5 rounded-full transition-all border"
                             style={{
-                              backgroundColor: fill,
-                              opacity: active ? 1 : 0.22,
-                              boxShadow: active ? `0 0 6px ${fill}` : undefined
+                              backgroundColor: active ? fill : 'transparent',
+                              borderColor: fill,
+                              opacity: active ? 1 : 0.35,
+                              boxShadow: active ? '0 0 0 1.5px rgba(251, 244, 229, 0.9)' : undefined
                             }}
                           />
                         );
@@ -1217,16 +1269,21 @@ export function WorldMapModal({
                     </div>
                   </div>
 
-                  {/* Сводка боёв, если война идёт за пролив */}
                   {recentBattleLog.length > 0 && (
-                    <div className="rounded-xl bg-[#24131B]/90 border border-[#E5536A]/40 px-2.5 py-2 space-y-1">
-                      <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#FF889A]">
+                    <div
+                      className="rounded-xl px-2.5 py-2 space-y-1"
+                      style={{
+                        backgroundColor: 'rgba(158, 42, 43, 0.09)',
+                        border: '1px solid rgba(158, 42, 43, 0.4)'
+                      }}
+                    >
+                      <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#9E2A2B]">
                         Сводки фронта
                       </div>
                       {recentBattleLog.map((entry, idx) => (
                         <p
                           key={`${idx}-${entry}`}
-                          className="font-body text-[10.5px] text-[#F2DDE2] leading-snug"
+                          className="font-body text-[10.5px] text-[#3B1919] leading-snug"
                         >
                           • {entry}
                         </p>
@@ -1239,7 +1296,11 @@ export function WorldMapModal({
                       <button
                         type="button"
                         onClick={handleCabinetClick}
-                        className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 whitespace-nowrap"
+                        className="reigns-btn px-3 py-1.5 font-ui text-[10px] font-bold text-[#241911] cursor-pointer whitespace-nowrap"
+                        style={{
+                          background: 'linear-gradient(180deg, #E3B860 0%, #BD8A32 100%)',
+                          border: '1px solid #8E631D'
+                        }}
                       >
                         {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
                       </button>
@@ -1250,24 +1311,31 @@ export function WorldMapModal({
                 <>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-serif-title text-[15px] font-bold text-[#F6F2EA] leading-tight truncate">
+                      <div className="font-serif-title text-[16px] font-bold text-[#241911] leading-tight truncate">
                         {selectedNation.name}
                       </div>
-                      <div className="font-ui text-[9.5px] text-[#A39BAE] truncate mt-0.5">
+                      <div className="font-ui text-[9.5px] font-medium text-[#5E4B39] truncate mt-0.5">
                         {selectedNation.regionLabel} · столица {selectedNation.capitalName}
                       </div>
                     </div>
                     {selectedIsPlayer ? (
-                      <span className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border border-[#E6B85C]/55 bg-[#E6B85C]/15 text-[#E6B85C] shrink-0 whitespace-nowrap">
+                      <span
+                        className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
+                        style={{
+                          color: '#3A2416',
+                          backgroundColor: 'rgba(181, 139, 66, 0.24)',
+                          borderColor: '#8E631D'
+                        }}
+                      >
                         Ваша держава
                       </span>
                     ) : (
                       <span
                         className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
                         style={{
-                          color: selectedStatusMeta.color,
-                          backgroundColor: selectedStatusMeta.bg,
-                          borderColor: selectedStatusMeta.border
+                          color: selectedStatusMeta.ink,
+                          backgroundColor: selectedStatusMeta.badgeBg,
+                          borderColor: selectedStatusMeta.badgeBorder
                         }}
                       >
                         {selectedStatusMeta.label}
@@ -1275,18 +1343,18 @@ export function WorldMapModal({
                     )}
                   </div>
 
-                  {/* Девиз и трофей */}
                   <div className="space-y-1">
-                    <p className="font-body text-[11px] text-[#D8D0DF] leading-snug">
+                    <p className="font-body text-[11px] italic text-[#3F2F22] leading-snug">
                       «{selectedNation.motto}»
                     </p>
                     {!selectedIsPlayer && selectedNation.territoryName && (
                       <div className="flex items-center gap-1.5 font-ui text-[9.5px]">
-                        <span className="text-[#A39BAE]">Трофей победы:</span>
+                        <span className="text-[#5E4B39]">Трофей победы:</span>
                         <span
-                          className={`font-semibold ${
-                            selectedTerritoryControlled ? 'text-[#3EC98A]' : 'text-[#E6B85C]'
-                          }`}
+                          className="font-bold"
+                          style={{
+                            color: selectedTerritoryControlled ? '#186E48' : '#8E631D'
+                          }}
                         >
                           {selectedTerritoryControlled ? '✓ ' : ''}
                           {selectedNation.territoryName}
@@ -1301,7 +1369,11 @@ export function WorldMapModal({
                         <button
                           type="button"
                           onClick={handleCabinetClick}
-                          className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
+                          className="reigns-btn px-3 py-1.5 font-ui text-[10px] font-bold text-[#241911] cursor-pointer whitespace-nowrap"
+                          style={{
+                            background: 'linear-gradient(180deg, #E3B860 0%, #BD8A32 100%)',
+                            border: '1px solid #8E631D'
+                          }}
                         >
                           В Совет →
                         </button>
@@ -1309,13 +1381,15 @@ export function WorldMapModal({
                     )
                   ) : (
                     <>
-                      {/* 7-точечная шкала отношений */}
+                      {/* Шкала отношений + индикатор перезарядки */}
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-ui text-[10px] text-[#A39BAE]">Отношения:</span>
+                          <span className="font-ui text-[10px] font-semibold text-[#5E4B39]">
+                            Отношения:
+                          </span>
                           <span
                             className="font-ui text-[10.5px] font-bold"
-                            style={{ color: selectedStatusMeta.color }}
+                            style={{ color: selectedStatusMeta.ink }}
                           >
                             {formatScore(selectedRel.score)}
                           </span>
@@ -1323,15 +1397,15 @@ export function WorldMapModal({
                             {[-3, -2, -1, 0, 1, 2, 3].map((step) => {
                               const active = step === selectedRel.score;
                               const fill =
-                                step < 0 ? '#E5536A' : step === 0 ? '#E6B85C' : '#3EC98A';
+                                step < 0 ? '#9E2A2B' : step === 0 ? '#8E631D' : '#186E48';
                               return (
                                 <span
                                   key={step}
-                                  className="w-2 h-2 rounded-full transition-all"
+                                  className="w-2.5 h-2.5 rounded-full transition-all border"
                                   style={{
-                                    backgroundColor: fill,
-                                    opacity: active ? 1 : 0.22,
-                                    boxShadow: active ? `0 0 6px ${fill}` : undefined
+                                    backgroundColor: active ? fill : 'transparent',
+                                    borderColor: fill,
+                                    opacity: active ? 1 : 0.35
                                   }}
                                 />
                               );
@@ -1340,22 +1414,34 @@ export function WorldMapModal({
                         </div>
 
                         {onMapAction && mapCooldown > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#E88D5C]/15 border border-[#E88D5C]/45 font-ui text-[8.5px] font-bold text-[#E88D5C] whitespace-nowrap">
+                          <span
+                            className="px-1.5 py-0.5 rounded-full font-ui text-[8.5px] font-bold whitespace-nowrap"
+                            style={{
+                              color: '#9E2A2B',
+                              backgroundColor: 'rgba(158, 42, 43, 0.12)',
+                              border: '1px solid rgba(158, 42, 43, 0.38)'
+                            }}
+                          >
                             КД {mapCooldown}м
                           </span>
                         )}
                       </div>
 
-                      {/* Последние 2 записи журнала войны */}
                       {recentBattleLog.length > 0 && (
-                        <div className="rounded-xl bg-[#24131B]/90 border border-[#E5536A]/40 px-2.5 py-2 space-y-1">
-                          <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#FF889A]">
+                        <div
+                          className="rounded-xl px-2.5 py-2 space-y-1"
+                          style={{
+                            backgroundColor: 'rgba(158, 42, 43, 0.09)',
+                            border: '1px solid rgba(158, 42, 43, 0.4)'
+                          }}
+                        >
+                          <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#9E2A2B]">
                             Сводки фронта
                           </div>
                           {recentBattleLog.map((entry, idx) => (
                             <p
                               key={`${idx}-${entry}`}
-                              className="font-body text-[10.5px] text-[#F2DDE2] leading-snug"
+                              className="font-body text-[10.5px] text-[#3B1919] leading-snug"
                             >
                               • {entry}
                             </p>
@@ -1363,80 +1449,208 @@ export function WorldMapModal({
                         </div>
                       )}
 
-                      {/* Компактные дипломатические действия и война */}
+                      {/* Дипломатические действия с точными ценами из gameReducer.ts */}
                       <div className="pt-0.5">
                         {confirmWarId === selectedId ? (
-                          <div className="flex items-center gap-1.5 w-full justify-between">
-                            <span className="font-ui text-[9.5px] font-semibold text-[#FF889A] truncate">
-                              Начать войну?
+                          <div
+                            className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2"
+                            style={{
+                              backgroundColor: 'rgba(158, 42, 43, 0.1)',
+                              border: '1px solid rgba(158, 42, 43, 0.48)'
+                            }}
+                          >
+                            <span className="font-ui text-[10px] font-bold text-[#9E2A2B] truncate">
+                              Объявить войну?
                             </span>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 type="button"
                                 onClick={handleConfirmDeclareWar}
-                                className="reigns-btn px-2.5 py-1.5 bg-[#E5536A] border border-[#FF9EB0]/60 font-ui text-[10px] font-bold text-[#F6F2EA] cursor-pointer hover:brightness-110 whitespace-nowrap"
+                                className="reigns-btn px-2.5 py-1.5 font-ui text-[10px] font-bold text-[#FBF4E5] cursor-pointer whitespace-nowrap"
+                                style={{
+                                  background: 'linear-gradient(180deg, #B53536 0%, #862021 100%)',
+                                  border: '1px solid #6D191A'
+                                }}
                               >
                                 Да, в бой!
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmWarId(null)}
-                                className="reigns-btn px-2.5 py-1.5 bg-[#262230] border border-[#F6F2EA]/18 font-ui text-[10px] font-semibold text-[#DDD6E5] cursor-pointer hover:brightness-110 whitespace-nowrap"
+                                className="reigns-btn px-2.5 py-1.5 font-ui text-[10px] font-semibold text-[#241911] cursor-pointer whitespace-nowrap"
+                                style={{
+                                  background: '#EFE2C6',
+                                  border: '1px solid #B58B42'
+                                }}
                               >
                                 Отмена
                               </button>
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {onMapAction && !isSelectedAtWar && (
-                              <button
-                                type="button"
-                                disabled={mapCooldown > 0}
-                                onClick={() => onMapAction('trade_pact', selectedId)}
-                                className="reigns-btn px-2 py-1 bg-[#E6B85C]/14 border border-[#E6B85C]/40 font-ui text-[9.5px] font-bold text-[#E6B85C] cursor-pointer whitespace-nowrap"
-                              >
-                                {mapCooldown > 0 ? `Торг. (${mapCooldown}м)` : 'Торг. пакт'}
-                              </button>
-                            )}
+                          <div className="space-y-1.5">
                             {onMapAction && (
-                              <button
-                                type="button"
-                                disabled={mapCooldown > 0}
-                                onClick={() => onMapAction('spy_network', selectedId)}
-                                className="reigns-btn px-2 py-1 bg-[#4BBFE0]/14 border border-[#4BBFE0]/42 font-ui text-[9.5px] font-bold text-[#7AD6EE] cursor-pointer whitespace-nowrap"
-                              >
-                                {mapCooldown > 0 ? `Шпионаж (${mapCooldown}м)` : 'Шпионаж'}
-                              </button>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {!isSelectedAtWar && (
+                                  <button
+                                    type="button"
+                                    disabled={mapCooldown > 0}
+                                    onClick={() => onMapAction('trade_pact', selectedId)}
+                                    className="reigns-btn px-2 py-1.5 text-left cursor-pointer min-w-0"
+                                    style={
+                                      mapCooldown > 0
+                                        ? {
+                                            background: '#E3D6BC',
+                                            border: '1px solid #C2AE8A',
+                                            color: '#7A6852'
+                                          }
+                                        : {
+                                            background:
+                                              'linear-gradient(180deg, #F6E6BD 0%, #EAD196 100%)',
+                                            border: '1px solid #A47B2B',
+                                            color: '#241911'
+                                          }
+                                    }
+                                  >
+                                    <div className="font-ui text-[10px] font-bold leading-tight truncate">
+                                      {mapCooldown > 0 ? `Торг. пакт (${mapCooldown}м)` : 'Торг. пакт'}
+                                    </div>
+                                    <div className="font-ui text-[8.5px] font-semibold text-[#5E4B39] leading-tight mt-0.5 truncate">
+                                      +5 Каз, −4 Сил
+                                    </div>
+                                  </button>
+                                )}
+
+                                {!isSelectedAtWar && (
+                                  <button
+                                    type="button"
+                                    disabled={mapCooldown > 0 || !defensePactEligible}
+                                    onClick={() => onMapAction('defense_pact', selectedId)}
+                                    className="reigns-btn px-2 py-1.5 text-left cursor-pointer min-w-0"
+                                    style={
+                                      mapCooldown > 0 || !defensePactEligible
+                                        ? {
+                                            background: '#E3D6BC',
+                                            border: '1px solid #C2AE8A',
+                                            color: '#7A6852'
+                                          }
+                                        : {
+                                            background:
+                                              'linear-gradient(180deg, #DCEFE4 0%, #C2E2D0 100%)',
+                                            border: '1px solid #186E48',
+                                            color: '#133C29'
+                                          }
+                                    }
+                                  >
+                                    <div className="font-ui text-[10px] font-bold leading-tight truncate">
+                                      {mapCooldown > 0 ? `Оборона (${mapCooldown}м)` : 'Оборона'}
+                                    </div>
+                                    <div
+                                      className="font-ui text-[8.5px] font-semibold leading-tight mt-0.5 truncate"
+                                      style={{
+                                        color: defensePactEligible && mapCooldown === 0 ? '#186E48' : '#7A6852'
+                                      }}
+                                    >
+                                      {defensePactEligible ? '−5 Каз, щит' : 'нужно отн. +1'}
+                                    </div>
+                                  </button>
+                                )}
+
+                                <button
+                                  type="button"
+                                  disabled={mapCooldown > 0}
+                                  onClick={() => onMapAction('spy_network', selectedId)}
+                                  className="reigns-btn px-2 py-1.5 text-left cursor-pointer min-w-0"
+                                  style={
+                                    mapCooldown > 0
+                                      ? {
+                                          background: '#E3D6BC',
+                                          border: '1px solid #C2AE8A',
+                                          color: '#7A6852'
+                                        }
+                                      : {
+                                          background:
+                                            'linear-gradient(180deg, #DCEAF5 0%, #C3DAEC 100%)',
+                                          border: '1px solid #1D5F8F',
+                                          color: '#133955'
+                                        }
+                                  }
+                                >
+                                  <div className="font-ui text-[10px] font-bold leading-tight truncate">
+                                    {mapCooldown > 0 ? `Шпионаж (${mapCooldown}м)` : 'Шпионаж'}
+                                  </div>
+                                  <div
+                                    className="font-ui text-[8.5px] font-semibold leading-tight mt-0.5 truncate"
+                                    style={{ color: mapCooldown === 0 ? '#1D5F8F' : '#7A6852' }}
+                                  >
+                                    −6 Каз, −3 Нар
+                                  </div>
+                                </button>
+
+                                {!isSelectedAtWar && selectedRel.status !== 'ally' && (
+                                  <button
+                                    type="button"
+                                    disabled={mapCooldown > 0}
+                                    onClick={() => onMapAction('ultimatum', selectedId)}
+                                    className="reigns-btn px-2 py-1.5 text-left cursor-pointer min-w-0"
+                                    style={
+                                      mapCooldown > 0
+                                        ? {
+                                            background: '#E3D6BC',
+                                            border: '1px solid #C2AE8A',
+                                            color: '#7A6852'
+                                          }
+                                        : {
+                                            background:
+                                              'linear-gradient(180deg, #F5DFCE 0%, #EBC7AD 100%)',
+                                            border: '1px solid #A44F1E',
+                                            color: '#4F240D'
+                                          }
+                                    }
+                                  >
+                                    <div className="font-ui text-[10px] font-bold leading-tight truncate">
+                                      {mapCooldown > 0 ? `Ультиматум (${mapCooldown}м)` : 'Ультиматум'}
+                                    </div>
+                                    <div
+                                      className="font-ui text-[8.5px] font-semibold leading-tight mt-0.5 truncate"
+                                      style={{ color: mapCooldown === 0 ? '#7D3B14' : '#7A6852' }}
+                                    >
+                                      +7 Каз, +4 Сил, −6 Нар
+                                    </div>
+                                  </button>
+                                )}
+                              </div>
                             )}
-                            {onMapAction && !isSelectedAtWar && selectedRel.status !== 'ally' && (
-                              <button
-                                type="button"
-                                disabled={mapCooldown > 0}
-                                onClick={() => onMapAction('ultimatum', selectedId)}
-                                className="reigns-btn px-2 py-1 bg-[#E88D5C]/14 border border-[#E88D5C]/45 font-ui text-[9.5px] font-bold text-[#F2AE88] cursor-pointer whitespace-nowrap"
-                              >
-                                {mapCooldown > 0 ? `Ульт. (${mapCooldown}м)` : 'Ультиматум'}
-                              </button>
-                            )}
-                            {onOpenCabinet && (
-                              <button
-                                type="button"
-                                onClick={handleCabinetClick}
-                                className="reigns-btn px-2.5 py-1 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[9.5px] font-bold text-[#E6B85C] cursor-pointer whitespace-nowrap"
-                              >
-                                {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
-                              </button>
-                            )}
-                            {canDeclareWarOnSelected && (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmWarId(selectedId)}
-                                className="reigns-btn px-2.5 py-1 bg-[#E5536A]/18 border border-[#E5536A]/55 font-ui text-[9.5px] font-bold text-[#FF889A] cursor-pointer whitespace-nowrap"
-                              >
-                                ⚔ Война
-                              </button>
-                            )}
+
+                            {/* Нижний ряд: Делегация + 2-tap Война */}
+                            <div className="flex items-center gap-1.5 pt-0.5">
+                              {onOpenCabinet && (
+                                <button
+                                  type="button"
+                                  onClick={handleCabinetClick}
+                                  className="reigns-btn flex-1 px-2.5 py-2 font-ui text-[10px] font-bold text-[#241911] cursor-pointer whitespace-nowrap truncate"
+                                  style={{
+                                    background: 'linear-gradient(180deg, #E3B860 0%, #BD8A32 100%)',
+                                    border: '1px solid #8E631D'
+                                  }}
+                                >
+                                  {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
+                                </button>
+                              )}
+                              {canDeclareWarOnSelected && (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmWarId(selectedId)}
+                                  className="reigns-btn px-3 py-2 font-ui text-[10px] font-bold text-[#FBF4E5] cursor-pointer whitespace-nowrap shrink-0"
+                                  style={{
+                                    background: 'linear-gradient(180deg, #B53536 0%, #862021 100%)',
+                                    border: '1px solid #6D191A'
+                                  }}
+                                >
+                                  ⚔ Война
+                                </button>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1446,14 +1660,17 @@ export function WorldMapModal({
               ) : null}
             </div>
 
-            {/* Хроника соседей (последние 2 NPC-пакта/вражды) */}
+            {/* Хроника соседей */}
             {latestChronicle.length > 0 && (
-              <div className="reigns-panel px-3 py-2 shrink-0 space-y-1 border-[#E6B85C]/18">
+              <div
+                className="parchment-panel px-3 py-2 rounded-2xl shrink-0 space-y-1"
+                style={PARCHMENT_CARD_STYLE}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-ui text-[9px] font-bold uppercase tracking-[0.12em] text-[#E6B85C]">
+                  <span className="font-ui text-[9px] font-bold uppercase tracking-[0.12em] text-[#8E631D]">
                     Хроника соседей
                   </span>
-                  <span className="font-ui text-[8.5px] text-[#A39BAE]">
+                  <span className="font-ui text-[8.5px] font-bold text-[#5E4B39]">
                     {neighborPacts.length}
                   </span>
                 </div>
@@ -1463,7 +1680,7 @@ export function WorldMapModal({
                     return (
                       <div
                         key={pact.id}
-                        className="flex items-start justify-between gap-2 font-body text-[10px] leading-snug text-[#DCD4E4]"
+                        className="flex items-start justify-between gap-2 font-body text-[10px] leading-snug text-[#241911]"
                       >
                         <div className="flex items-start gap-1.5 min-w-0">
                           <span
@@ -1472,7 +1689,7 @@ export function WorldMapModal({
                           />
                           <span className="min-w-0 break-words">{pact.label}</span>
                         </div>
-                        <span className="font-ui text-[8.5px] text-[#A39BAE] shrink-0 whitespace-nowrap mt-0.5">
+                        <span className="font-ui text-[8.5px] font-semibold text-[#5E4B39] shrink-0 whitespace-nowrap mt-0.5">
                           {pact.turn} м.
                         </span>
                       </div>
@@ -1483,17 +1700,20 @@ export function WorldMapModal({
             )}
 
             {/* Трофеи под контролем */}
-            <div className="reigns-panel px-3 py-2 shrink-0">
+            <div
+              className="parchment-panel px-3 py-2 rounded-2xl shrink-0"
+              style={PARCHMENT_CARD_STYLE}
+            >
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-ui text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#E6B85C]">
+                <span className="font-ui text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#8E631D]">
                   Трофеи под контролем
                 </span>
-                <span className="font-ui text-[9.5px] font-semibold text-[#A39BAE]">
+                <span className="font-ui text-[9.5px] font-bold text-[#5E4B39]">
                   {gameState.controlledTerritories.length}
                 </span>
               </div>
               {gameState.controlledTerritories.length === 0 ? (
-                <p className="font-body text-[10.5px] text-[#A39BAE]">
+                <p className="font-body text-[10.5px] text-[#5E4B39]">
                   Пока нет присоединённых земель
                 </p>
               ) : (
@@ -1501,7 +1721,12 @@ export function WorldMapModal({
                   {gameState.controlledTerritories.map((territory) => (
                     <span
                       key={territory}
-                      className="px-2 py-0.5 rounded-full bg-[#3EC98A]/15 border border-[#3EC98A]/45 font-ui text-[9.5px] font-semibold text-[#3EC98A]"
+                      className="px-2 py-0.5 rounded-full font-ui text-[9.5px] font-bold"
+                      style={{
+                        color: '#186E48',
+                        backgroundColor: 'rgba(24, 110, 72, 0.13)',
+                        border: '1px solid rgba(24, 110, 72, 0.42)'
+                      }}
                     >
                       {territory}
                     </span>
@@ -1513,29 +1738,30 @@ export function WorldMapModal({
         ) : (
           /* Вкладка «Мегапроекты» */
           <div className="space-y-2 shrink-0 pb-1">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <span className="font-ui text-[9.5px] text-[#A39BAE]">
+            <div
+              className="parchment-panel flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl"
+              style={PARCHMENT_CARD_STYLE}
+            >
+              <span className="font-ui text-[9.5px] font-semibold text-[#5E4B39]">
                 Казна:{' '}
-                <strong
-                  className={canAffordMegaproject ? 'text-[#E6B85C]' : 'text-[#E5536A]'}
-                >
+                <strong style={{ color: canAffordMegaproject ? '#186E48' : '#9E2A2B' }}>
                   {economyValue}
                 </strong>
-                <span className="text-[#A39BAE]/75"> · порог 8</span>
+                <span className="text-[#5E4B39]"> · −7 Казна · порог 10</span>
               </span>
               <span
                 className="px-2 py-0.5 rounded-full font-ui text-[8.5px] font-bold border whitespace-nowrap"
                 style={
                   mpCooldown > 0
                     ? {
-                        color: '#E88D5C',
-                        backgroundColor: 'rgba(232,141,92,0.14)',
-                        borderColor: 'rgba(232,141,92,0.45)'
+                        color: '#9E2A2B',
+                        backgroundColor: 'rgba(158, 42, 43, 0.12)',
+                        borderColor: 'rgba(158, 42, 43, 0.42)'
                       }
                     : {
-                        color: '#3EC98A',
-                        backgroundColor: 'rgba(62,201,138,0.14)',
-                        borderColor: 'rgba(62,201,138,0.45)'
+                        color: '#186E48',
+                        backgroundColor: 'rgba(24, 110, 72, 0.12)',
+                        borderColor: 'rgba(24, 110, 72, 0.42)'
                       }
                 }
               >
@@ -1554,23 +1780,26 @@ export function WorldMapModal({
                 return (
                   <div
                     key={mp.id}
-                    className={`reigns-panel px-2.5 py-2 flex items-center justify-between gap-2 ${
-                      isCompleted ? 'border-[#3EC98A]/35' : 'border-[#E6B85C]/16'
-                    }`}
+                    className="parchment-panel px-2.5 py-2 rounded-2xl flex items-center justify-between gap-2"
+                    style={{
+                      ...PARCHMENT_CARD_STYLE,
+                      borderColor: isCompleted ? '#186E48' : '#B58B42'
+                    }}
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: mp.accentHex }}
-                        />
-                        <MegaprojectIcon icon={mp.icon} color={mp.accentHex} />
-                        <span className="font-serif-title text-[13px] font-bold text-[#F6F2EA] truncate">
+                          className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border border-[#B58B42]/65"
+                          style={{ backgroundColor: 'rgba(181, 139, 66, 0.14)' }}
+                        >
+                          <MegaprojectIcon icon={mp.icon} color="#8E631D" />
+                        </span>
+                        <span className="font-serif-title text-[13.5px] font-bold text-[#241911] truncate">
                           {mp.name}
                         </span>
                       </div>
 
-                      <p className="font-body text-[9.5px] text-[#CFC7D8] leading-snug truncate">
+                      <p className="font-body text-[9.5px] text-[#5E4B39] leading-snug truncate">
                         {mp.bonusText}
                       </p>
 
@@ -1579,19 +1808,25 @@ export function WorldMapModal({
                           {[1, 2, 3].map((pip) => (
                             <span
                               key={pip}
-                              className="w-3.5 h-1 rounded-full transition-colors"
+                              className="w-4 h-1.5 rounded-full transition-colors border"
                               style={{
                                 backgroundColor:
                                   pip <= stage
                                     ? isCompleted
-                                      ? '#3EC98A'
-                                      : '#E6B85C'
-                                    : 'rgba(246, 242, 234, 0.14)'
+                                      ? '#186E48'
+                                      : '#B58B42'
+                                    : 'rgba(94, 75, 57, 0.14)',
+                                borderColor:
+                                  pip <= stage
+                                    ? isCompleted
+                                      ? '#186E48'
+                                      : '#8E631D'
+                                    : 'rgba(94, 75, 57, 0.3)'
                               }}
                             />
                           ))}
                         </div>
-                        <span className="font-ui text-[8.5px] font-semibold text-[#A39BAE]">
+                        <span className="font-ui text-[8.5px] font-bold text-[#5E4B39]">
                           {stage}/3
                         </span>
                       </div>
@@ -1599,7 +1834,14 @@ export function WorldMapModal({
 
                     <div className="shrink-0">
                       {isCompleted ? (
-                        <span className="inline-flex items-center px-2 py-1 rounded-full bg-[#3EC98A]/16 border border-[#3EC98A]/45 font-ui text-[9px] font-bold text-[#3EC98A] whitespace-nowrap">
+                        <span
+                          className="inline-flex items-center px-2 py-1 rounded-full font-ui text-[9px] font-bold whitespace-nowrap"
+                          style={{
+                            color: '#186E48',
+                            backgroundColor: 'rgba(24, 110, 72, 0.14)',
+                            border: '1px solid rgba(24, 110, 72, 0.45)'
+                          }}
+                        >
                           Построено ✓
                         </span>
                       ) : (
@@ -1607,9 +1849,29 @@ export function WorldMapModal({
                           type="button"
                           disabled={buildDisabled}
                           onClick={() => onBuildMegaproject?.(mp.id)}
-                          className="reigns-btn px-2 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[9px] font-bold text-[#E6B85C] cursor-pointer whitespace-nowrap leading-tight"
+                          className="reigns-btn px-2 py-1.5 text-center cursor-pointer whitespace-nowrap leading-tight"
+                          style={
+                            buildDisabled
+                              ? {
+                                  background: '#E3D6BC',
+                                  border: '1px solid #C2AE8A',
+                                  color: '#7A6852'
+                                }
+                              : {
+                                  background: 'linear-gradient(180deg, #E3B860 0%, #BD8A32 100%)',
+                                  border: '1px solid #8E631D',
+                                  color: '#241911'
+                                }
+                          }
                         >
-                          {mpCooldown > 0 ? `КД ${mpCooldown}м` : 'Строить (−6 Казны)'}
+                          <div className="font-ui text-[9.5px] font-bold">
+                            {mpCooldown > 0 ? `КД ${mpCooldown}м` : 'Строить'}
+                          </div>
+                          {mpCooldown === 0 && (
+                            <div className="font-ui text-[7.8px] font-semibold opacity-80">
+                              −7 Казна · от 10
+                            </div>
+                          )}
                         </button>
                       )}
                     </div>

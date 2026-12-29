@@ -25,7 +25,7 @@ export function clamp(val: number, min: number, max: number): number {
 
 export function getVolatilityMultiplier(turn: number): number {
   const year = Math.floor((Math.max(1, turn) - 1) / 12) + 1;
-  return 1.0 + Math.min(0.65, 0.08 * (year - 1));
+  return 1.0 + Math.min(0.55, 0.07 * (year - 1));
 }
 
 export function getActiveChapterId(turn: number, chapters: Chapter[]): string {
@@ -205,14 +205,10 @@ export function computeEffectiveDeltas(
       }
 
       const currentVal = state.meters[key];
-      if (delta > 0 && currentVal >= 80) {
-        delta *= 0.55;
-      } else if (delta > 0 && currentVal >= 65) {
-        delta *= 0.72;
-      } else if (delta < 0 && currentVal >= 75) {
-        delta *= 1.18;
-      } else if (delta < 0 && currentVal <= 22) {
-        delta *= 0.85;
+      if (delta > 0 && currentVal >= 82) {
+        delta *= 0.8;
+      } else if (delta < 0 && currentVal <= 18) {
+        delta *= 0.82;
       }
     }
 

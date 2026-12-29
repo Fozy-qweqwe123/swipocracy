@@ -22,7 +22,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       effects: [
         { type: 'setCapitalName', name: '__RESTORE_DEFAULT__' },
         { type: 'setFlag', flag: 'renamed_x_city', value: false },
-        { type: 'meter', deltas: { public: 8, economy: -8, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -8, tech: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -1 }
       ],
       outcomeTicker: 'Старое название вернули — люди успокоились, но Маркус дуется.'
@@ -66,7 +66,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'shock',
       effects: [
         { type: 'setCapitalName', name: '__RESTORE_DEFAULT__' },
-        { type: 'meter', deltas: { public: 12, economy: -14, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 12, economy: -10, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -2 }
       ],
       outcomeTicker: 'Площадь ликует! Столица снова «Медиана», но смена вывесок съела бюджет.'
@@ -77,7 +77,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 10, public: -18, tech: 4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 10, public: -12, tech: 4 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_xcity_corp',
@@ -111,7 +111,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'reject',
       effects: [
         { type: 'setCapitalName', name: '__RESTORE_DEFAULT__' },
-        { type: 'meter', deltas: { public: 10, security: 6, economy: -10 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 10, security: 6, economy: -8 }, ignoreScaling: true }
       ],
       outcomeTicker: 'Вы выкупили вывески обратно — Икс-Сити стал легендой учебников истории.'
     },
@@ -120,7 +120,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 18, tech: 12, security: -14, public: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 14, tech: 8, security: -12, public: -10 }, ignoreScaling: true },
         { type: 'setFlag', flag: 'mars_ticket', value: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 2 }
       ],
@@ -143,7 +143,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Откатить блокировку тихо',
       tone: 'diplomatic',
       emotion: 'shock',
-      effects: [{ type: 'meter', deltas: { tech: 10, public: 6, security: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 6, public: 6, security: -10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Объявить учениями Рунета',
@@ -151,7 +151,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 8, tech: -10, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: -12, public: -6 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_vpn_braindrain',
@@ -185,7 +185,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Объявить IT-амнистию!',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 14, economy: 6, security: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 10, economy: 6, security: -10 }, ignoreScaling: true }]
     }
   },
 
@@ -205,7 +205,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Вернуть старый герб с орлом',
       tone: 'diplomatic',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { public: 6, economy: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 8, economy: -6 }, ignoreScaling: true }]
     },
     right: {
       label: '«Потом полюбят!» — выпускаем мерч',
@@ -213,7 +213,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: -6, economy: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: -8, economy: 6 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_redesign_boom',
@@ -241,13 +241,13 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Отдать прибыль на парки',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 12, economy: 4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 12, economy: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Заказать редизайн денег!',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 10, tech: 6, public: -4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 10, tech: 4, public: -6 }, ignoreScaling: true }]
     }
   },
 
@@ -277,7 +277,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 12, public: -10, tech: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 10, public: -10, tech: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 1 }
       ]
     }
@@ -301,14 +301,14 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'neutral',
       effects: [
         { type: 'removeModifier', modifierId: 'mod_ai_ministries' },
-        { type: 'meter', deltas: { public: 10, economy: -10, tech: -6 }, ignoreScaling: true }
+        { type: 'meter', deltas: { public: 8, economy: -10, tech: -8 }, ignoreScaling: true }
       ]
     },
     right: {
       label: 'Переобучить их в промпт-инженеры',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 10, economy: 8, public: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 6, economy: 6, public: -10 }, ignoreScaling: true }]
     }
   },
 
@@ -328,7 +328,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { public: -8, tech: -10, security: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: -6, tech: -10, security: 6 }, ignoreScaling: true },
         { type: 'removeModifier', modifierId: 'mod_bot_farm' }
       ]
     },
@@ -336,7 +336,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Сказать: это волонтёры!',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { public: -14, security: 8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: -12, security: 6 }, ignoreScaling: true }]
     }
   },
   {
@@ -354,7 +354,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Частично компенсировать',
       tone: 'populist',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: -12, public: 8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: -10, public: 10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Крипта — личный риск!',
@@ -379,7 +379,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Ввести лимиты на майнинг',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { security: 6, public: 6, economy: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 6, public: 8, economy: -6, tech: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Перенаправить тепло в теплицы!',
@@ -387,7 +387,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 8, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 6, security: -10 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_crypto_stage2',
@@ -415,7 +415,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Зафиксировать в золотой запас',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { economy: 14, security: 6, tech: -4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 10, security: 6, tech: -8 }, ignoreScaling: true }]
     },
     right: {
       label: 'ДЕРЖАТЬ ДО ЛУНЫ!',
@@ -423,7 +423,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: -10, public: 8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, economy: -10, public: 8 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_crypto_crash',
@@ -451,13 +451,13 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Скупить карты для своих ИИ!',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 14, economy: -10, public: 4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 10, economy: -10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Пусть рынок сам разгребает',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { economy: -12, public: -6, security: 6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: -8, public: -6, security: 6 }, ignoreScaling: true }]
     }
   },
 
@@ -476,7 +476,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Откатить обновление до суда',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { security: 8, tech: -8, public: -4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 8, tech: -10, public: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Мопсы свободны! Чиним промпт',
@@ -484,7 +484,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 6, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, tech: 4, security: -10 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_ai_court_2',
@@ -512,13 +512,13 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Оставить только для штрафов',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { economy: 10, security: 6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 6, security: 4, tech: -8 }, ignoreScaling: true }]
     },
     right: {
       label: 'Даёшь полную ИИ-юстицию!',
       tone: 'tech',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 12, economy: 10, security: -10 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 8, economy: 6, security: -12 }, ignoreScaling: true }]
     }
   },
 
@@ -538,7 +538,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Разделить сервисы обратно',
       tone: 'diplomatic',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 10, public: 8, security: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 6, public: 6, security: -10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Держать всё в одном окне!',
@@ -546,7 +546,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'reject',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: -8, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: -12, public: -8 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_superapp_2',
@@ -574,13 +574,13 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Никаких платных очередей!',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 10, economy: -4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 10, economy: -6 }, ignoreScaling: true }]
     },
     right: {
       label: 'VIP-подписка «Гражданин+»!',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 14, public: -12 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 12, public: -12 }, ignoreScaling: true }]
     }
   },
 
@@ -600,7 +600,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Таможня — только наш софт!',
       tone: 'hawk',
       emotion: 'reject',
-      effects: [{ type: 'meter', deltas: { security: 10, economy: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 8, economy: -6, tech: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Объединить системы ради оборота',
@@ -608,7 +608,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'neutral',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 12, tech: 6, security: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 4, security: -10 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_wei_port_2',
@@ -636,13 +636,13 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Выкупить контроль обратно',
       tone: 'hawk',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { security: 12, economy: -10 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 10, economy: -10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Продлить выгодный союз',
       tone: 'diplomatic',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 14, tech: 6, security: -8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 10, tech: 4, security: -10 }, ignoreScaling: true }]
     }
   },
 
@@ -662,7 +662,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Остановиться на аттракционе',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { economy: 8, public: 8, tech: -4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 6, public: 6, tech: -8 }, ignoreScaling: true }]
     },
     right: {
       label: 'Тянуть трос до орбиты!',
@@ -670,7 +670,7 @@ export const CONSEQUENCE_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { tech: 14, economy: -10 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 10, economy: -10 }, ignoreScaling: true },
         {
           type: 'scheduleEvent',
           eventId: 'evt_space_lift_2',
@@ -698,13 +698,13 @@ export const CONSEQUENCE_CARDS: Card[] = [
       label: 'Отправить учёных бесплатно',
       tone: 'tech',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { tech: 14, public: 8 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 10, public: 6, economy: -12 }, ignoreScaling: true }]
     },
     right: {
       label: 'VIP-билеты по $100 млн!',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { economy: 18, public: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 12, public: -10, tech: -4 }, ignoreScaling: true }]
     }
   }
 ];

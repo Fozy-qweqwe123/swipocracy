@@ -23,7 +23,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: -6, security: 6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: -8, security: 6 }, ignoreScaling: true },
         {
           type: 'newsTicker',
           headline: 'Эффект Стрейзанд: ролик из караоке собрал 12 млн просмотров!',
@@ -36,7 +36,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, security: -10 }, ignoreScaling: true },
         {
           type: 'newsTicker',
           headline: 'Официальный канал власти дропнул фонк-ремикс из караоке!',
@@ -64,7 +64,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: -4, public: 8, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: -6, public: 6, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -1 }
       ],
       outcomeTicker: 'Маркус Икс назвал столицу «устаревшим интерфейсом».'
@@ -75,7 +75,7 @@ export const ONBOARDING_CARDS: Card[] = [
       emotion: 'smug',
       showEchoHint: true,
       effects: [
-        { type: 'meter', deltas: { economy: 14, tech: 10, public: -8, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 12, tech: 6, public: -10, security: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 },
         { type: 'setFlag', flag: 'renamed_x_city', value: true },
         { type: 'setCapitalName', name: 'Икс-Сити' },
@@ -113,7 +113,7 @@ export const ONBOARDING_CARDS: Card[] = [
       label: 'Импровизировать всерьёз',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { security: 8, economy: 4, public: -4 }, ignoreScaling: true }],
+      effects: [{ type: 'meter', deltas: { security: 6, economy: 4, public: -8, tech: -4 }, ignoreScaling: true }],
       outcomeTicker: 'Речь прошла сухо, но курс не шелохнулся.'
     },
     right: {
@@ -121,7 +121,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 12, tech: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, tech: 4, security: -8, economy: -4 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Вся страна спорит: окрошка на квасе или кефире!', tone: 'meme' }
       ]
     }
@@ -145,7 +145,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 10, tech: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, tech: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ]
     },
@@ -154,7 +154,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'shock',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 6, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, security: -10 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'В конверте оказался лишь пароль от гос-Wi-Fi: «123456»!', tone: 'meme' }
       ]
     }
@@ -178,7 +178,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 4, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: -4, security: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 1 }
       ]
     },
@@ -187,7 +187,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 12, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ]
     }
@@ -210,7 +210,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, security: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vitalik', delta: 1 },
         { type: 'newsTicker', headline: 'Новый лидер приехал на присягу в старой «Приоре»!', tone: 'meme' }
       ]
@@ -220,7 +220,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vitalik', delta: -1 }
       ]
     }
@@ -243,14 +243,14 @@ export const ONBOARDING_CARDS: Card[] = [
       label: 'Вернуть обычную деревянную',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { security: 6, economy: 4, tech: -4 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { security: 4, economy: 4, tech: -6, public: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Ставь куб — пусть обсуждают!',
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 8, public: 6, economy: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 6, public: 4, economy: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 }
       ]
     }
@@ -274,7 +274,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: -1 }
       ]
     },
@@ -283,7 +283,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 12, economy: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: 4, security: -10, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ]
     }
@@ -307,7 +307,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 4, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, security: 4, economy: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 }
       ]
     },
@@ -316,7 +316,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: -4, tech: 2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, public: -6, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ]
     }
@@ -340,7 +340,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: -2 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ]
     },
@@ -349,7 +349,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { economy: 12, tech: 6, security: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { economy: 8, tech: 4, security: -12 }, ignoreScaling: true },
         { type: 'newsTicker', headline: 'Договор подписан: аналитики ищут сноску №47.', tone: 'alert' }
       ]
     }
@@ -373,7 +373,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { security: 6, tech: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 4, tech: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: -1 }
       ]
     },
@@ -382,7 +382,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, public: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: -4, security: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ]
     }
@@ -405,14 +405,14 @@ export const ONBOARDING_CARDS: Card[] = [
       label: 'Обойдёмся живыми людьми',
       tone: 'diplomatic',
       emotion: 'neutral',
-      effects: [{ type: 'meter', deltas: { public: 8, security: 4, tech: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 4, security: 4, tech: -8, economy: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Включить автопилот на неделю!',
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 12, economy: 6, public: -6, security: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { tech: 8, economy: 4, public: -8, security: -6 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 1 }
       ]
     }
@@ -436,7 +436,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: -8 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, public: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: -1 }
       ]
     },
@@ -445,7 +445,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 12, economy: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 8, economy: -8 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ]
     }
@@ -469,7 +469,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { public: 10, tech: 4, security: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { public: 6, tech: 4, security: -10 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: -1 }
       ]
     },
@@ -478,7 +478,7 @@ export const ONBOARDING_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { security: 10, public: -6, tech: -4 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 8, public: -8, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 1 }
       ]
     }
@@ -499,13 +499,13 @@ export const ONBOARDING_CARDS: Card[] = [
       label: 'Перевести всех на чай!',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { economy: 10, public: 6, tech: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { economy: 8, public: 4, tech: -8, security: -4 }, ignoreScaling: true }]
     },
     right: {
       label: 'Без эспрессо реформы встанут',
       tone: 'cynical',
       emotion: 'smug',
-      effects: [{ type: 'meter', deltas: { tech: 8, security: 4, economy: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { tech: 6, security: 4, economy: -10 }, ignoreScaling: true }]
     }
   },
   {
@@ -526,14 +526,14 @@ export const ONBOARDING_CARDS: Card[] = [
       label: 'Обещать смелые реформы сразу!',
       tone: 'populist',
       emotion: 'approve',
-      effects: [{ type: 'meter', deltas: { public: 10, tech: 4, economy: -6 }, ignoreScaling: true }]
+      effects: [{ type: 'meter', deltas: { public: 6, tech: 4, economy: -10 }, ignoreScaling: true }]
     },
     right: {
       label: 'Обещать стабильность и паузу',
       tone: 'diplomatic',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { security: 8, economy: 6, public: -6 }, ignoreScaling: true },
+        { type: 'meter', deltas: { security: 6, economy: 4, public: -10, tech: -4 }, ignoreScaling: true },
         { type: 'loyalty', characterId: 'char_vladimir_derzhavin', delta: 1 }
       ]
     }

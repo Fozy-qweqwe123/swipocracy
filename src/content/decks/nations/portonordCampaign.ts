@@ -25,7 +25,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 8, economy: 6, public: -4 } },
+        { type: 'meter', deltas: { tech: 6, economy: 4, public: -8 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: 1 }
       ],
       outcomeTicker: 'В Норд-Гавани самая холодная купель и самый быстрый пинг в море.'
@@ -35,7 +35,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 10, tech: 4, security: -8 } },
+        { type: 'meter', deltas: { economy: 6, security: -6, public: -4 } },
         { type: 'loyalty', characterId: 'char_pavel_cipher', delta: -1 }
       ],
       outcomeTicker: 'Бюджет заливает криптовалюта, но чайки у причала греют лапы об кабель.'
@@ -58,7 +58,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { economy: 10, public: 4, tech: -8 } },
+        { type: 'meter', deltas: { economy: 7, public: 4, tech: -12 } },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: 1 }
       ],
       outcomeTicker: 'Баржи платят пошлину в казну, но стартаперы хмурятся.'
@@ -69,7 +69,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       effects: [
         { type: 'addModifier', modifierId: 'mod_offshore_cushion' },
-        { type: 'meter', deltas: { economy: 8, tech: 6, security: -8 } },
+        { type: 'meter', deltas: { economy: 6, security: -7 } },
         { type: 'loyalty', characterId: 'char_elvira_key', delta: -1 }
       ],
       outcomeTicker: 'Норд-Гавань стала плавучим сейфом — подушка готова, разведка нервничает.'
@@ -93,7 +93,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'reject',
       effects: [
         { type: 'setFlag', flag: 'PORT_SMUGGLING', value: false },
-        { type: 'meter', deltas: { security: 8, public: 4, economy: -8 } },
+        { type: 'meter', deltas: { security: 7, public: 4, economy: -12 } },
         { type: 'loyalty', characterId: 'char_vitalik', delta: 1 }
       ],
       outcomeTicker: 'Маяк снова светит только кораблям, а не ночным курьерам.'
@@ -105,7 +105,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'PORT_SMUGGLING', value: true },
-        { type: 'meter', deltas: { economy: 10, tech: 4, security: -8 } },
+        { type: 'meter', deltas: { economy: 8, security: -6 } },
         { type: 'loyalty', characterId: 'char_vitalik', delta: -1 }
       ],
       outcomeTicker: 'В трюмах тихо, в конверте тепло — схема с маяком запущена.'
@@ -129,7 +129,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_drone_shield' },
-        { type: 'meter', deltas: { security: 8, economy: -6, public: 4 } },
+        { type: 'meter', deltas: { security: 8, economy: -10, public: 4 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: 1 }
       ],
       outcomeTicker: 'Над акваторией развернули купол ПВО и морских дронов.'
@@ -139,7 +139,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { tech: 10, economy: 4, security: -8 } },
+        { type: 'meter', deltas: { tech: 6, security: -6 } },
         { type: 'loyalty', characterId: 'char_general_gromov', delta: -1 }
       ],
       outcomeTicker: 'Теперь буй шлёт нам прогноз клёва и чужие радиопереговоры.'
@@ -163,7 +163,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_green_tax' },
-        { type: 'meter', deltas: { public: 8, tech: 4, economy: -8 } },
+        { type: 'meter', deltas: { public: 6, tech: 4, economy: -12 } },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: 1 }
       ],
       outcomeTicker: 'Тюлени довольны, портовые грузчики считают копейки.'
@@ -173,7 +173,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 8, security: 4, public: -10 } },
+        { type: 'meter', deltas: { economy: 6, public: -10 } },
         { type: 'loyalty', characterId: 'char_freya_nord', delta: -1 }
       ],
       outcomeTicker: 'Ледоколы вышли по расписанию, а в соцсетях гремит мем про китов.'
@@ -198,7 +198,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'ARCTIC_DEAL', value: true },
-        { type: 'meter', deltas: { economy: 10, tech: 6, security: -10 } },
+        { type: 'meter', deltas: { economy: 6, tech: 4, security: -8 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: 1 }
       ],
       outcomeTicker: 'Причал №4 сверкает иероглифами, а в казне звенит валюта.'
@@ -208,7 +208,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 8, public: 6, economy: -10 } },
+        { type: 'meter', deltas: { security: 8, public: 4, economy: -12 } },
         { type: 'loyalty', characterId: 'char_chairman_wei', delta: -1 }
       ],
       outcomeTicker: 'Сухой док строим сами — медленно, дорого, зато без мелкого шрифта.'
@@ -231,7 +231,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 8, tech: 6, economy: -8 } },
+        { type: 'meter', deltas: { public: 5, tech: 4, economy: -10 } },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: 1 }
       ],
       outcomeTicker: 'Туристы в восторге фоткают квадрат; боцманы путают левый и правый берег.'
@@ -241,7 +241,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'diplomatic',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { security: 6, economy: 4, public: -6 } },
+        { type: 'meter', deltas: { security: 8, economy: 4, public: -6, tech: -6 } },
         { type: 'loyalty', characterId: 'char_artem_siniy', delta: -1 }
       ],
       outcomeTicker: 'Навигация не пострадала, но дизайнер пообещал злой пост.'
@@ -264,7 +264,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 12, public: -6, security: -6 } },
+        { type: 'meter', deltas: { economy: 10, public: -8, security: -4 } },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: 1 }
       ],
       outcomeTicker: 'Деньги пришли авансом, акт приёмки подписываем до оттепели.'
@@ -274,7 +274,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { public: 10, security: 4, economy: -8 } },
+        { type: 'meter', deltas: { public: 8, economy: -10 } },
         { type: 'loyalty', characterId: 'char_ronald_gold', delta: -1 }
       ],
       outcomeTicker: 'Голд назвал сделку «холодной» и пригрозил пошлиной на треску.'
@@ -297,7 +297,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'approve',
       effects: [
-        { type: 'meter', deltas: { tech: 10, public: 4, security: -8 } },
+        { type: 'meter', deltas: { tech: 5, public: 4, security: -8 } },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: 1 }
       ],
       outcomeTicker: 'Даже белые медведи теперь ловят 4K без лагов, а Совбез пьёт валерьянку.'
@@ -307,7 +307,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'hawk',
       emotion: 'smug',
       effects: [
-        { type: 'meter', deltas: { economy: 8, security: 6, tech: -8 } },
+        { type: 'meter', deltas: { economy: 6, security: 7, tech: -12 } },
         { type: 'loyalty', characterId: 'char_marcus_x', delta: -1 }
       ],
       outcomeTicker: 'Капсулы арестованы как «космический прилов» до оплаты пошлины.'
@@ -331,7 +331,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_sovereign_net' },
-        { type: 'meter', deltas: { security: 10, tech: -10, public: -4 } },
+        { type: 'meter', deltas: { security: 9, tech: -12, public: -4 } },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: 1 }
       ],
       outcomeTicker: 'На кабеле стоит пломба: пинг вырос вдвое, зато в чатах тишь и гладь.'
@@ -341,7 +341,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'tech',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { tech: 10, public: 4, security: -8 } },
+        { type: 'meter', deltas: { tech: 5, public: 4, security: -8 } },
         { type: 'loyalty', characterId: 'char_ekaterina_censor', delta: -1 }
       ],
       outcomeTicker: 'Свободный трафик снова гудит по дну моря под бурчание регуляторов.'
@@ -365,7 +365,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       effects: [
         { type: 'addModifier', modifierId: 'mod_media_fog' },
-        { type: 'meter', deltas: { public: 12, economy: -8, security: -4 } },
+        { type: 'meter', deltas: { public: 8, economy: -8, security: -4 } },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: 1 }
       ],
       outcomeTicker: 'Стрим побил рекорды, но новостной шум накрыл серьёзные сводки.'
@@ -375,7 +375,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'cynical',
       emotion: 'reject',
       effects: [
-        { type: 'meter', deltas: { economy: 8, security: 6, public: -8 } },
+        { type: 'meter', deltas: { economy: 6, public: -8 } },
         { type: 'loyalty', characterId: 'char_mikhail_lyam', delta: -1 }
       ],
       outcomeTicker: 'Заплыв отменили, а причальные краны покрасили свежей краской.'
@@ -399,7 +399,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_ai_ministries' },
-        { type: 'meter', deltas: { tech: 8, economy: 4, public: -6 } },
+        { type: 'meter', deltas: { tech: 6, economy: -4, public: -6 } },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: 1 }
       ],
       outcomeTicker: 'Алгоритмы рулят портом быстрее людей; профсоюз боцманов бастует.'
@@ -409,7 +409,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       tone: 'populist',
       emotion: 'neutral',
       effects: [
-        { type: 'meter', deltas: { public: 8, security: 6, tech: -8 } },
+        { type: 'meter', deltas: { public: 5, security: 4, tech: -10 } },
         { type: 'loyalty', characterId: 'char_sammy_oracle', delta: -1 }
       ],
       outcomeTicker: 'Лоцманы выдохнули, но Оракул назвал порт «аналоговой гаванью».'
@@ -436,7 +436,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'PORT_SMUGGLING', value: true },
-        { type: 'meter', deltas: { economy: 10, tech: 6, security: -8 } },
+        { type: 'meter', deltas: { economy: 8, security: -8 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_pn_convoy_14',
@@ -459,7 +459,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       showEchoHint: true,
       effects: [
         { type: 'setFlag', flag: 'ARCTIC_DEAL', value: true },
-        { type: 'meter', deltas: { economy: 8, security: 6, public: -6 } },
+        { type: 'meter', deltas: { economy: 6, security: 4, public: -9 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_pn_convoy_14',
@@ -496,7 +496,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       effects: [
         { type: 'setFlag', flag: 'PORT_SMUGGLING', value: false },
         { type: 'addModifier', modifierId: 'mod_insider_brief' },
-        { type: 'meter', deltas: { security: 8, public: 6, economy: -8 } },
+        { type: 'meter', deltas: { security: 8, public: 4, economy: -10 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_pn_convoy_15',
@@ -520,7 +520,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       effects: [
         { type: 'setFlag', flag: 'PORT_SMUGGLING', value: true },
         { type: 'addModifier', modifierId: 'mod_offshore_cushion' },
-        { type: 'meter', deltas: { economy: 10, tech: 6, security: -10 } },
+        { type: 'meter', deltas: { economy: 8, tech: 4, security: -8 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_pn_convoy_15',
@@ -557,7 +557,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       effects: [
         { type: 'setFlag', flag: 'ARCTIC_DEAL', value: true },
         { type: 'addModifier', modifierId: 'mod_trade_corridor' },
-        { type: 'meter', deltas: { economy: 10, public: 4, security: -8 } },
+        { type: 'meter', deltas: { economy: 7, public: 4, security: -8 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_pn_convoy_16',
@@ -581,7 +581,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       effects: [
         { type: 'setFlag', flag: 'ARCTIC_DEAL', value: false },
         { type: 'addModifier', modifierId: 'mod_war_economy' },
-        { type: 'meter', deltas: { security: 10, tech: 4, economy: -10 } },
+        { type: 'meter', deltas: { security: 10, economy: -12 } },
         {
           type: 'scheduleEvent',
           eventId: 'evt_pn_convoy_16',
@@ -616,7 +616,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'approve',
       effects: [
         { type: 'addModifier', modifierId: 'mod_peace_treaty' },
-        { type: 'meter', deltas: { tech: 10, public: 8, security: -8 } },
+        { type: 'meter', deltas: { tech: 6, public: 5, security: -8 } },
         { type: 'addWorldTag', tag: 'portonord_crypto_haven', label: 'Крипто-гавань' },
         {
           type: 'newsTicker',
@@ -632,7 +632,7 @@ export const PORTONORD_CAMPAIGN_CARDS: Card[] = [
       emotion: 'smug',
       effects: [
         { type: 'addModifier', modifierId: 'mod_defense_pact' },
-        { type: 'meter', deltas: { security: 10, economy: 8, public: -8 } },
+        { type: 'meter', deltas: { security: 9, economy: -4, public: -7 } },
         { type: 'addWorldTag', tag: 'portonord_arctic_citadel', label: 'Ледовая цитадель' },
         {
           type: 'newsTicker',

@@ -156,6 +156,7 @@ export function App() {
             lastDeltas={gameState.lastDeltas}
             lastShiftId={gameState.lastShiftId}
             trophyBonus={Math.min(2, gameState.controlledTerritories.length)}
+            goldenBalanceStreak={gameState.goldenBalanceStreak ?? 0}
           />
           <NewsTicker gameState={gameState} />
           {gameState.warTheater && (
@@ -164,6 +165,23 @@ export function App() {
               onOfferPeace={(act) => runWarOffer(act)}
               onOpenMap={() => setWorldMapOpen(true)}
             />
+          )}
+          {/* Динамическая точка крепления тоста строго под СВОДКОЙ и линией фронта — без перекрытия на 360×640 */}
+          {lastToast && !activeCutscene && (
+            <div className="pointer-events-none relative h-0 w-full z-50">
+              <div className="absolute top-1.5 left-2.5 right-2.5 flex justify-center">
+                <div
+                  className="py-1.5 px-3.5 rounded-full font-ui text-[10.5px] leading-tight font-bold text-[#F8F0DF] text-center truncate max-w-[94%] border border-[#C69B4B]"
+                  style={{
+                    background: 'linear-gradient(180deg, #3C2618 0%, #24160D 100%)',
+                    boxShadow:
+                      '0 8px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(240, 210, 132, 0.3)'
+                  }}
+                >
+                  {lastToast}
+                </div>
+              </div>
+            </div>
           )}
           <SwipeCardStage
             gameState={gameState}
@@ -182,15 +200,6 @@ export function App() {
       {screen === 'legacy' && <LegacyScreen />}
 
       {chapterBanner && !activeCutscene && <ChapterBanner {...chapterBanner} />}
-
-      {/* Всплывающий тост событий */}
-      {lastToast && !activeCutscene && (
-        <div className="pointer-events-none fixed sm:absolute left-2 right-2 top-[132px] z-50 flex justify-center">
-          <div className="py-1 px-3 rounded-full bg-[#1C1824]/95 border border-[#E6B85C]/60 shadow-2xl backdrop-blur-md font-ui text-[10.5px] leading-tight font-semibold text-[#E6B85C] text-center truncate max-w-[92%]">
-            {lastToast}
-          </div>
-        </div>
-      )}
 
       <ArchiveModal />
       {gameState && (

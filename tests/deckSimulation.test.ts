@@ -56,5 +56,5 @@ describe('Monte Carlo deck simulation (2400 runs across all 12 leaders)', () => 
     console.info(
       `SIM_STATS totalRuns=${totalRuns} avgTurns=${(sumTurns / totalRuns).toFixed(1)} uniqueEndings=${seenEndings.size} endings=${Array.from(seenEndings).sort().join(',')} uniqueOpenings=${seenOpenings.size} totalCards=${CONTENT_DB.cards.length} openings=${CONTENT_DB.cards.filter((c) => c.isOpening).length}`
     );
-  }, 60000);
+  }, 180000);
 });

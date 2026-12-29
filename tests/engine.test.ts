@@ -753,3 +753,89 @@ describe('Swipocracy v2.0: 6 Nation Campaigns, State Trumps, Geopolitics 2.0 & M
     expect(d.economy).toBeLessThanOrEqual(-12);
   });
 });
+
+describe('Swipocracy v3.0: Golden Balance, Rank Receipt, Relics & Trade-off Costs', () => {
+  it('awards Golden Balance points every 3 consecutive turns in [35..65] and adds +1 with Royal Seal', () => {
+    const baseMeta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state, nextMeta: meta } = startRun('char_vladimir_derzhavin', CONTENT_DB, baseMeta, 3030, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    const beforePts = meta.legacyPoints;
+    for (let i = 0; i < 3; i++) {
+      state.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+      const r = resolveSwipe(state, 'left', CONTENT_DB, meta);
+      state = r.nextState;
+      meta = r.nextMeta;
+      // Keep inside [35..65] to isolate the 3-turn streak reward
+      state.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+    }
+    expect(state.goldenBalanceStreak).toBe(3);
+    expect(state.goldenBalancePointsEarned).toBe(2);
+    expect(meta.legacyPoints).toBeGreaterThanOrEqual(beforePts + 2);
+
+    // Royal Seal relic boosts Golden Balance bonus by +1
+    meta.legacyPoints = 60;
+    const sealBuy = purchaseMetaUnlock(meta, 'meta_royal_seal');
+    expect(sealBuy.purchased).toBe(true);
+    expect(sealBuy.nextMeta.equippedRelicIds).toContain('meta_royal_seal');
+    let sealedRun = startRun('char_vladimir_derzhavin', CONTENT_DB, sealBuy.nextMeta, 3031, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    let s2 = sealedRun.state;
+    let m2 = sealedRun.nextMeta;
+    for (let i = 0; i < 3; i++) {
+      s2.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+      const r = resolveSwipe(s2, 'right', CONTENT_DB, m2);
+      s2 = r.nextState;
+      m2 = r.nextMeta;
+    }
+    expect(s2.goldenBalancePointsEarned).toBe(3);
+  });
+
+  it('produces itemized runScoreBreakdown with rank S–D on run end', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state, nextMeta } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 4040, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    state.turn = 24;
+    state.meters.public = 0;
+    const dying = resolveSwipe(state, 'left', CONTENT_DB, nextMeta);
+    expect(dying.nextState.status).toBe('dying');
+    expect(dying.nextState.runScoreBreakdown).toBeTruthy();
+    expect(['S', 'A', 'B', 'C', 'D']).toContain(dying.nextState.runScoreBreakdown?.rank);
+
+    const ended = resolveSwipe(dying.nextState, 'left', CONTENT_DB, dying.nextMeta);
+    expect(ended.nextState.status).toBe('ended');
+    expect(ended.nextState.runScoreBreakdown?.totalPoints).toBeGreaterThan(0);
+    expect(ended.nextState.runScoreBreakdown?.items.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('reduces Cabinet cooldown by 1 when Crisis Dossier relic is equipped and charges real Trump/Map costs', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    meta.legacyPoints = 100;
+    const bought = purchaseMetaUnlock(meta, 'meta_crisis_dossier');
+    expect(bought.purchased).toBe(true);
+
+    const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, bought.nextMeta, 5050, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    // Mediana doctrine (-2) + Crisis Dossier (-1) = 7 - 3 = 4
+    const cab = performCabinetAction(state, 'summon_advisor', 'char_general_gromov', CONTENT_DB, bought.nextMeta);
+    expect(cab.executed).toBe(true);
+    expect(cab.nextState.cabinetActionCooldown).toBe(4);
+
+    // State Council Trump charges economy trade-off
+    const trump = activateTrump(state, CONTENT_DB, bought.nextMeta);
+    expect(trump.activated).toBe(true);
+    expect(trump.nextState.meters.economy).toBe(state.meters.economy - 6);
+
+    // Trade pact charges security trade-off
+    const trade = performMapAction(state, 'trade_pact', 'nation_steppe', CONTENT_DB, bought.nextMeta);
+    expect(trade.executed).toBe(true);
+    expect(trade.nextState.meters.security).toBe(state.meters.security - 4);
+  });
+});

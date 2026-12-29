@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { CONTENT_DB } from '../../content/decks';
 import { METERS } from '../../content/metrics';
 import { SOUTH_STRAIT_META } from '../../content/nations';
-import type { NationEmblem } from '../../engine/types';
+import type { NationEmblem, RunModifierMode } from '../../engine/types';
 import { MeterIcon, SmallPixelIcon } from '../../pixel-art/icons';
 import { PortraitView } from '../../pixel-art/PortraitView';
 import { useGameStore } from '../../store/useGameStore';
+
+type DifficultyStoreSlice = {
+  setRunModifier?: (mode: RunModifierMode) => void;
+};
 
 function NationCrest({
   emblem,
@@ -189,6 +193,7 @@ function getNationShortName(nationId: string): string {
 }
 
 export function LeaderSelectScreen() {
+  const store = useGameStore();
   const {
     selectedMode,
     selectedNationId,
@@ -201,7 +206,14 @@ export function LeaderSelectScreen() {
     setInheritWorld,
     setScreen,
     beginNewRun
-  } = useGameStore();
+  } = store;
+  const { setRunModifier } = store as typeof store & DifficultyStoreSlice;
+
+  const unlockedMetaItems = metaState.unlockedMetaItems ?? [];
+  const hasHardcore = unlockedMetaItems.includes('meta_hardcore');
+  const hasChaos = unlockedMetaItems.includes('meta_chaos');
+  const showDifficultyStrip = hasHardcore || hasChaos;
+  const selectedModifier: RunModifierMode = metaState.selectedRunModifier ?? 'normal';
 
   const nations = CONTENT_DB.nations;
   const nationIdx = Math.max(
@@ -355,6 +367,40 @@ export function LeaderSelectScreen() {
         </button>
       )}
 
+      {/* Выбор сложности (после покупки в магазине «Наследие») */}
+      {showDifficultyStrip && (
+        <div className="grid grid-cols-3 gap-1 p-0.5 mt-1.5 rounded-full bg-[#1D1926] border border-[#F6F2EA]/10 shrink-0">
+          {(
+            [
+              { mode: 'normal', label: 'Обычный', unlocked: true, accent: '#E6B85C' },
+              { mode: 'hardcore', label: 'Хардкор', unlocked: hasHardcore, accent: '#E5536A' },
+              { mode: 'chaos', label: 'Хаос', unlocked: hasChaos, accent: '#B48CE8' }
+            ] as { mode: RunModifierMode; label: string; unlocked: boolean; accent: string }[]
+          ).map((opt) => {
+            const active = selectedModifier === opt.mode && opt.unlocked;
+            return (
+              <button
+                key={opt.mode}
+                type="button"
+                disabled={!opt.unlocked}
+                onClick={() => opt.unlocked && setRunModifier?.(opt.mode)}
+                className={`py-1 px-1 rounded-full font-ui text-[9.5px] font-bold tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
+                  active
+                    ? 'text-[#141218] shadow-[0_2px_8px_rgba(0,0,0,0.35)] cursor-pointer'
+                    : opt.unlocked
+                      ? 'text-[#A39BAE] hover:text-[#F6F2EA] cursor-pointer'
+                      : 'text-[#A39BAE]/40 cursor-not-allowed'
+                }`}
+                style={active ? { backgroundColor: opt.accent } : undefined}
+              >
+                {!opt.unlocked && <SmallPixelIcon name="lock" color="#A39BAE" size={9} />}
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Центральная зона: карусель + описание, сбалансировано на 360×640 и 390×844 */}
       <div className="flex-1 min-h-0 flex flex-col justify-center gap-1.5 my-1">
         {/* Карусель (Держава или Герой) */}
@@ -384,7 +430,9 @@ export function LeaderSelectScreen() {
             {selectedMode === 'nation' ? (
               <>
                 <div
-                  className="h-[min(22dvh,164px)] aspect-[4/4.2] rounded-[20px] overflow-hidden border bg-[#1B1822] relative shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                  className={`${
+                    showDifficultyStrip ? 'h-[min(19.5dvh,156px)]' : 'h-[min(22dvh,164px)]'
+                  } aspect-[4/4.2] rounded-[20px] overflow-hidden border bg-[#1B1822] relative shadow-[0_18px_40px_rgba(0,0,0,0.55)]`}
                   style={{ borderColor: `${nation.accentHex}99` }}
                 >
                   {showCrestImage ? (
@@ -458,7 +506,9 @@ export function LeaderSelectScreen() {
             ) : (
               <>
                 <div
-                  className="h-[min(22dvh,164px)] aspect-[4/4.2] rounded-[20px] overflow-hidden border bg-[#1B1822] relative shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                  className={`${
+                    showDifficultyStrip ? 'h-[min(19.5dvh,156px)]' : 'h-[min(22dvh,164px)]'
+                  } aspect-[4/4.2] rounded-[20px] overflow-hidden border bg-[#1B1822] relative shadow-[0_18px_40px_rgba(0,0,0,0.55)]`}
                   style={{
                     borderColor: isUnlocked ? `${char.accentHex}99` : 'rgba(246,242,234,0.12)'
                   }}

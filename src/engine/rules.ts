@@ -74,6 +74,17 @@ export function computeEffectiveDeltas(
   const tags = card?.tags ?? [];
 
   const result: MeterDelta = {};
+  const isWarOrCrisisCard =
+    tags.includes('war') ||
+    tags.includes('military') ||
+    tags.includes('crisis') ||
+    card?.kind === 'crisis';
+  const totalWarDefenseReduction = Math.min(
+    0.55,
+    mods.reduce((sum, m) => sum + (m.warDefenseBonus ?? 0), 0) +
+      (state.megaprojects?.['mp_dome']?.completed ? 0.15 : 0)
+  );
+
   for (const key of METER_KEYS) {
     const base = rawDeltas[key];
     if (base === undefined || base === 0) continue;
@@ -87,6 +98,11 @@ export function computeEffectiveDeltas(
       const mult = mod.deltaMultipliers?.[mKey];
       if (mult !== undefined) {
         delta *= mult;
+      }
+
+      // Доктрина: усиление положительных сдвигов Техно
+      if (mod.techPositiveBonus && key === 'tech' && delta > 0) {
+        delta *= 1 + mod.techPositiveBonus;
       }
 
       // Голд: торговые конфликты не снижают Народ при выборе
@@ -176,7 +192,18 @@ export function computeEffectiveDeltas(
       }
     }
 
+    // Оборонная доктрина и завершённый «Орбитальный купол» (суммарный кап 55%)
+    if (delta < 0 && isWarOrCrisisCard && totalWarDefenseReduction > 0) {
+      delta *= 1 - totalWarDefenseReduction;
+    }
+
     if (!ignoreScaling) {
+      if (state.runModifier === 'hardcore' && delta < 0) {
+        delta *= 1.25;
+      } else if (state.runModifier === 'chaos') {
+        delta *= 1.15;
+      }
+
       const currentVal = state.meters[key];
       if (delta > 0 && currentVal >= 80) {
         delta *= 0.55;

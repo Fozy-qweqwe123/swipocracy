@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CONTENT_DB } from '../../content/decks';
 import { generateEpochTitle } from '../../content/endings';
 import { METERS } from '../../content/metrics';
@@ -16,6 +17,7 @@ export function LegacyScreen() {
     setArchiveOpen,
     playCutscene
   } = useGameStore();
+  const [failedArtUrl, setFailedArtUrl] = useState<string | null>(null);
 
   if (!gameState) return null;
 
@@ -25,7 +27,9 @@ export function LegacyScreen() {
   const nation = gameState.nationId
     ? CONTENT_DB.nations.find((n) => n.id === gameState.nationId)
     : null;
-  const activeTraits = (gameState.activeTraits ?? []).map((id) => REPUTATION_TRAITS[id]).filter(Boolean);
+  const activeTraits = (gameState.activeTraits ?? [])
+    .map((id) => REPUTATION_TRAITS[id])
+    .filter(Boolean);
   const territories = gameState.controlledTerritories ?? [];
   const epochTitle = generateEpochTitle(gameState.turn, gameState.meters);
   const isRecord = gameState.turn >= metaState.bestTurnRecord && gameState.turn > 1;
@@ -33,6 +37,8 @@ export function LegacyScreen() {
   const endingCs = endingCsKey ? AVAILABLE_CUTSCENES[endingCsKey] : null;
   const objectives = gameState.objectives ?? [];
   const objDone = objectives.filter((o) => o.completed).length;
+
+  const showTarotArt = Boolean(ending.artUrl && failedArtUrl !== ending.artUrl);
 
   return (
     <div className="relative z-10 flex-1 flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
@@ -50,13 +56,31 @@ export function LegacyScreen() {
 
         <div className="reigns-panel mt-3 p-4 relative overflow-hidden">
           <div className="flex items-start gap-3.5">
-            <div className="w-24 h-28 rounded-2xl overflow-hidden border border-[#E6B85C]/45 shrink-0">
-              <PortraitView
-                src={leaderChar.portraitUrl}
-                alt={leaderChar.name}
-                expression={ending.isVictory ? 'smug' : 'shock'}
-                accentHex={ending.accentHex}
-              />
+            <div
+              className="w-24 h-28 rounded-2xl overflow-hidden border shrink-0 relative bg-[#1B1822] shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+              style={{ borderColor: `${ending.accentHex}88` }}
+            >
+              {showTarotArt ? (
+                <>
+                  <img
+                    src={ending.artUrl}
+                    alt={ending.title}
+                    onError={() => setFailedArtUrl(ending.artUrl ?? null)}
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-1 rounded-[12px] border pointer-events-none"
+                    style={{ borderColor: `${ending.accentHex}55` }}
+                  />
+                </>
+              ) : (
+                <PortraitView
+                  src={leaderChar.portraitUrl}
+                  alt={leaderChar.name}
+                  expression={ending.isVictory ? 'smug' : 'shock'}
+                  accentHex={ending.accentHex}
+                />
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <span
@@ -72,9 +96,16 @@ export function LegacyScreen() {
               <h2 className="font-serif-title text-[20px] font-bold text-[#F6F2EA] leading-tight">
                 {ending.title}
               </h2>
-              <p className="font-ui text-[10.5px] text-[#A39BAE] mt-1">
-                {leaderChar.name} · «{epochTitle}»
-              </p>
+              <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                <img
+                  src={leaderChar.portraitUrl}
+                  alt={leaderChar.name}
+                  className="w-5 h-5 rounded-full object-cover object-top border border-[#F6F2EA]/25 shrink-0"
+                />
+                <p className="font-ui text-[10.5px] text-[#A39BAE] truncate">
+                  {leaderChar.name} · «{epochTitle}»
+                </p>
+              </div>
               <p className="font-ui text-[10px] text-[#E6B85C] mt-0.5">
                 {nation ? nation.shortName : ''}
                 {!nation || !nation.name.includes(gameState.capitalName)

@@ -1,3 +1,4 @@
+import { META_SHOP_ITEMS } from '../content/megaprojects';
 import { NATIONS, SOUTH_STRAIT_META, scoreToNeighborStatus } from '../content/nations';
 import { pickRunObjectives } from '../content/objectives';
 import { REPUTATION_TRAITS, createEmptyReputationScores } from '../content/reputation';
@@ -22,17 +23,25 @@ import type {
   Effect,
   GameMode,
   GameState,
+  MapActionId,
+  MegaprojectId,
   MetaState,
   MeterDelta,
   MeterKey,
+  NeighborPactEvent,
   NeighborRelationState,
   NewsItem,
   PlayableLeaderConfig,
   ReputationTraitId,
+  RunModifierMode,
   SwipeDirection,
   SwipeResult,
   YearlyReport
 } from './types';
+
+function scaleLegacyPoints(base: number, runModifier: RunModifierMode | undefined): number {
+  return runModifier === 'hardcore' || runModifier === 'chaos' ? Math.round(base * 1.5) : base;
+}
 
 function makeNews(turn: number, headline: string, tone: NewsItem['tone'] = 'neutral'): NewsItem {
   return {
@@ -135,7 +144,10 @@ export function createInitialMetaState(leaders: PlayableLeaderConfig[]): MetaSta
     recentOpeningCardIds: [],
     recentCardIds: [],
     completedObjectiveIds: [],
-    worldLegacy: null
+    worldLegacy: null,
+    unlockedMetaItems: [],
+    selectedDeckBack: 'classic',
+    selectedRunModifier: 'normal'
   };
 }
 
@@ -248,13 +260,14 @@ function evaluateObjectives(
     if (done) {
       obj.completed = true;
       newlyCompleted.push(obj.title);
-      meta.legacyPoints += obj.rewardPoints;
+      const reward = scaleLegacyPoints(obj.rewardPoints, state.runModifier);
+      meta.legacyPoints += reward;
       if (!meta.completedObjectiveIds.includes(obj.id)) {
         meta.completedObjectiveIds.push(obj.id);
       }
       pushNews(
         state,
-        makeNews(state.turn, `ЗАДАЧА ВЫПОЛНЕНА: «${obj.title}» (+${obj.rewardPoints} очков)!`, 'meme')
+        makeNews(state.turn, `ЗАДАЧА ВЫПОЛНЕНА: «${obj.title}» (+${reward} очков)!`, 'meme')
       );
     }
   }
@@ -314,8 +327,9 @@ function getDeathEndingForMeter(key: MeterKey, value: number): string {
 function checkThresholdAndAllySaves(
   state: GameState,
   content: ContentDatabase
-): { savedMessage?: string; dyingEndingId?: string } {
+): { savedMessage?: string; savedCharacterId?: string; dyingEndingId?: string } {
   let savedMessage: string | undefined;
+  let savedCharacterId: string | undefined;
 
   // 1. Пороговые триггеры модификаторов (напр. Офшорная подушка)
   const toConsume: string[] = [];
@@ -384,6 +398,7 @@ function checkThresholdAndAllySaves(
           ? `${char.name} ${isFemale ? 'остудила' : 'остудил'} перегрев ${meterLabelsGenitive[triggerMeter]} и ${isFemale ? 'спасла' : 'спас'} кабинет от краха!`
           : headline;
       savedMessage = resolvedHeadline;
+      savedCharacterId = char.id;
       pushNews(state, makeNews(state.turn, resolvedHeadline, 'alert'));
     }
   }
@@ -420,10 +435,11 @@ function checkThresholdAndAllySaves(
   if (worstKey) {
     return {
       savedMessage,
+      savedCharacterId,
       dyingEndingId: getDeathEndingForMeter(worstKey, worstValue)
     };
   }
-  return { savedMessage };
+  return { savedMessage, savedCharacterId };
 }
 
 function applyEffectsInternal(
@@ -634,6 +650,7 @@ export function startRun(
     mode?: GameMode;
     nationId?: string | null;
     inheritWorld?: boolean;
+    runModifier?: RunModifierMode;
   }
 ): { state: GameState; nextMeta: MetaState } {
   const mode: GameMode = options?.mode ?? 'hero';
@@ -744,6 +761,12 @@ export function startRun(
     warTheater: null,
     controlledTerritories,
     cabinetActionCooldown: 0,
+    megaprojects: {},
+    mapActionCooldown: 0,
+    megaprojectCooldown: 0,
+    neighborPacts: [],
+    runModifier: options?.runModifier ?? 'normal',
+    lastAllySave: null,
     reputationScores: createEmptyReputationScores(),
     activeTraits: [],
     pendingYearReport: null,
@@ -846,6 +869,7 @@ export function resolveSwipe(
   const nextMeta: MetaState = structuredClone(prevMeta);
   const events: SwipeResult['events'] = {};
   state.lastDeltas = {};
+  state.lastAllySave = null;
 
   const currentCard = state.currentCardId ? content.cardsById[state.currentCardId] : null;
   if (!currentCard) {
@@ -859,9 +883,9 @@ export function resolveSwipe(
     const endingId = state.endingId ?? 'public_min';
     if (!nextMeta.discoveredEndingIds.includes(endingId)) {
       nextMeta.discoveredEndingIds.push(endingId);
-      nextMeta.legacyPoints += 25;
+      nextMeta.legacyPoints += scaleLegacyPoints(25, state.runModifier);
     }
-    nextMeta.legacyPoints += Math.max(5, Math.floor(state.turn / 2));
+    nextMeta.legacyPoints += scaleLegacyPoints(Math.max(5, Math.floor(state.turn / 2)), state.runModifier);
     nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
     recordWorldLegacy(state, nextMeta, content);
     const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -953,9 +977,9 @@ export function resolveSwipe(
   if (state.status === 'ended' && state.endingId) {
     if (!nextMeta.discoveredEndingIds.includes(state.endingId)) {
       nextMeta.discoveredEndingIds.push(state.endingId);
-      nextMeta.legacyPoints += 50;
+      nextMeta.legacyPoints += scaleLegacyPoints(50, state.runModifier);
     }
-    nextMeta.legacyPoints += Math.max(10, state.turn);
+    nextMeta.legacyPoints += scaleLegacyPoints(Math.max(10, state.turn), state.runModifier);
     nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
     recordWorldLegacy(state, nextMeta, content);
     const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -1019,7 +1043,8 @@ export function resolveSwipe(
     }
     pushYearlyHighlight(state, 'Боевые действия за Спорный Пролив остановлены');
   } else if (state.warTheater) {
-    const nextExhaustion = clamp(state.warTheater.warExhaustion + 7, 0, 100);
+    const exhaustionGain = state.megaprojects?.['mp_citadel']?.completed ? 6 : 7;
+    const nextExhaustion = clamp(state.warTheater.warExhaustion + exhaustionGain, 0, 100);
     state.warTheater.warExhaustion = nextExhaustion;
     if (nextExhaustion >= 75) {
       state.meters.public -= 2;
@@ -1142,6 +1167,38 @@ export function resolveSwipe(
   }
   state.activeModifiers = remainingMods;
 
+  // Периодические бонусы государственных доктрин
+  const doctrineEcoBonus = mods.reduce((sum, m) => sum + (m.per3TurnEconomy ?? 0), 0);
+  if (doctrineEcoBonus > 0 && state.turn % 3 === 0) {
+    state.meters.economy += doctrineEcoBonus;
+    state.lastDeltas.economy = (state.lastDeltas.economy ?? 0) + doctrineEcoBonus;
+  }
+  const doctrineTechBonus = mods.reduce((sum, m) => sum + (m.per4TurnTech ?? 0), 0);
+  if (doctrineTechBonus > 0 && state.turn % 4 === 0) {
+    state.meters.tech += doctrineTechBonus;
+    state.lastDeltas.tech = (state.lastDeltas.tech ?? 0) + doctrineTechBonus;
+  }
+
+  // Периодические бонусы завершённых мегапроектов
+  if (state.megaprojects?.['mp_bridge']?.completed && state.turn % 2 === 0) {
+    state.meters.economy += 1;
+    state.lastDeltas.economy = (state.lastDeltas.economy ?? 0) + 1;
+  }
+  if (state.megaprojects?.['mp_cryptohub']?.completed && state.turn % 2 === 0) {
+    state.meters.tech += 1;
+    state.lastDeltas.tech = (state.lastDeltas.tech ?? 0) + 1;
+  }
+  if (state.megaprojects?.['mp_canal']?.completed && state.turn % 3 === 0) {
+    state.meters.economy += 1;
+    state.meters.public += 1;
+    state.lastDeltas.economy = (state.lastDeltas.economy ?? 0) + 1;
+    state.lastDeltas.public = (state.lastDeltas.public ?? 0) + 1;
+  }
+  if (state.megaprojects?.['mp_megaport']?.completed && state.turn % 3 === 0) {
+    state.meters.economy += 2;
+    state.lastDeltas.economy = (state.lastDeltas.economy ?? 0) + 2;
+  }
+
   // Фрейя Норд: стабилизация Силы и Техно к 50 каждые 2 хода, пока Народ в [45..75]
   const nordBuff = mods.find((m) => m.streetStabilizeRange);
   if (nordBuff && nordBuff.streetStabilizeRange && state.turn % 2 === 0) {
@@ -1186,6 +1243,14 @@ export function resolveSwipe(
   // 3–4. Спасательные триггеры, страховка союзника, clamp и проверка 0/100
   const survival = checkThresholdAndAllySaves(state, content);
   if (survival.savedMessage) events.didSave = survival.savedMessage;
+  if (survival.savedCharacterId) {
+    events.didSaveCharacterId = survival.savedCharacterId;
+    state.lastAllySave = {
+      characterId: survival.savedCharacterId,
+      headline: survival.savedMessage ?? '',
+      id: state.lastShiftId + 1
+    };
+  }
 
   if (survival.dyingEndingId) {
     state.status = 'dying';
@@ -1197,7 +1262,7 @@ export function resolveSwipe(
     // Сразу фиксируем концовку в мета-архиве, чтобы даже при закрытии вкладки открылась!
     if (!nextMeta.discoveredEndingIds.includes(survival.dyingEndingId)) {
       nextMeta.discoveredEndingIds.push(survival.dyingEndingId);
-      nextMeta.legacyPoints += 25;
+      nextMeta.legacyPoints += scaleLegacyPoints(25, state.runModifier);
     }
     nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
     recordWorldLegacy(state, nextMeta, content);
@@ -1213,12 +1278,67 @@ export function resolveSwipe(
 
   // 5. Продвинуть ход, кулдауны и главу
   state.turn += 1;
-  state.turnsSinceLastCrisis += 1;
+  state.turnsSinceLastCrisis += state.runModifier === 'chaos' && state.turn % 4 === 0 ? 2 : 1;
   if (state.activeTrump.cooldownRemaining > 0) {
     state.activeTrump.cooldownRemaining -= 1;
   }
   if (state.memeFlipCooldown > 0) state.memeFlipCooldown -= 1;
   if (state.cabinetActionCooldown > 0) state.cabinetActionCooldown -= 1;
+  if ((state.mapActionCooldown ?? 0) > 0) state.mapActionCooldown -= 1;
+  if ((state.megaprojectCooldown ?? 0) > 0) state.megaprojectCooldown -= 1;
+
+  // Автономная дипломатия соседей (каждые 5 ходов)
+  if (state.turn > 0 && state.turn % 5 === 0) {
+    const npcNeighbors = Object.values(state.diplomacy).filter(
+      (rel) => rel.nationId !== state.nationId && rel.nationId !== SOUTH_STRAIT_META.id
+    );
+    if (npcNeighbors.length >= 2) {
+      const rA = nextRandom(state.prngState);
+      state.prngState = rA.nextState;
+      const idxA = Math.floor(rA.value * npcNeighbors.length);
+      const rB = nextRandom(state.prngState);
+      state.prngState = rB.nextState;
+      const rest = npcNeighbors.filter((_, i) => i !== idxA);
+      const idxB = Math.floor(rB.value * rest.length);
+      const a = npcNeighbors[idxA];
+      const b = rest[idxB];
+
+      const rKind = nextRandom(state.prngState);
+      state.prngState = rKind.nextState;
+      const kinds: NeighborPactEvent['kind'][] = ['trade', 'defense', 'feud'];
+      const kind = kinds[Math.floor(rKind.value * kinds.length)];
+
+      const rTpl = nextRandom(state.prngState);
+      state.prngState = rTpl.nextState;
+      const templates: Record<NeighborPactEvent['kind'], string[]> = {
+        trade: [
+          `${a.shortName} и ${b.shortName} подписали торговый коридор`,
+          `${a.shortName} и ${b.shortName} обнулили пошлины на транзит`
+        ],
+        defense: [
+          `${a.shortName} и ${b.shortName} провели совместные учения`,
+          `${a.shortName} и ${b.shortName} заключили оборонный пакт`
+        ],
+        feud: [
+          `${a.shortName} и ${b.shortName} поспорили из-за квот и границ`,
+          `${a.shortName} и ${b.shortName} отозвали послов на консультации`
+        ]
+      };
+      const pool = templates[kind];
+      const label = pool[Math.floor(rTpl.value * pool.length)];
+      const pact: NeighborPactEvent = {
+        id: `pact_${state.turn}_${a.nationId}_${b.nationId}`,
+        a: a.nationId,
+        b: b.nationId,
+        kind,
+        turn: state.turn,
+        label
+      };
+      state.neighborPacts = [pact, ...(state.neighborPacts ?? [])].slice(0, 4);
+      pushNews(state, makeNews(state.turn, `МИР: ${label}`, kind === 'feud' ? 'alert' : 'neutral'));
+      events.didNeighborPact = label;
+    }
+  }
 
   // Застой (все шкалы в 35..65) и серия равновесия (30..70)
   const inComfort = METER_KEYS.every((k) => state.meters[k] >= 35 && state.meters[k] <= 65);
@@ -1617,6 +1737,115 @@ export function activateTrump(
       }
       break;
     }
+    case 'state_council': {
+      state.meters.security = clamp(state.meters.security + 6, 5, 95);
+      state.meters.public = clamp(state.meters.public + 6, 5, 95);
+      state.lastDeltas.security = 6;
+      state.lastDeltas.public = 6;
+      let removed = 0;
+      state.delayedEvents = state.delayedEvents.filter((ev) => {
+        if (removed < 2 && (ev.tags.includes('scandal') || ev.tags.includes('crisis'))) {
+          removed += 1;
+          return false;
+        }
+        return true;
+      });
+      message =
+        removed > 0
+          ? `Совет Безопасности! +6 Сила, +6 Народ, снято угроз: ${removed}.`
+          : 'Совет Безопасности! +6 Сила, +6 Народ.';
+      break;
+    }
+    case 'state_caravan': {
+      state.meters.economy = clamp(state.meters.economy + 10, 5, 95);
+      state.meters.public = clamp(state.meters.public + 4, 5, 95);
+      state.lastDeltas.economy = 10;
+      state.lastDeltas.public = 4;
+      const nonWarNeighbor = Object.values(state.diplomacy)
+        .filter((rel) => rel.status !== 'war' && rel.nationId !== state.nationId && rel.score < 3)
+        .sort((a, b) => a.score - b.score)[0];
+      if (nonWarNeighbor) {
+        nonWarNeighbor.score = clamp(nonWarNeighbor.score + 1, -3, 3);
+        nonWarNeighbor.status = scoreToNeighborStatus(nonWarNeighbor.score, false);
+        message = `Великий караван! +10 Казна, +4 Народ, +1 отношения с ${nonWarNeighbor.shortName}.`;
+      } else {
+        message = 'Великий караван! +10 Казна, +4 Народ.';
+      }
+      break;
+    }
+    case 'state_embargo': {
+      const hadEvent = state.delayedEvents.length > 0;
+      if (hadEvent) {
+        state.delayedEvents.shift();
+      }
+      let removedDebuff = false;
+      const mediaFogIdx = state.activeModifiers.findIndex((m) => m.modifierId === 'mod_media_fog');
+      if (mediaFogIdx >= 0) {
+        state.activeModifiers.splice(mediaFogIdx, 1);
+        removedDebuff = true;
+      } else {
+        const debuffIdx = state.activeModifiers.findIndex(
+          (m) => content.modifiers[m.modifierId]?.kind === 'debuff'
+        );
+        if (debuffIdx >= 0) {
+          state.activeModifiers.splice(debuffIdx, 1);
+          removedDebuff = true;
+        }
+      }
+      state.meters.tech = clamp(state.meters.tech + 6, 5, 95);
+      state.lastDeltas.tech = 6;
+      message = `Цифровое эмбарго! +6 Техно${hadEvent ? ', событие отменено' : ''}${removedDebuff ? ', дебафф снят' : ''}.`;
+      break;
+    }
+    case 'state_bastion': {
+      state.meters.security = clamp(state.meters.security + 10, 5, 95);
+      state.lastDeltas.security = 10;
+      if (state.warTheater) {
+        state.warTheater.warExhaustion = Math.max(0, state.warTheater.warExhaustion - 15);
+        state.warTheater.frontline = clamp(state.warTheater.frontline + 1, -3, 3);
+        const pos = state.warTheater.frontline;
+        state.warTheater.battleLog = [
+          `Каменный бастион укрепил линию (+1 фронт, ${pos >= 0 ? '+' : ''}${pos}, −15% усталости)`,
+          ...state.warTheater.battleLog
+        ].slice(0, 6);
+        message = 'Каменный бастион! +10 Сила, −15% усталости войны, +1 фронт.';
+      } else {
+        state.meters.public = clamp(state.meters.public + 4, 5, 95);
+        state.lastDeltas.public = 4;
+        message = 'Каменный бастион! +10 Сила, +4 Народ.';
+      }
+      break;
+    }
+    case 'state_megaplan': {
+      state.meters.tech = clamp(state.meters.tech + 6, 5, 95);
+      state.meters.economy = clamp(state.meters.economy + 6, 5, 95);
+      state.lastDeltas.tech = 6;
+      state.lastDeltas.economy = 6;
+      addModifierToState(state, 'mod_insider_brief', content, 3);
+      message = 'Столетний рывок! +6 Техно, +6 Казна, Инсайдер на 3 хода.';
+      break;
+    }
+    case 'state_sanctions': {
+      const econDelta = state.meters.economy > 78 ? -6 : 12;
+      state.meters.economy = clamp(state.meters.economy + econDelta, 5, 95);
+      state.meters.security = clamp(state.meters.security + 4, 5, 95);
+      state.lastDeltas.economy = econDelta;
+      state.lastDeltas.security = 4;
+      const hostileNeighbor = Object.values(state.diplomacy)
+        .filter((rel) => rel.nationId !== state.nationId && rel.score > -3)
+        .sort((a, b) => a.score - b.score)[0];
+      if (hostileNeighbor) {
+        hostileNeighbor.score = clamp(hostileNeighbor.score - 1, -3, 3);
+        hostileNeighbor.status = scoreToNeighborStatus(
+          hostileNeighbor.score,
+          hostileNeighbor.status === 'war'
+        );
+        message = `Пакет санкций! ${econDelta > 0 ? `+${econDelta}` : econDelta} Казна, +4 Сила, −1 отношения с ${hostileNeighbor.shortName}.`;
+      } else {
+        message = `Пакет санкций! ${econDelta > 0 ? `+${econDelta}` : econDelta} Казна, +4 Сила.`;
+      }
+      break;
+    }
   }
 
   state.activeTrump.cooldownRemaining = getEffectiveTrumpCooldown(
@@ -1750,7 +1979,9 @@ export function performCabinetAction(
     }
   }
 
-  state.cabinetActionCooldown = 7;
+  const cabinetMods = getActiveModifierDefs(state, content);
+  const cabinetCdDelta = cabinetMods.reduce((sum, m) => sum + (m.cabinetCooldownDelta ?? 0), 0);
+  state.cabinetActionCooldown = Math.max(2, 7 + cabinetCdDelta);
   state.lastShiftId += 1;
   pushNews(state, makeNews(state.turn, `СОВЕТ: ${message}`, 'neutral'));
   pushYearlyHighlight(state, message);
@@ -1966,9 +2197,12 @@ export function resolveWarOffer(
           state.status = 'ended';
           if (!nextMeta.discoveredEndingIds.includes(endingId)) {
             nextMeta.discoveredEndingIds.push(endingId);
-            nextMeta.legacyPoints += 25;
+            nextMeta.legacyPoints += scaleLegacyPoints(25, state.runModifier);
           }
-          nextMeta.legacyPoints += Math.max(5, Math.floor(state.turn / 2));
+          nextMeta.legacyPoints += scaleLegacyPoints(
+            Math.max(5, Math.floor(state.turn / 2)),
+            state.runModifier
+          );
           nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
           recordWorldLegacy(state, nextMeta, content);
           const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -2021,9 +2255,9 @@ export function resolveWarOffer(
       state.status = 'ended';
       if (!nextMeta.discoveredEndingIds.includes('war_victory')) {
         nextMeta.discoveredEndingIds.push('war_victory');
-        nextMeta.legacyPoints += 50;
+        nextMeta.legacyPoints += scaleLegacyPoints(50, state.runModifier);
       }
-      nextMeta.legacyPoints += Math.max(10, state.turn);
+      nextMeta.legacyPoints += scaleLegacyPoints(Math.max(10, state.turn), state.runModifier);
       nextMeta.bestTurnRecord = Math.max(nextMeta.bestTurnRecord, state.turn);
       recordWorldLegacy(state, nextMeta, content);
       const unlockCheck = checkLeaderUnlocks(nextMeta, content.leaders);
@@ -2045,5 +2279,236 @@ export function dismissYearReport(prevState: GameState): GameState {
   return {
     ...prevState,
     pendingYearReport: null
+  };
+}
+
+export function performMapAction(
+  prevState: GameState,
+  action: MapActionId,
+  targetNationId: string,
+  content: ContentDatabase,
+  prevMeta: MetaState
+): { nextState: GameState; nextMeta: MetaState; executed: boolean; message: string } {
+  if (prevState.status !== 'playing') {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Забег уже завершён'
+    };
+  }
+  if ((prevState.mapActionCooldown ?? 0) > 0) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: `Действие на карте перезаряжается (${prevState.mapActionCooldown} мес.)`
+    };
+  }
+  if (targetNationId === prevState.nationId || !prevState.diplomacy[targetNationId]) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Выберите соседнюю державу'
+    };
+  }
+
+  const prevRel = prevState.diplomacy[targetNationId];
+  if (action === 'trade_pact' && prevRel.status === 'war') {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Нельзя торговать во время войны'
+    };
+  }
+  if (action === 'defense_pact' && (prevRel.status === 'war' || prevRel.score < 1)) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Нужны мир и отношения от +1'
+    };
+  }
+  if (action === 'ultimatum' && (prevRel.status === 'war' || prevRel.status === 'ally')) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Ультиматум недоступен союзнику или врагу на фронте'
+    };
+  }
+
+  const state: GameState = structuredClone(prevState);
+  const nextMeta: MetaState = structuredClone(prevMeta);
+  const rel = state.diplomacy[targetNationId];
+  state.lastDeltas = {};
+  let message = '';
+
+  switch (action) {
+    case 'trade_pact': {
+      rel.score = clamp(rel.score + 1, -3, 3);
+      rel.status = scoreToNeighborStatus(rel.score, false);
+      state.meters.economy = clamp(state.meters.economy + 4, 5, 95);
+      state.lastDeltas.economy = 4;
+      message = `Торговый пакт с ${rel.shortName}: +1 отношения, +4 Казна.`;
+      break;
+    }
+    case 'defense_pact': {
+      rel.score = clamp(rel.score + 1, -3, 3);
+      rel.status = scoreToNeighborStatus(rel.score, false);
+      addModifierToState(state, 'mod_defense_pact', content);
+      message = `Оборонный пакт с ${rel.shortName}: +1 отношения, щит на 10 ходов.`;
+      break;
+    }
+    case 'spy_network': {
+      state.meters.economy = clamp(state.meters.economy - 5, 5, 95);
+      state.lastDeltas.economy = -5;
+      addModifierToState(state, 'mod_insider_brief', content, 3);
+      if (state.warTheater?.enemyNationId === targetNationId) {
+        state.warTheater.frontline = clamp(state.warTheater.frontline + 1, -3, 3);
+        const pos = state.warTheater.frontline;
+        state.warTheater.battleLog = [
+          `Разведсеть в ${rel.shortName} вскрыла планы (+1 фронт, ${pos >= 0 ? '+' : ''}${pos})`,
+          ...state.warTheater.battleLog
+        ].slice(0, 6);
+        message = `Разведсеть в ${rel.shortName}: −5 Казна, Инсайдер (3 хода), +1 фронт.`;
+      } else {
+        message = `Разведсеть в ${rel.shortName}: −5 Казна, Инсайдер на 3 хода.`;
+      }
+      break;
+    }
+    case 'ultimatum': {
+      rel.score = clamp(rel.score - 1, -3, 3);
+      rel.status = scoreToNeighborStatus(rel.score, false);
+      state.meters.economy = clamp(state.meters.economy + 6, 5, 95);
+      state.meters.security = clamp(state.meters.security + 4, 5, 95);
+      state.meters.public = clamp(state.meters.public - 4, 5, 95);
+      state.lastDeltas = { economy: 6, security: 4, public: -4 };
+      message = `Ультиматум ${rel.shortName}: −1 отношения, +6 Казна, +4 Сила, −4 Народ.`;
+      break;
+    }
+  }
+
+  state.mapActionCooldown = 5;
+  state.lastShiftId += 1;
+  state.keyHighlights.push(message);
+  pushYearlyHighlight(state, message);
+  pushNews(state, makeNews(state.turn, `КАРТА: ${message}`, action === 'ultimatum' ? 'alert' : 'neutral'));
+  evaluateObjectives(state, nextMeta);
+
+  return { nextState: state, nextMeta, executed: true, message };
+}
+
+export function advanceMegaproject(
+  prevState: GameState,
+  projectId: MegaprojectId,
+  content: ContentDatabase,
+  prevMeta: MetaState
+): { nextState: GameState; nextMeta: MetaState; executed: boolean; message: string } {
+  if (prevState.status !== 'playing') {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Забег уже завершён'
+    };
+  }
+  if ((prevState.megaprojectCooldown ?? 0) > 0) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: `Стройка перезаряжается (${prevState.megaprojectCooldown} мес.)`
+    };
+  }
+  const def = content.megaprojects.find((m) => m.id === projectId);
+  if (!def) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Мегапроект не найден'
+    };
+  }
+  const current = prevState.megaprojects?.[projectId];
+  if (current?.completed || (current?.stage ?? 0) >= 3) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Мегапроект уже завершён'
+    };
+  }
+  if (prevState.meters.economy < 8) {
+    return {
+      nextState: prevState,
+      nextMeta: prevMeta,
+      executed: false,
+      message: 'Недостаточно Казны (нужно от 8)'
+    };
+  }
+
+  const state: GameState = structuredClone(prevState);
+  const nextMeta: MetaState = structuredClone(prevMeta);
+
+  state.meters.economy = clamp(state.meters.economy - 6, 0, 100);
+  state.lastDeltas = { economy: -6 };
+
+  const nextStage = Math.min(3, (current?.stage ?? 0) + 1);
+  const completed = nextStage >= 3;
+  state.megaprojects = {
+    ...(state.megaprojects ?? {}),
+    [projectId]: { stage: nextStage, completed }
+  };
+  state.megaprojectCooldown = 4;
+  state.lastShiftId += 1;
+
+  let message: string;
+  if (completed) {
+    const reward = scaleLegacyPoints(10, state.runModifier);
+    nextMeta.legacyPoints += reward;
+    message = `Мегапроект «${def.name}» завершён! ${def.bonusText} (+${reward} очков наследия)`;
+    state.keyHighlights.push(`Построен мегапроект: ${def.name}`);
+    pushYearlyHighlight(state, `Завершён мегапроект «${def.name}»`);
+    pushNews(state, makeNews(state.turn, `СТРОЙКА ВЕКА: ${message}`, 'meme'));
+  } else {
+    message = `Мегапроект «${def.name}»: этап ${nextStage}/3 (−6 Казна)`;
+    pushNews(state, makeNews(state.turn, `СТРОЙКА: ${message}`, 'neutral'));
+  }
+
+  evaluateObjectives(state, nextMeta);
+  return { nextState: state, nextMeta, executed: true, message };
+}
+
+export function purchaseMetaUnlock(
+  prevMeta: MetaState,
+  itemId: string
+): { nextMeta: MetaState; purchased: boolean; message: string } {
+  const item = META_SHOP_ITEMS.find((it) => it.id === itemId);
+  if (!item) {
+    return { nextMeta: prevMeta, purchased: false, message: 'Товар не найден' };
+  }
+  const unlocked = prevMeta.unlockedMetaItems ?? [];
+  if (unlocked.includes(itemId)) {
+    return { nextMeta: prevMeta, purchased: false, message: `«${item.name}» уже открыт` };
+  }
+  if (prevMeta.legacyPoints < item.cost) {
+    return {
+      nextMeta: prevMeta,
+      purchased: false,
+      message: `Не хватает очков наследия (нужно ${item.cost})`
+    };
+  }
+  const nextMeta: MetaState = {
+    ...prevMeta,
+    legacyPoints: prevMeta.legacyPoints - item.cost,
+    unlockedMetaItems: [...unlocked, itemId]
+  };
+  return {
+    nextMeta,
+    purchased: true,
+    message: `Открыто: «${item.name}»!`
   };
 }

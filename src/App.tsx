@@ -11,6 +11,7 @@ import { NewsTicker } from './ui/hud/NewsTicker';
 import { TopMetricsBar } from './ui/hud/TopMetricsBar';
 import { WarFrontBar } from './ui/hud/WarFrontBar';
 import { PhoneShell } from './ui/layout/PhoneShell';
+import { AllySaveOverlay } from './ui/screens/AllySaveOverlay';
 import { ArchiveModal } from './ui/screens/ArchiveModal';
 import { CabinetActionModal } from './ui/screens/CabinetActionModal';
 import { ChapterBanner } from './ui/screens/ChapterBanner';
@@ -25,6 +26,7 @@ export function App() {
   const {
     screen,
     gameState,
+    metaState,
     lastToast,
     shakeKey,
     activeCutscene,
@@ -35,12 +37,15 @@ export function App() {
     swipe,
     useTrump,
     clearToast,
+    clearAllySave,
     closeCutscene,
     setWorldMapOpen,
     setCabinetOpen,
     openCabinetForNation,
     declareWar,
     runCabinetAction,
+    runMapAction,
+    runMegaproject,
     runWarOffer,
     closeYearReport
   } = useGameStore();
@@ -58,6 +63,13 @@ export function App() {
     const t = window.setTimeout(() => clearToast(), 2800);
     return () => window.clearTimeout(t);
   }, [lastToast, clearToast]);
+
+  const lastAllySaveId = gameState?.lastAllySave?.id ?? null;
+  useEffect(() => {
+    if (lastAllySaveId === null) return;
+    const t = window.setTimeout(() => clearAllySave(), 1800);
+    return () => window.clearTimeout(t);
+  }, [lastAllySaveId, clearAllySave]);
 
   // Показываем изящный баннер главы при переходе в новую главу без кат-сцены и смерти
   useEffect(() => {
@@ -156,6 +168,7 @@ export function App() {
           <SwipeCardStage
             gameState={gameState}
             card={currentCard}
+            deckBackStyle={metaState.selectedDeckBack ?? 'classic'}
             onPreviewChange={setPreview}
             onSwipeCommit={(dir) => swipe(dir)}
           />
@@ -188,6 +201,8 @@ export function App() {
             onClose={() => setWorldMapOpen(false)}
             onOpenCabinet={(nid) => openCabinetForNation(nid)}
             onDeclareWar={(eid) => declareWar(eid)}
+            onMapAction={(act, tid) => runMapAction(act, tid)}
+            onBuildMegaproject={(pid) => runMegaproject(pid)}
           />
           <CabinetActionModal
             open={cabinetOpen}
@@ -211,6 +226,10 @@ export function App() {
         cutscene={activeCutscene}
         defaultMuted={settings.muted}
         onClose={closeCutscene}
+      />
+      <AllySaveOverlay
+        save={gameState?.lastAllySave ?? null}
+        onDismiss={clearAllySave}
       />
     </PhoneShell>
   );

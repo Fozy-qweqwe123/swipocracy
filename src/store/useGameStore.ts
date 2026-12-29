@@ -5,20 +5,27 @@ import { CONTENT_DB } from '../content/decks';
 import { generateEpochTitle } from '../content/endings';
 import {
   activateTrump,
+  advanceMegaproject,
   createInitialMetaState,
   declareWarOnNation,
   dismissYearReport,
   performCabinetAction,
+  performMapAction,
+  purchaseMetaUnlock,
   resolveSwipe,
   resolveWarOffer,
   startRun
 } from '../engine/gameReducer';
 import type {
   CabinetActionId,
+  DeckBackStyle,
   GameMode,
   GameState,
+  MapActionId,
+  MegaprojectId,
   MetaState,
   RunHistoryEntry,
+  RunModifierMode,
   SwipeDirection,
   SwipeResult
 } from '../engine/types';
@@ -352,6 +359,12 @@ interface StoreState {
   swipe: (direction: SwipeDirection) => SwipeResult | null;
   useTrump: () => boolean;
   runCabinetAction: (action: CabinetActionId, targetId?: string) => boolean;
+  runMapAction: (action: MapActionId, targetNationId: string) => boolean;
+  runMegaproject: (projectId: MegaprojectId) => boolean;
+  buyMetaUnlock: (itemId: string) => boolean;
+  setDeckBack: (style: DeckBackStyle) => void;
+  setRunModifier: (mode: RunModifierMode) => void;
+  clearAllySave: () => void;
   runWarOffer: (action: 'claim_strait' | 'sign_peace' | 'victory_end') => boolean;
   closeYearReport: () => void;
   resetAllProgress: () => void;
@@ -551,7 +564,8 @@ export const useGameStore = create<StoreState>()(
           {
             mode,
             nationId: targetNationId,
-            inheritWorld: Boolean(state.inheritWorld && state.metaState.worldLegacy)
+            inheritWorld: Boolean(state.inheritWorld && state.metaState.worldLegacy),
+            runModifier: state.metaState.selectedRunModifier ?? 'normal'
           }
         );
         if (!playIntro) soundEngine.milestoneFanfare();
@@ -754,6 +768,102 @@ export const useGameStore = create<StoreState>()(
         return true;
       },
 
+      runMapAction: (action, targetNationId) => {
+        const { gameState, metaState } = get();
+        if (!gameState || gameState.status !== 'playing') return false;
+        soundEngine.unlock();
+        const res = performMapAction(gameState, action, targetNationId, CONTENT_DB, metaState);
+        if (!res.executed) {
+          set({ lastToast: res.message });
+          return false;
+        }
+        if (action === 'ultimatum' || action === 'spy_network') {
+          soundEngine.breakingNews();
+          haptics.warning();
+        } else {
+          soundEngine.milestoneFanfare();
+          haptics.medium();
+        }
+        set((s) => ({
+          gameState: res.nextState,
+          metaState: res.nextMeta,
+          lastToast: res.message,
+          shakeKey: s.shakeKey + 1
+        }));
+        return true;
+      },
+
+      runMegaproject: (projectId) => {
+        const { gameState, metaState } = get();
+        if (!gameState || gameState.status !== 'playing') return false;
+        soundEngine.unlock();
+        const res = advanceMegaproject(gameState, projectId, CONTENT_DB, metaState);
+        if (!res.executed) {
+          set({ lastToast: res.message });
+          return false;
+        }
+        soundEngine.milestoneFanfare();
+        haptics.medium();
+        set((s) => ({
+          gameState: res.nextState,
+          metaState: res.nextMeta,
+          lastToast: res.message,
+          shakeKey: s.shakeKey + 1
+        }));
+        return true;
+      },
+
+      buyMetaUnlock: (itemId) => {
+        const { metaState } = get();
+        soundEngine.unlock();
+        const res = purchaseMetaUnlock(metaState, itemId);
+        if (!res.purchased) {
+          set({ lastToast: res.message });
+          return false;
+        }
+        soundEngine.milestoneFanfare();
+        haptics.medium();
+        set({
+          metaState: res.nextMeta,
+          lastToast: res.message
+        });
+        return true;
+      },
+
+      setDeckBack: (style) => {
+        soundEngine.unlock();
+        soundEngine.thresholdTick();
+        set((s) => ({
+          metaState: {
+            ...s.metaState,
+            selectedDeckBack: style
+          }
+        }));
+      },
+
+      setRunModifier: (mode) => {
+        soundEngine.unlock();
+        soundEngine.thresholdTick();
+        set((s) => ({
+          metaState: {
+            ...s.metaState,
+            selectedRunModifier: mode
+          }
+        }));
+      },
+
+      clearAllySave: () => {
+        set((s) => {
+          if (!s.gameState || !s.gameState.lastAllySave) return s;
+          return {
+            gameState: {
+              ...s.gameState,
+              lastAllySave: null
+            }
+          };
+        });
+      },
+
       runWarOffer: (action) => {
         const { gameState, metaState, history, newlyUnlockedLeaders } = get();
         if (!gameState || gameState.status !== 'playing') return false;
@@ -874,6 +984,15 @@ export const useGameStore = create<StoreState>()(
           if (state.metaState.worldLegacy === undefined) {
             state.metaState.worldLegacy = null;
           }
+          if (!state.metaState.unlockedMetaItems) {
+            state.metaState.unlockedMetaItems = [];
+          }
+          if (!state.metaState.selectedDeckBack) {
+            state.metaState.selectedDeckBack = 'classic';
+          }
+          if (!state.metaState.selectedRunModifier) {
+            state.metaState.selectedRunModifier = 'normal';
+          }
           if (state.gameState) {
             if (!state.gameState.objectives) state.gameState.objectives = [];
             if (state.gameState.consecutiveComfortTurns === undefined)
@@ -894,6 +1013,14 @@ export const useGameStore = create<StoreState>()(
             if (!state.gameState.controlledTerritories) state.gameState.controlledTerritories = [];
             if (state.gameState.cabinetActionCooldown === undefined)
               state.gameState.cabinetActionCooldown = 0;
+            if (!state.gameState.megaprojects) state.gameState.megaprojects = {};
+            if (state.gameState.mapActionCooldown === undefined)
+              state.gameState.mapActionCooldown = 0;
+            if (state.gameState.megaprojectCooldown === undefined)
+              state.gameState.megaprojectCooldown = 0;
+            if (!state.gameState.neighborPacts) state.gameState.neighborPacts = [];
+            if (!state.gameState.runModifier) state.gameState.runModifier = 'normal';
+            if (state.gameState.lastAllySave === undefined) state.gameState.lastAllySave = null;
             if (!state.gameState.reputationScores)
               state.gameState.reputationScores = createEmptyReputationScores();
             if (!state.gameState.activeTraits) state.gameState.activeTraits = [];

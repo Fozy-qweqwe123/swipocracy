@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { soundEngine } from '../../audio/soundEngine';
 import { CONTENT_DB } from '../../content/decks';
 import { getDisplayCharacterId } from '../../engine/deckSelector';
-import type { Card, GameState, SwipeDirection, SwipePreview } from '../../engine/types';
+import type {
+  Card,
+  DeckBackStyle,
+  GameState,
+  SwipeDirection,
+  SwipePreview
+} from '../../engine/types';
 import { haptics } from '../../platform/haptics';
 import { PortraitView } from '../../pixel-art/PortraitView';
 import { computeSwipePreview, getCardStageBadge } from './helpers';
@@ -11,6 +17,7 @@ import { useSwipePhysics } from './useSwipePhysics';
 interface SwipeCardStageProps {
   gameState: GameState;
   card: Card;
+  deckBackStyle?: DeckBackStyle;
   onPreviewChange: (preview: SwipePreview | null) => void;
   onSwipeCommit: (dir: SwipeDirection) => void;
 }
@@ -32,24 +39,79 @@ function TarotCorners({ color = '#E6B85C' }: { color?: string }) {
 }
 
 /** Позолоченная рубашка следующей карты в колоде */
-function TarotCardBack({ ref }: { ref?: React.Ref<HTMLDivElement> }) {
+function TarotCardBack({
+  ref,
+  styleVariant = 'classic'
+}: {
+  ref?: React.Ref<HTMLDivElement>;
+  styleVariant?: DeckBackStyle;
+}) {
+  const isGold = styleVariant === 'gold';
+
   return (
     <div
       ref={ref}
-      className="absolute h-full max-h-[348px] max-w-[min(82vw,324px)] aspect-[4/4.3] w-auto rounded-[22px] bg-gradient-to-br from-[#231E2E] via-[#181420] to-[#1D1827] border border-[#E6B85C]/25 shadow-xl overflow-hidden flex items-center justify-center"
+      className={`absolute h-full max-h-[348px] max-w-[min(82vw,324px)] aspect-[4/4.3] w-auto rounded-[22px] overflow-hidden flex items-center justify-center ${
+        isGold
+          ? 'bg-gradient-to-br from-[#5C451A] via-[#3A2B12] to-[#281E0E] border border-[#F6D78B]/65 shadow-[0_20px_44px_rgba(0,0,0,0.62),0_0_26px_rgba(230,184,92,0.2)]'
+          : 'bg-gradient-to-br from-[#231E2E] via-[#181420] to-[#1D1827] border border-[#E6B85C]/25 shadow-xl'
+      }`}
       style={{
         transform: 'translate3d(0, 12px, 0) scale(0.94)',
-        opacity: 0.85,
+        opacity: isGold ? 0.96 : 0.85,
         willChange: 'transform, opacity'
       }}
     >
-      <svg className="w-[82%] h-[82%] opacity-25" viewBox="0 0 120 140" fill="none">
-        <rect x="4" y="4" width="112" height="132" rx="10" stroke="#E6B85C" strokeWidth="1" />
-        <rect x="12" y="12" width="96" height="116" rx="6" stroke="#E6B85C" strokeWidth="0.6" strokeDasharray="3 3" />
-        <path d="M60 28 L88 70 L60 112 L32 70 Z" stroke="#E6B85C" strokeWidth="1" />
-        <circle cx="60" cy="70" r="14" stroke="#E6B85C" strokeWidth="0.9" />
-        <path d="M60 44 L64 66 L86 70 L64 74 L60 96 L56 74 L34 70 L56 66 Z" fill="#E6B85C" opacity="0.35" />
-      </svg>
+      {isGold ? (
+        <>
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 30% 24%, rgba(255,241,194,0.22) 0%, rgba(230,184,92,0.08) 38%, rgba(24,16,6,0.4) 100%)'
+            }}
+          />
+          <svg className="relative w-[86%] h-[86%] opacity-85" viewBox="0 0 120 140" fill="none">
+            <rect x="3" y="3" width="114" height="134" rx="10" stroke="#F6D78B" strokeWidth="1.25" />
+            <rect x="8.5" y="8.5" width="103" height="123" rx="7" stroke="#E6B85C" strokeWidth="0.9" />
+            <rect
+              x="13"
+              y="13"
+              width="94"
+              height="114"
+              rx="5"
+              stroke="#F6D78B"
+              strokeWidth="0.55"
+              strokeDasharray="2.5 2.5"
+              opacity="0.7"
+            />
+            <path d="M10 26 Q26 26 26 10" stroke="#F6D78B" strokeWidth="0.9" opacity="0.85" />
+            <path d="M94 10 Q94 26 110 26" stroke="#F6D78B" strokeWidth="0.9" opacity="0.85" />
+            <path d="M10 114 Q26 114 26 130" stroke="#F6D78B" strokeWidth="0.9" opacity="0.85" />
+            <path d="M94 130 Q94 114 110 114" stroke="#F6D78B" strokeWidth="0.9" opacity="0.85" />
+            <path d="M60 22 L92 70 L60 118 L28 70 Z" stroke="#F6D78B" strokeWidth="1" opacity="0.85" />
+            <path d="M60 32 L84 70 L60 108 L36 70 Z" stroke="#E6B85C" strokeWidth="0.75" opacity="0.65" />
+            <circle cx="60" cy="70" r="21" stroke="#F6D78B" strokeWidth="0.8" opacity="0.75" />
+            <circle cx="60" cy="70" r="14" stroke="#FFF1C2" strokeWidth="1" opacity="0.85" />
+            <path
+              d="M60 34 L63.5 61 L83 50 L68.5 66 L94 70 L68.5 74 L83 90 L63.5 79 L60 106 L56.5 79 L37 90 L51.5 74 L26 70 L51.5 66 L37 50 L56.5 61 Z"
+              fill="#F6D78B"
+              fillOpacity="0.45"
+              stroke="#FFF1C2"
+              strokeWidth="0.5"
+            />
+            <circle cx="60" cy="70" r="4.2" fill="#FFF1C2" fillOpacity="0.9" />
+          </svg>
+        </>
+      ) : (
+        <svg className="w-[82%] h-[82%] opacity-25" viewBox="0 0 120 140" fill="none">
+          <rect x="4" y="4" width="112" height="132" rx="10" stroke="#E6B85C" strokeWidth="1" />
+          <rect x="12" y="12" width="96" height="116" rx="6" stroke="#E6B85C" strokeWidth="0.6" strokeDasharray="3 3" />
+          <path d="M60 28 L88 70 L60 112 L32 70 Z" stroke="#E6B85C" strokeWidth="1" />
+          <circle cx="60" cy="70" r="14" stroke="#E6B85C" strokeWidth="0.9" />
+          <path d="M60 44 L64 66 L86 70 L64 74 L60 96 L56 74 L34 70 L56 66 Z" fill="#E6B85C" opacity="0.35" />
+        </svg>
+      )}
     </div>
   );
 }
@@ -57,16 +119,52 @@ function TarotCardBack({ ref }: { ref?: React.Ref<HTMLDivElement> }) {
 export function SwipeCardStage({
   gameState,
   card,
+  deckBackStyle = 'classic',
   onPreviewChange,
   onSwipeCommit
 }: SwipeCardStageProps) {
   const [previewDir, setPreviewDir] = useState<SwipeDirection | null>(null);
   const [showBio, setShowBio] = useState(false);
+  const [failedDeepfakeUrl, setFailedDeepfakeUrl] = useState<string | null>(null);
+  const [loadedDeepfakeUrl, setLoadedDeepfakeUrl] = useState<string | null>(null);
 
   const displayCharId = getDisplayCharacterId(card, gameState);
   const speaker = CONTENT_DB.characters[displayCharId] ?? CONTENT_DB.characters.char_alisa;
   const isSelfDeepfake = Boolean(card.kind === 'deepfake' && card.allowSelfDeepfake);
   const loyalty = gameState.loyalty[displayCharId] ?? 0;
+
+  const candidateDeepfakeUrl =
+    card.kind === 'deepfake' ? (speaker.deepfakePortraitUrl ?? null) : null;
+
+  useEffect(() => {
+    if (!candidateDeepfakeUrl || failedDeepfakeUrl === candidateDeepfakeUrl) return;
+    if (loadedDeepfakeUrl === candidateDeepfakeUrl) return;
+
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (!cancelled) {
+        setLoadedDeepfakeUrl(candidateDeepfakeUrl);
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) {
+        setFailedDeepfakeUrl(candidateDeepfakeUrl);
+      }
+    };
+    img.src = candidateDeepfakeUrl;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [candidateDeepfakeUrl, failedDeepfakeUrl, loadedDeepfakeUrl]);
+
+  const activePortraitSrc =
+    candidateDeepfakeUrl &&
+    failedDeepfakeUrl !== candidateDeepfakeUrl &&
+    loadedDeepfakeUrl === candidateDeepfakeUrl
+      ? candidateDeepfakeUrl
+      : speaker.portraitUrl;
 
   const hasTelemetryBuff = gameState.activeModifiers.some(
     (m) => m.modifierId === 'mod_buff_cipher' || m.modifierId === 'mod_buff_censor'
@@ -238,7 +336,7 @@ export function SwipeCardStage({
           </div>
         )}
 
-        <TarotCardBack ref={backCardRef} />
+        <TarotCardBack ref={backCardRef} styleVariant={deckBackStyle} />
 
         {/* Активная свайп-карта */}
         <div
@@ -265,7 +363,7 @@ export function SwipeCardStage({
           }}
         >
           <PortraitView
-            src={speaker.portraitUrl}
+            src={activePortraitSrc}
             alt={speaker.name}
             expression={emotion}
             deepfakeArtifact={card.kind === 'deepfake' ? card.deepfakeArtifact : undefined}

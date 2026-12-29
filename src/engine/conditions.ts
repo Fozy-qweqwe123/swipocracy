@@ -37,6 +37,8 @@ export function evaluateCondition(condition: Condition, state: GameState): boole
       return state.chapterId === condition.chapterId;
     case 'leader':
       return state.leaderId === condition.leaderId;
+    case 'nation':
+      return state.mode === 'nation' && state.nationId === condition.nationId;
     case 'and':
       return condition.conditions.every((c) => evaluateCondition(c, state));
     case 'or':

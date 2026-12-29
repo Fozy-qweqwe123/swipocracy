@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CONTENT_DB } from '../../content/decks';
 import { NATIONS, SOUTH_STRAIT_META, scoreToNeighborStatus } from '../../content/nations';
-import type { GameState, NationConfig, NeighborStatus } from '../../engine/types';
+import type {
+  GameState,
+  MapActionId,
+  MegaprojectId,
+  NationConfig,
+  NeighborPactEvent,
+  NeighborStatus
+} from '../../engine/types';
 
 export interface WorldMapModalProps {
   open: boolean;
@@ -8,6 +16,92 @@ export interface WorldMapModalProps {
   onClose: () => void;
   onOpenCabinet?: (targetNationId?: string) => void;
   onDeclareWar?: (enemyNationId: string) => void;
+  onMapAction?: (action: MapActionId, targetNationId: string) => void;
+  onBuildMegaproject?: (projectId: MegaprojectId) => void;
+}
+
+const PACT_META: Record<
+  NeighborPactEvent['kind'],
+  { label: string; color: string; dash: string }
+> = {
+  defense: { label: 'Пакт обороны', color: '#3EC98A', dash: '3.2 2.8' },
+  trade: { label: 'Торг. союз', color: '#E6B85C', dash: '2.6 2.8' },
+  feud: { label: 'Вражда', color: '#E5536A', dash: '1.8 2.4' }
+};
+
+function getRegionPos(regionId: string): { x: number; y: number } | null {
+  if (regionId === SOUTH_STRAIT_META.id) return SOUTH_STRAIT_META.mapPos;
+  const found = NATIONS.find((n) => n.id === regionId);
+  return found ? found.mapPos : null;
+}
+
+function getPairBend(a: string, b: string): number {
+  const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  }
+  return hash % 2 === 0 ? 0.16 : -0.16;
+}
+
+function MegaprojectIcon({ icon, color }: { icon: string; color: string }) {
+  const stroke = {
+    fill: 'none',
+    stroke: color,
+    strokeWidth: 1.4,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const
+  };
+  switch (icon) {
+    case 'bridge':
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <path d="M 1.5 11.5 H 14.5" {...stroke} />
+          <path d="M 4 11.5 V 4.5 M 12 11.5 V 4.5" {...stroke} />
+          <path d="M 1.5 9 Q 4 5 8 8.5 Q 12 5 14.5 9" {...stroke} strokeWidth={1.1} />
+        </svg>
+      );
+    case 'dome':
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <path d="M 2.5 11.5 A 5.5 5.5 0 0 1 13.5 11.5 Z" {...stroke} />
+          <path d="M 8 3 V 6 M 5.5 6.5 L 10.5 6.5" {...stroke} strokeWidth={1.1} />
+        </svg>
+      );
+    case 'chip':
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" {...stroke} />
+          <path d="M 6.5 2.5 V 4.5 M 9.5 2.5 V 4.5 M 6.5 11.5 V 13.5 M 9.5 11.5 V 13.5 M 2.5 6.5 H 4.5 M 2.5 9.5 H 4.5 M 11.5 6.5 H 13.5 M 11.5 9.5 H 13.5" {...stroke} strokeWidth={1.1} />
+        </svg>
+      );
+    case 'canal':
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <path d="M 2 5.5 Q 5 3.5 8 5.5 Q 11 7.5 14 5.5" {...stroke} />
+          <path d="M 2 10.5 Q 5 8.5 8 10.5 Q 11 12.5 14 10.5" {...stroke} />
+        </svg>
+      );
+    case 'mountain':
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <path d="M 2 12.5 L 6.2 5 L 9.2 9.5 L 11 7 L 14 12.5 Z" {...stroke} />
+        </svg>
+      );
+    case 'anchor':
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <circle cx="8" cy="4" r="1.4" {...stroke} />
+          <path d="M 8 5.4 V 13 M 5.5 7.5 H 10.5 M 3.5 10 A 4.5 4.5 0 0 0 12.5 10" {...stroke} />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+          <polygon points="8,2 14,8 8,14 2,8" {...stroke} />
+        </svg>
+      );
+  }
 }
 
 const STATUS_META: Record<
@@ -201,7 +295,9 @@ export function WorldMapModal({
   gameState,
   onClose,
   onOpenCabinet,
-  onDeclareWar
+  onDeclareWar,
+  onMapAction,
+  onBuildMegaproject
 }: WorldMapModalProps) {
   const playerNationId = gameState.nationId ?? 'nation_mediana';
   const playerNation: NationConfig =
@@ -217,15 +313,51 @@ export function WorldMapModal({
 
   const [selectedId, setSelectedId] = useState<string>(defaultSelectedId);
   const [confirmWarId, setConfirmWarId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'region' | 'megaprojects'>('region');
 
   useEffect(() => {
     if (open) {
       setSelectedId(defaultSelectedId);
       setConfirmWarId(null);
+      setActiveTab('region');
     }
   }, [open, defaultSelectedId]);
 
+  const megaprojectDefs = CONTENT_DB.megaprojects ?? [];
+  const megaprojectStates = gameState.megaprojects ?? {};
+  const completedMegaprojectsCount = megaprojectDefs.filter(
+    (mp) => megaprojectStates[mp.id]?.completed || (megaprojectStates[mp.id]?.stage ?? 0) >= 3
+  ).length;
+
+  const neighborPacts = gameState.neighborPacts ?? [];
+  const recentPactArcs = useMemo(() => {
+    const seenPairs = new Set<string>();
+    const result: NeighborPactEvent[] = [];
+    for (let i = neighborPacts.length - 1; i >= 0; i--) {
+      const pact = neighborPacts[i];
+      if (!pact || pact.a === pact.b) continue;
+      if (pact.a === playerNation.id || pact.b === playerNation.id) continue;
+      if (!getRegionPos(pact.a) || !getRegionPos(pact.b)) continue;
+      const key = pact.a < pact.b ? `${pact.a}|${pact.b}` : `${pact.b}|${pact.a}`;
+      if (seenPairs.has(key)) continue;
+      seenPairs.add(key);
+      result.push(pact);
+      if (result.length >= 6) break;
+    }
+    return result;
+  }, [neighborPacts, playerNation.id]);
+
+  const latestChronicle = useMemo(
+    () => neighborPacts.slice(-2).reverse(),
+    [neighborPacts]
+  );
+
   if (!open) return null;
+
+  const mapCooldown = gameState.mapActionCooldown ?? 0;
+  const mpCooldown = gameState.megaprojectCooldown ?? 0;
+  const economyValue = Math.round(gameState.meters.economy);
+  const canAffordMegaproject = gameState.meters.economy >= 8;
 
   const resolveRelation = (targetId: string): { score: number; status: NeighborStatus } => {
     const existing = gameState.diplomacy[targetId];
@@ -374,6 +506,13 @@ export function WorldMapModal({
               </linearGradient>
               <filter id="wm-nodeGlow" x="-70%" y="-70%" width="240%" height="240%">
                 <feGaussianBlur stdDeviation="2.1" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="wm-mpGlow" x="-110%" y="-110%" width="320%" height="320%">
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -528,6 +667,31 @@ export function WorldMapModal({
                 <path d="M 161 191 Q 163 194 160 197" strokeOpacity="0.38" />
               </g>
             </g>
+
+            {/* Тонкие пунктирные дуги пактов и вражды между соседями */}
+            {recentPactArcs.length > 0 && (
+              <g pointerEvents="none">
+                {recentPactArcs.map((pact) => {
+                  const posA = getRegionPos(pact.a);
+                  const posB = getRegionPos(pact.b);
+                  if (!posA || !posB) return null;
+                  const meta = PACT_META[pact.kind];
+                  const curve = buildCurvePath(posA, posB, getPairBend(pact.a, pact.b));
+                  return (
+                    <path
+                      key={`npc-pact-${pact.id}`}
+                      d={curve.d}
+                      fill="none"
+                      stroke={meta.color}
+                      strokeWidth="0.95"
+                      strokeOpacity="0.48"
+                      strokeDasharray={meta.dash}
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+              </g>
+            )}
 
             {/* Изогнутые дипломатические маршруты к соседям */}
             {neighbors.map((nation) => {
@@ -850,6 +1014,89 @@ export function WorldMapModal({
                 {SOUTH_STRAIT_META.shortName}
               </text>
             </g>
+
+            {/* Ориентиры мегапроектов */}
+            {megaprojectDefs.map((mp) => {
+              const progress = megaprojectStates[mp.id];
+              const stage = Math.max(0, Math.min(3, progress?.stage ?? 0));
+              const isCompleted = Boolean(progress?.completed || stage >= 3);
+
+              return (
+                <g
+                  key={`mp-pin-${mp.id}`}
+                  transform={`translate(${mp.mapPos.x}, ${mp.mapPos.y})`}
+                  className="cursor-pointer"
+                  onClick={() => setActiveTab('megaprojects')}
+                >
+                  <title>{`${mp.name} (${stage}/3)`}</title>
+                  <circle r="8" fill="transparent" />
+                  {stage === 0 ? (
+                    <circle
+                      r="1.7"
+                      fill={mp.accentHex}
+                      fillOpacity="0.34"
+                      stroke="#E6B85C"
+                      strokeOpacity="0.28"
+                      strokeWidth="0.55"
+                    />
+                  ) : isCompleted ? (
+                    <g filter="url(#wm-mpGlow)">
+                      <circle
+                        r="7.4"
+                        fill="#E6B85C"
+                        fillOpacity="0.16"
+                      >
+                        <animate
+                          attributeName="r"
+                          values="6.8;8.6;6.8"
+                          dur="2.8s"
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="fill-opacity"
+                          values="0.12;0.28;0.12"
+                          dur="2.8s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                      <polygon
+                        points="0,-5.8 5.8,0 0,5.8 -5.8,0"
+                        fill="#E6B85C"
+                        stroke="#FFF1C2"
+                        strokeWidth="0.85"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M 0 -3.2 L 0.9 -0.9 L 3.2 0 L 0.9 0.9 L 0 3.2 L -0.9 0.9 L -3.2 0 L -0.9 -0.9 Z"
+                        fill="#FFF8DC"
+                      />
+                    </g>
+                  ) : (
+                    <g>
+                      <circle
+                        r={stage === 1 ? 4.8 : 5.5}
+                        fill="#141218"
+                        fillOpacity="0.85"
+                        stroke="#E6B85C"
+                        strokeWidth="1"
+                        strokeDasharray={stage === 1 ? '2.2 2.5' : '4 1.6'}
+                        strokeOpacity={stage === 1 ? 0.78 : 0.95}
+                      />
+                      <circle r="1.9" fill={mp.accentHex} fillOpacity="0.95" />
+                      {stage === 2 && (
+                        <circle
+                          r="2.9"
+                          fill="none"
+                          stroke="#E6B85C"
+                          strokeWidth="0.5"
+                          strokeOpacity="0.7"
+                        />
+                      )}
+                    </g>
+                  )}
+                </g>
+              );
+            })}
           </svg>
         </div>
 
@@ -868,156 +1115,81 @@ export function WorldMapModal({
           ))}
         </div>
 
-        {/* Карточка выбранного региона */}
-        <div className="reigns-panel p-3 shrink-0 space-y-2 border-[#E6B85C]/20">
-          {selectedIsStrait ? (
-            <>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-serif-title text-[15px] font-bold text-[#F6F2EA] leading-tight truncate">
-                    {SOUTH_STRAIT_META.name}
-                  </div>
-                  <div className="font-ui text-[9.5px] text-[#A39BAE] truncate mt-0.5">
-                    Стратегический пролив · {straitMeta.label}
-                  </div>
-                </div>
-                <span
-                  className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
-                  style={{
-                    color: selectedStatusMeta.color,
-                    backgroundColor: selectedStatusMeta.bg,
-                    borderColor: selectedStatusMeta.border
-                  }}
-                >
-                  {selectedStatusMeta.label}
-                </span>
-              </div>
+        {/* Переключатель вкладок: Регион / Мегапроекты */}
+        <div
+          className="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#1A1622] border border-[#E6B85C]/22 shrink-0"
+          role="tablist"
+          aria-label="Разделы атласа"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'region'}
+            onClick={() => setActiveTab('region')}
+            className={`px-2 py-1.5 rounded-[10px] font-ui text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'region'
+                ? 'bg-[#E6B85C]/20 border border-[#E6B85C]/55 text-[#E6B85C]'
+                : 'border border-transparent text-[#A39BAE] hover:text-[#F6F2EA]'
+            }`}
+          >
+            Регион
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'megaprojects'}
+            onClick={() => setActiveTab('megaprojects')}
+            className={`px-2 py-1.5 rounded-[10px] font-ui text-[10px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'megaprojects'
+                ? 'bg-[#E6B85C]/20 border border-[#E6B85C]/55 text-[#E6B85C]'
+                : 'border border-transparent text-[#A39BAE] hover:text-[#F6F2EA]'
+            }`}
+          >
+            <span>Мегапроекты</span>
+            <span
+              className={`px-1.5 py-px rounded-full text-[8.5px] font-bold leading-tight ${
+                activeTab === 'megaprojects'
+                  ? 'bg-[#E6B85C]/25 text-[#FFF1C2]'
+                  : 'bg-[#262230] text-[#C8C1D1]'
+              }`}
+            >
+              {completedMegaprojectsCount}/{megaprojectDefs.length}
+            </span>
+          </button>
+        </div>
 
-              <p className="font-body text-[11px] text-[#D8D0DF] leading-snug">
-                Ключ к морским пошлинам и флотской логистике всего региона.
-              </p>
-
-              {/* Шкала отношений (-3..+3) */}
-              <div className="flex items-center gap-1.5">
-                <span className="font-ui text-[10px] text-[#A39BAE]">Отношения:</span>
-                <span
-                  className="font-ui text-[10.5px] font-bold"
-                  style={{ color: selectedStatusMeta.color }}
-                >
-                  {formatScore(selectedRel.score)}
-                </span>
-                <div className="flex items-center gap-1 ml-0.5" aria-hidden="true">
-                  {[-3, -2, -1, 0, 1, 2, 3].map((step) => {
-                    const active = step === selectedRel.score;
-                    const fill = step < 0 ? '#E5536A' : step === 0 ? '#E6B85C' : '#3EC98A';
-                    return (
-                      <span
-                        key={step}
-                        className="w-2 h-2 rounded-full transition-all"
-                        style={{
-                          backgroundColor: fill,
-                          opacity: active ? 1 : 0.22,
-                          boxShadow: active ? `0 0 6px ${fill}` : undefined
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Сводка боёв, если война идёт за пролив */}
-              {recentBattleLog.length > 0 && (
-                <div className="rounded-xl bg-[#24131B]/90 border border-[#E5536A]/40 px-2.5 py-2 space-y-1">
-                  <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#FF889A]">
-                    Сводки фронта
-                  </div>
-                  {recentBattleLog.map((entry, idx) => (
-                    <p
-                      key={`${idx}-${entry}`}
-                      className="font-body text-[10.5px] text-[#F2DDE2] leading-snug"
-                    >
-                      • {entry}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              {onOpenCabinet && (
-                <div className="pt-0.5 flex items-center justify-end">
-                  <button
-                    type="button"
-                    onClick={handleCabinetClick}
-                    className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 whitespace-nowrap"
-                  >
-                    {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
-                  </button>
-                </div>
-              )}
-            </>
-          ) : selectedNation ? (
-            <>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-serif-title text-[15px] font-bold text-[#F6F2EA] leading-tight truncate">
-                    {selectedNation.name}
-                  </div>
-                  <div className="font-ui text-[9.5px] text-[#A39BAE] truncate mt-0.5">
-                    {selectedNation.regionLabel} · столица {selectedNation.capitalName}
-                  </div>
-                </div>
-                {selectedIsPlayer ? (
-                  <span className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border border-[#E6B85C]/55 bg-[#E6B85C]/15 text-[#E6B85C] shrink-0 whitespace-nowrap">
-                    Ваша держава
-                  </span>
-                ) : (
-                  <span
-                    className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
-                    style={{
-                      color: selectedStatusMeta.color,
-                      backgroundColor: selectedStatusMeta.bg,
-                      borderColor: selectedStatusMeta.border
-                    }}
-                  >
-                    {selectedStatusMeta.label}
-                  </span>
-                )}
-              </div>
-
-              {/* Девиз и трофей */}
-              <div className="space-y-1">
-                <p className="font-body text-[11px] text-[#D8D0DF] leading-snug">
-                  «{selectedNation.motto}»
-                </p>
-                {!selectedIsPlayer && selectedNation.territoryName && (
-                  <div className="flex items-center gap-1.5 font-ui text-[9.5px]">
-                    <span className="text-[#A39BAE]">Трофей победы:</span>
+        {activeTab === 'region' ? (
+          <>
+            {/* Карточка выбранного региона */}
+            <div className="reigns-panel p-3 shrink-0 space-y-2 border-[#E6B85C]/20">
+              {selectedIsStrait ? (
+                <>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-serif-title text-[15px] font-bold text-[#F6F2EA] leading-tight truncate">
+                        {SOUTH_STRAIT_META.name}
+                      </div>
+                      <div className="font-ui text-[9.5px] text-[#A39BAE] truncate mt-0.5">
+                        Стратегический пролив · {straitMeta.label}
+                      </div>
+                    </div>
                     <span
-                      className={`font-semibold ${
-                        selectedTerritoryControlled ? 'text-[#3EC98A]' : 'text-[#E6B85C]'
-                      }`}
+                      className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
+                      style={{
+                        color: selectedStatusMeta.color,
+                        backgroundColor: selectedStatusMeta.bg,
+                        borderColor: selectedStatusMeta.border
+                      }}
                     >
-                      {selectedTerritoryControlled ? '✓ ' : ''}
-                      {selectedNation.territoryName}
+                      {selectedStatusMeta.label}
                     </span>
                   </div>
-                )}
-              </div>
 
-              {selectedIsPlayer ? (
-                onOpenCabinet && (
-                  <div className="pt-0.5 flex items-center justify-end">
-                    <button
-                      type="button"
-                      onClick={handleCabinetClick}
-                      className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
-                    >
-                      В Совет →
-                    </button>
-                  </div>
-                )
-              ) : (
-                <>
-                  {/* 7-точечная шкала отношений */}
+                  <p className="font-body text-[11px] text-[#D8D0DF] leading-snug">
+                    Ключ к морским пошлинам и флотской логистике всего региона.
+                  </p>
+
+                  {/* Шкала отношений (-3..+3) */}
                   <div className="flex items-center gap-1.5">
                     <span className="font-ui text-[10px] text-[#A39BAE]">Отношения:</span>
                     <span
@@ -1029,8 +1201,7 @@ export function WorldMapModal({
                     <div className="flex items-center gap-1 ml-0.5" aria-hidden="true">
                       {[-3, -2, -1, 0, 1, 2, 3].map((step) => {
                         const active = step === selectedRel.score;
-                        const fill =
-                          step < 0 ? '#E5536A' : step === 0 ? '#E6B85C' : '#3EC98A';
+                        const fill = step < 0 ? '#E5536A' : step === 0 ? '#E6B85C' : '#3EC98A';
                         return (
                           <span
                             key={step}
@@ -1046,7 +1217,7 @@ export function WorldMapModal({
                     </div>
                   </div>
 
-                  {/* Последние 2 записи журнала войны */}
+                  {/* Сводка боёв, если война идёт за пролив */}
                   {recentBattleLog.length > 0 && (
                     <div className="rounded-xl bg-[#24131B]/90 border border-[#E5536A]/40 px-2.5 py-2 space-y-1">
                       <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#FF889A]">
@@ -1063,88 +1234,391 @@ export function WorldMapModal({
                     </div>
                   )}
 
-                  {/* Кнопки действий */}
-                  <div className="pt-0.5 flex flex-wrap items-center justify-between gap-2">
-                    {confirmWarId === selectedId ? (
-                      <div className="flex items-center gap-1.5 w-full justify-between">
-                        <span className="font-ui text-[9.5px] font-semibold text-[#FF889A] truncate">
-                          Начать войну?
-                        </span>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={handleConfirmDeclareWar}
-                            className="reigns-btn px-2.5 py-1.5 bg-[#E5536A] border border-[#FF9EB0]/60 font-ui text-[10px] font-bold text-[#F6F2EA] cursor-pointer hover:brightness-110 whitespace-nowrap"
-                          >
-                            Да, в бой!
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmWarId(null)}
-                            className="reigns-btn px-2.5 py-1.5 bg-[#262230] border border-[#F6F2EA]/18 font-ui text-[10px] font-semibold text-[#DDD6E5] cursor-pointer hover:brightness-110 whitespace-nowrap"
-                          >
-                            Отмена
-                          </button>
-                        </div>
+                  {onOpenCabinet && (
+                    <div className="pt-0.5 flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={handleCabinetClick}
+                        className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 whitespace-nowrap"
+                      >
+                        {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : selectedNation ? (
+                <>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-serif-title text-[15px] font-bold text-[#F6F2EA] leading-tight truncate">
+                        {selectedNation.name}
                       </div>
+                      <div className="font-ui text-[9.5px] text-[#A39BAE] truncate mt-0.5">
+                        {selectedNation.regionLabel} · столица {selectedNation.capitalName}
+                      </div>
+                    </div>
+                    {selectedIsPlayer ? (
+                      <span className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border border-[#E6B85C]/55 bg-[#E6B85C]/15 text-[#E6B85C] shrink-0 whitespace-nowrap">
+                        Ваша держава
+                      </span>
                     ) : (
-                      <>
-                        {canDeclareWarOnSelected ? (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmWarId(selectedId)}
-                            className="reigns-btn px-2.5 py-1.5 bg-[#E5536A]/18 border border-[#E5536A]/55 font-ui text-[10px] font-bold text-[#FF889A] cursor-pointer hover:brightness-110 whitespace-nowrap"
-                          >
-                            ⚔ Война
-                          </button>
-                        ) : (
-                          <span />
-                        )}
-                        {onOpenCabinet && (
-                          <button
-                            type="button"
-                            onClick={handleCabinetClick}
-                            className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
-                          >
-                            {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
-                          </button>
-                        )}
-                      </>
+                      <span
+                        className="px-2 py-0.5 rounded-full font-ui text-[9px] font-bold border shrink-0 whitespace-nowrap"
+                        style={{
+                          color: selectedStatusMeta.color,
+                          backgroundColor: selectedStatusMeta.bg,
+                          borderColor: selectedStatusMeta.border
+                        }}
+                      >
+                        {selectedStatusMeta.label}
+                      </span>
                     )}
                   </div>
-                </>
-              )}
-            </>
-          ) : null}
-        </div>
 
-        {/* Трофеи под контролем */}
-        <div className="reigns-panel px-3 py-2 shrink-0">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="font-ui text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#E6B85C]">
-              Трофеи под контролем
-            </span>
-            <span className="font-ui text-[9.5px] font-semibold text-[#A39BAE]">
-              {gameState.controlledTerritories.length}
-            </span>
-          </div>
-          {gameState.controlledTerritories.length === 0 ? (
-            <p className="font-body text-[10.5px] text-[#A39BAE]">
-              Пока нет присоединённых земель
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {gameState.controlledTerritories.map((territory) => (
-                <span
-                  key={territory}
-                  className="px-2 py-0.5 rounded-full bg-[#3EC98A]/15 border border-[#3EC98A]/45 font-ui text-[9.5px] font-semibold text-[#3EC98A]"
-                >
-                  {territory}
-                </span>
-              ))}
+                  {/* Девиз и трофей */}
+                  <div className="space-y-1">
+                    <p className="font-body text-[11px] text-[#D8D0DF] leading-snug">
+                      «{selectedNation.motto}»
+                    </p>
+                    {!selectedIsPlayer && selectedNation.territoryName && (
+                      <div className="flex items-center gap-1.5 font-ui text-[9.5px]">
+                        <span className="text-[#A39BAE]">Трофей победы:</span>
+                        <span
+                          className={`font-semibold ${
+                            selectedTerritoryControlled ? 'text-[#3EC98A]' : 'text-[#E6B85C]'
+                          }`}
+                        >
+                          {selectedTerritoryControlled ? '✓ ' : ''}
+                          {selectedNation.territoryName}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedIsPlayer ? (
+                    onOpenCabinet && (
+                      <div className="pt-0.5 flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={handleCabinetClick}
+                          className="reigns-btn px-3 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[10px] font-bold text-[#E6B85C] cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
+                        >
+                          В Совет →
+                        </button>
+                      </div>
+                    )
+                  ) : (
+                    <>
+                      {/* 7-точечная шкала отношений */}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-ui text-[10px] text-[#A39BAE]">Отношения:</span>
+                          <span
+                            className="font-ui text-[10.5px] font-bold"
+                            style={{ color: selectedStatusMeta.color }}
+                          >
+                            {formatScore(selectedRel.score)}
+                          </span>
+                          <div className="flex items-center gap-1 ml-0.5" aria-hidden="true">
+                            {[-3, -2, -1, 0, 1, 2, 3].map((step) => {
+                              const active = step === selectedRel.score;
+                              const fill =
+                                step < 0 ? '#E5536A' : step === 0 ? '#E6B85C' : '#3EC98A';
+                              return (
+                                <span
+                                  key={step}
+                                  className="w-2 h-2 rounded-full transition-all"
+                                  style={{
+                                    backgroundColor: fill,
+                                    opacity: active ? 1 : 0.22,
+                                    boxShadow: active ? `0 0 6px ${fill}` : undefined
+                                  }}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {onMapAction && mapCooldown > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#E88D5C]/15 border border-[#E88D5C]/45 font-ui text-[8.5px] font-bold text-[#E88D5C] whitespace-nowrap">
+                            КД {mapCooldown}м
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Последние 2 записи журнала войны */}
+                      {recentBattleLog.length > 0 && (
+                        <div className="rounded-xl bg-[#24131B]/90 border border-[#E5536A]/40 px-2.5 py-2 space-y-1">
+                          <div className="font-ui text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#FF889A]">
+                            Сводки фронта
+                          </div>
+                          {recentBattleLog.map((entry, idx) => (
+                            <p
+                              key={`${idx}-${entry}`}
+                              className="font-body text-[10.5px] text-[#F2DDE2] leading-snug"
+                            >
+                              • {entry}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Компактные дипломатические действия и война */}
+                      <div className="pt-0.5">
+                        {confirmWarId === selectedId ? (
+                          <div className="flex items-center gap-1.5 w-full justify-between">
+                            <span className="font-ui text-[9.5px] font-semibold text-[#FF889A] truncate">
+                              Начать войну?
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={handleConfirmDeclareWar}
+                                className="reigns-btn px-2.5 py-1.5 bg-[#E5536A] border border-[#FF9EB0]/60 font-ui text-[10px] font-bold text-[#F6F2EA] cursor-pointer hover:brightness-110 whitespace-nowrap"
+                              >
+                                Да, в бой!
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmWarId(null)}
+                                className="reigns-btn px-2.5 py-1.5 bg-[#262230] border border-[#F6F2EA]/18 font-ui text-[10px] font-semibold text-[#DDD6E5] cursor-pointer hover:brightness-110 whitespace-nowrap"
+                              >
+                                Отмена
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {onMapAction && !isSelectedAtWar && (
+                              <button
+                                type="button"
+                                disabled={mapCooldown > 0}
+                                onClick={() => onMapAction('trade_pact', selectedId)}
+                                className="reigns-btn px-2 py-1 bg-[#E6B85C]/14 border border-[#E6B85C]/40 font-ui text-[9.5px] font-bold text-[#E6B85C] cursor-pointer whitespace-nowrap"
+                              >
+                                {mapCooldown > 0 ? `Торг. (${mapCooldown}м)` : 'Торг. пакт'}
+                              </button>
+                            )}
+                            {onMapAction && (
+                              <button
+                                type="button"
+                                disabled={mapCooldown > 0}
+                                onClick={() => onMapAction('spy_network', selectedId)}
+                                className="reigns-btn px-2 py-1 bg-[#4BBFE0]/14 border border-[#4BBFE0]/42 font-ui text-[9.5px] font-bold text-[#7AD6EE] cursor-pointer whitespace-nowrap"
+                              >
+                                {mapCooldown > 0 ? `Шпионаж (${mapCooldown}м)` : 'Шпионаж'}
+                              </button>
+                            )}
+                            {onMapAction && !isSelectedAtWar && selectedRel.status !== 'ally' && (
+                              <button
+                                type="button"
+                                disabled={mapCooldown > 0}
+                                onClick={() => onMapAction('ultimatum', selectedId)}
+                                className="reigns-btn px-2 py-1 bg-[#E88D5C]/14 border border-[#E88D5C]/45 font-ui text-[9.5px] font-bold text-[#F2AE88] cursor-pointer whitespace-nowrap"
+                              >
+                                {mapCooldown > 0 ? `Ульт. (${mapCooldown}м)` : 'Ультиматум'}
+                              </button>
+                            )}
+                            {onOpenCabinet && (
+                              <button
+                                type="button"
+                                onClick={handleCabinetClick}
+                                className="reigns-btn px-2.5 py-1 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[9.5px] font-bold text-[#E6B85C] cursor-pointer whitespace-nowrap"
+                              >
+                                {isSelectedAtWar ? 'Мирные переговоры →' : 'Делегация →'}
+                              </button>
+                            )}
+                            {canDeclareWarOnSelected && (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmWarId(selectedId)}
+                                className="reigns-btn px-2.5 py-1 bg-[#E5536A]/18 border border-[#E5536A]/55 font-ui text-[9.5px] font-bold text-[#FF889A] cursor-pointer whitespace-nowrap"
+                              >
+                                ⚔ Война
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </>
+              ) : null}
             </div>
-          )}
-        </div>
+
+            {/* Хроника соседей (последние 2 NPC-пакта/вражды) */}
+            {latestChronicle.length > 0 && (
+              <div className="reigns-panel px-3 py-2 shrink-0 space-y-1 border-[#E6B85C]/18">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-ui text-[9px] font-bold uppercase tracking-[0.12em] text-[#E6B85C]">
+                    Хроника соседей
+                  </span>
+                  <span className="font-ui text-[8.5px] text-[#A39BAE]">
+                    {neighborPacts.length}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {latestChronicle.map((pact) => {
+                    const meta = PACT_META[pact.kind];
+                    return (
+                      <div
+                        key={pact.id}
+                        className="flex items-start justify-between gap-2 font-body text-[10px] leading-snug text-[#DCD4E4]"
+                      >
+                        <div className="flex items-start gap-1.5 min-w-0">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0 mt-1"
+                            style={{ backgroundColor: meta.color }}
+                          />
+                          <span className="min-w-0 break-words">{pact.label}</span>
+                        </div>
+                        <span className="font-ui text-[8.5px] text-[#A39BAE] shrink-0 whitespace-nowrap mt-0.5">
+                          {pact.turn} м.
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Трофеи под контролем */}
+            <div className="reigns-panel px-3 py-2 shrink-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="font-ui text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#E6B85C]">
+                  Трофеи под контролем
+                </span>
+                <span className="font-ui text-[9.5px] font-semibold text-[#A39BAE]">
+                  {gameState.controlledTerritories.length}
+                </span>
+              </div>
+              {gameState.controlledTerritories.length === 0 ? (
+                <p className="font-body text-[10.5px] text-[#A39BAE]">
+                  Пока нет присоединённых земель
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {gameState.controlledTerritories.map((territory) => (
+                    <span
+                      key={territory}
+                      className="px-2 py-0.5 rounded-full bg-[#3EC98A]/15 border border-[#3EC98A]/45 font-ui text-[9.5px] font-semibold text-[#3EC98A]"
+                    >
+                      {territory}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          /* Вкладка «Мегапроекты» */
+          <div className="space-y-2 shrink-0 pb-1">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="font-ui text-[9.5px] text-[#A39BAE]">
+                Казна:{' '}
+                <strong
+                  className={canAffordMegaproject ? 'text-[#E6B85C]' : 'text-[#E5536A]'}
+                >
+                  {economyValue}
+                </strong>
+                <span className="text-[#A39BAE]/75"> · порог 8</span>
+              </span>
+              <span
+                className="px-2 py-0.5 rounded-full font-ui text-[8.5px] font-bold border whitespace-nowrap"
+                style={
+                  mpCooldown > 0
+                    ? {
+                        color: '#E88D5C',
+                        backgroundColor: 'rgba(232,141,92,0.14)',
+                        borderColor: 'rgba(232,141,92,0.45)'
+                      }
+                    : {
+                        color: '#3EC98A',
+                        backgroundColor: 'rgba(62,201,138,0.14)',
+                        borderColor: 'rgba(62,201,138,0.45)'
+                      }
+                }
+              >
+                {mpCooldown > 0 ? `КД ${mpCooldown}м` : 'Стройка готова'}
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              {megaprojectDefs.map((mp) => {
+                const progress = megaprojectStates[mp.id];
+                const stage = Math.max(0, Math.min(3, progress?.stage ?? 0));
+                const isCompleted = Boolean(progress?.completed || stage >= 3);
+                const buildDisabled =
+                  isCompleted || mpCooldown > 0 || !canAffordMegaproject || !onBuildMegaproject;
+
+                return (
+                  <div
+                    key={mp.id}
+                    className={`reigns-panel px-2.5 py-2 flex items-center justify-between gap-2 ${
+                      isCompleted ? 'border-[#3EC98A]/35' : 'border-[#E6B85C]/16'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: mp.accentHex }}
+                        />
+                        <MegaprojectIcon icon={mp.icon} color={mp.accentHex} />
+                        <span className="font-serif-title text-[13px] font-bold text-[#F6F2EA] truncate">
+                          {mp.name}
+                        </span>
+                      </div>
+
+                      <p className="font-body text-[9.5px] text-[#CFC7D8] leading-snug truncate">
+                        {mp.bonusText}
+                      </p>
+
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1" aria-hidden="true">
+                          {[1, 2, 3].map((pip) => (
+                            <span
+                              key={pip}
+                              className="w-3.5 h-1 rounded-full transition-colors"
+                              style={{
+                                backgroundColor:
+                                  pip <= stage
+                                    ? isCompleted
+                                      ? '#3EC98A'
+                                      : '#E6B85C'
+                                    : 'rgba(246, 242, 234, 0.14)'
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <span className="font-ui text-[8.5px] font-semibold text-[#A39BAE]">
+                          {stage}/3
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
+                      {isCompleted ? (
+                        <span className="inline-flex items-center px-2 py-1 rounded-full bg-[#3EC98A]/16 border border-[#3EC98A]/45 font-ui text-[9px] font-bold text-[#3EC98A] whitespace-nowrap">
+                          Построено ✓
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={buildDisabled}
+                          onClick={() => onBuildMegaproject?.(mp.id)}
+                          className="reigns-btn px-2 py-1.5 bg-[#E6B85C]/18 border border-[#E6B85C]/50 font-ui text-[9px] font-bold text-[#E6B85C] cursor-pointer whitespace-nowrap leading-tight"
+                        >
+                          {mpCooldown > 0 ? `КД ${mpCooldown}м` : 'Строить (−6 Казны)'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

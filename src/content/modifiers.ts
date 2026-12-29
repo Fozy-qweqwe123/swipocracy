@@ -145,6 +145,80 @@ export const MODIFIERS: Record<string, Modifier> = {
     ecoBonus: true
   },
 
+  // === 6 ДОКТРИН ДЕРЖАВ ===
+  mod_state_mediana: {
+    id: 'mod_state_mediana',
+    name: 'Державный аппарат',
+    shortLabel: 'АППАРАТ',
+    description: 'Совет откатывается на 2 мес. быстрее; штрафы кризисов −20%.',
+    kind: 'leader_buff',
+    icon: 'crown',
+    accentHex: '#E6B85C',
+    durationTurns: null,
+    cabinetCooldownDelta: -2,
+    foreignCrisisReduce: 0.2
+  },
+  mod_state_steppe: {
+    id: 'mod_state_steppe',
+    name: 'Великий шёлковый путь',
+    shortLabel: 'ТРАНЗИТ',
+    description: 'Каждые 3 мес. +2 Казны; торговые потери Народа снижены.',
+    kind: 'leader_buff',
+    icon: 'coin',
+    accentHex: '#3EC98A',
+    durationTurns: null,
+    per3TurnEconomy: 2,
+    tradeNoPublicLoss: true
+  },
+  mod_state_portonord: {
+    id: 'mod_state_portonord',
+    name: 'Цифровая гавань',
+    shortLabel: 'ГАВАНЬ',
+    description: 'Иммунитет к Туману Медиа; ×2 бонус за раскрытые дипфейки.',
+    kind: 'leader_buff',
+    icon: 'lock',
+    accentHex: '#4BBFE0',
+    durationTurns: null,
+    immuneToFog: true,
+    deepfakeRewardMultiplier: 2.0
+  },
+  mod_state_mountain: {
+    id: 'mod_state_mountain',
+    name: 'Крепость Перевала',
+    shortLabel: 'ПЕРЕВАЛ',
+    description: 'Потери в войнах и кризисах −25%; силовой порог Выборов 55.',
+    kind: 'leader_buff',
+    icon: 'shield',
+    accentHex: '#E5536A',
+    durationTurns: null,
+    warDefenseBonus: 0.25,
+    electionAdminThresholdOverride: 55
+  },
+  mod_state_dragon: {
+    id: 'mod_state_dragon',
+    name: 'Столетний план',
+    shortLabel: 'ПЛАН',
+    description: 'Указы действуют +3 мес.; каждые 4 мес. +2 Техно; +20% к плюсам Техно.',
+    kind: 'leader_buff',
+    icon: 'chip',
+    accentHex: '#E88D5C',
+    durationTurns: null,
+    policyDurationBonus: 3,
+    per4TurnTech: 2,
+    techPositiveBonus: 0.2
+  },
+  mod_state_west: {
+    id: 'mod_state_west',
+    name: 'Биржевой щит',
+    shortLabel: 'БИРЖА',
+    description: '+25% к плюсам Казны; падения Казны ослаблены на 20%.',
+    kind: 'leader_buff',
+    icon: 'coin',
+    accentHex: '#4BBFE0',
+    durationTurns: null,
+    deltaMultipliers: { economyPositive: 1.25, economyNegative: 0.8 }
+  },
+
   // === ИГРОВЫЕ УКАЗЫ И ДЕБАФФЫ ===
   mod_bot_farm: {
     id: 'mod_bot_farm',
@@ -454,5 +528,61 @@ export const TRUMPS: Record<string, TrumpCard> = {
     icon: 'people',
     cooldownTurns: 10,
     actionType: 'global_strike'
+  },
+
+  // === 6 КОЗЫРЕЙ ДЕРЖАВ ===
+  trump_state_council: {
+    id: 'trump_state_council',
+    name: 'Совет Безопасности',
+    shortName: 'СОВБЕЗ',
+    description: '+6 Силы, +6 Народа и отмена до 2 скандалов в ленте.',
+    icon: 'crown',
+    cooldownTurns: 9,
+    actionType: 'state_council'
+  },
+  trump_state_caravan: {
+    id: 'trump_state_caravan',
+    name: 'Великий караван',
+    shortName: 'КАРАВАН',
+    description: '+10 Казны, +4 Народа и +1 к отношениям с соседом.',
+    icon: 'coin',
+    cooldownTurns: 9,
+    actionType: 'state_caravan'
+  },
+  trump_state_embargo: {
+    id: 'trump_state_embargo',
+    name: 'Цифровое эмбарго',
+    shortName: 'ЭМБАРГО',
+    description: 'Снимает дебафф/Туман, отменяет 1 последствие и даёт +6 Техно.',
+    icon: 'lock',
+    cooldownTurns: 8,
+    actionType: 'state_embargo'
+  },
+  trump_state_bastion: {
+    id: 'trump_state_bastion',
+    name: 'Каменный бастион',
+    shortName: 'БАСТИОН',
+    description: '+10 Силы; в войне −15% усталости и +1 фронт, иначе +4 Народа.',
+    icon: 'shield',
+    cooldownTurns: 10,
+    actionType: 'state_bastion'
+  },
+  trump_state_megaplan: {
+    id: 'trump_state_megaplan',
+    name: 'Столетний рывок',
+    shortName: 'РЫВОК',
+    description: '+6 Техно, +6 Казны и Инсайдер (↑/↓) на 3 мес.',
+    icon: 'chip',
+    cooldownTurns: 10,
+    actionType: 'state_megaplan'
+  },
+  trump_state_sanctions: {
+    id: 'trump_state_sanctions',
+    name: 'Пакет санкций',
+    shortName: 'САНКЦИИ',
+    description: '+12 Казны (−6 при >78), +4 Силы, −1 враждебному соседу.',
+    icon: 'coin',
+    cooldownTurns: 9,
+    actionType: 'state_sanctions'
   }
 };

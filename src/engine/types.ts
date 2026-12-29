@@ -19,6 +19,36 @@ export type CabinetActionId =
   | 'diplomatic_envoy'
   | 'snap_drills'
   | 'secret_audit';
+export type MapActionId = 'trade_pact' | 'defense_pact' | 'spy_network' | 'ultimatum';
+export type MegaprojectId =
+  | 'mp_bridge'
+  | 'mp_dome'
+  | 'mp_cryptohub'
+  | 'mp_canal'
+  | 'mp_citadel'
+  | 'mp_megaport';
+export type RunModifierMode = 'normal' | 'hardcore' | 'chaos';
+export type DeckBackStyle = 'classic' | 'gold';
+
+export interface MegaprojectDef {
+  id: MegaprojectId;
+  name: string;
+  shortName: string;
+  description: string;
+  bonusText: string;
+  mapPos: { x: number; y: number };
+  accentHex: string;
+  icon: string;
+}
+
+export interface NeighborPactEvent {
+  id: string;
+  a: string;
+  b: string;
+  kind: 'trade' | 'defense' | 'feud';
+  turn: number;
+  label: string;
+}
 
 export interface NationConfig {
   id: string;
@@ -97,6 +127,7 @@ export type Condition =
   | { type: 'term'; op: ComparisonOp; value: number }
   | { type: 'chapter'; chapterId: string }
   | { type: 'leader'; leaderId: string }
+  | { type: 'nation'; nationId: string }
   | { type: 'and'; conditions: Condition[] }
   | { type: 'or'; conditions: Condition[] }
   | { type: 'not'; condition: Condition };
@@ -219,6 +250,7 @@ export interface Character {
   accentHex: string;
   voicePitch: VoicePitch;
   initialLoyalty: number;
+  deepfakePortraitUrl?: string;
   allySaveConfig?: {
     triggerMeter: MeterKey;
     triggerEdge: 'low' | 'high' | 'both';
@@ -273,6 +305,12 @@ export interface Modifier {
   autoTechShieldOnce?: boolean; // Линк / Цензор
   foreignCrisisReduce?: number;
   cultureMediaBoost?: number;
+  // Специфические флаги государственных доктрин
+  per3TurnEconomy?: number;
+  per4TurnTech?: number;
+  warDefenseBonus?: number;
+  cabinetCooldownDelta?: number;
+  techPositiveBonus?: number;
 }
 
 export interface TrumpCard {
@@ -294,7 +332,13 @@ export interface TrumpCard {
     | 'key_rate_tranche'
     | 'ban_agenda'
     | 'patch_vnext'
-    | 'global_strike';
+    | 'global_strike'
+    | 'state_council'
+    | 'state_caravan'
+    | 'state_embargo'
+    | 'state_bastion'
+    | 'state_megaplan'
+    | 'state_sanctions';
 }
 
 export interface CrisisDefinition {
@@ -361,6 +405,7 @@ export interface EndingDefinition {
   isSecret?: boolean;
   epitaph: string;
   accentHex: string;
+  artUrl?: string;
 }
 
 export interface DelayedEvent {
@@ -415,6 +460,12 @@ export interface GameState {
   warTheater: WarTheaterState | null;
   controlledTerritories: string[];
   cabinetActionCooldown: number;
+  megaprojects: Record<string, { stage: number; completed: boolean }>;
+  mapActionCooldown: number;
+  megaprojectCooldown: number;
+  neighborPacts: NeighborPactEvent[];
+  runModifier: RunModifierMode;
+  lastAllySave: { characterId: string; headline: string; id: number } | null;
   reputationScores: Record<ReputationTraitId, number>;
   activeTraits: ReputationTraitId[];
   pendingYearReport: YearlyReport | null;
@@ -475,6 +526,9 @@ export interface MetaState {
   recentCardIds: string[];
   completedObjectiveIds: string[];
   worldLegacy: WorldLegacySnapshot | null;
+  unlockedMetaItems: string[];
+  selectedDeckBack: DeckBackStyle;
+  selectedRunModifier: RunModifierMode;
 }
 
 export interface RunHistoryEntry {
@@ -506,6 +560,7 @@ export interface ContentDatabase {
   characters: Record<string, Character>;
   leaders: PlayableLeaderConfig[];
   nations: NationConfig[];
+  megaprojects: MegaprojectDef[];
   modifiers: Record<string, Modifier>;
   trumps: Record<string, TrumpCard>;
   crises: Record<string, CrisisDefinition>;
@@ -537,5 +592,7 @@ export interface SwipeResult {
     didClaimTerritory?: string;
     didEarnTrait?: ReputationTraitId;
     didReachNewYear?: number;
+    didSaveCharacterId?: string;
+    didNeighborPact?: string;
   };
 }

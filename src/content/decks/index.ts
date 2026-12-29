@@ -3,6 +3,7 @@ import { CHARACTERS } from '../characters';
 import { CRISES } from '../crises';
 import { ENDINGS } from '../endings';
 import { PLAYABLE_LEADERS } from '../leaders';
+import { MEGAPROJECTS } from '../megaprojects';
 import { MODIFIERS, TRUMPS } from '../modifiers';
 import { NATIONS } from '../nations';
 import type { Card, ContentDatabase } from '../../engine/types';
@@ -16,6 +17,12 @@ import { NEIGHBORS_CARDS } from './neighborsAndDiplomacy';
 import { ONBOARDING_CARDS } from './onboarding';
 import { SECRET_OPS_CARDS } from './secretOpsAndEvents';
 import { WARFARE_CARDS } from './warfareAndMilitary';
+import { DRAGON_CAMPAIGN_CARDS } from './nations/dragonCampaign';
+import { MEDIANA_CAMPAIGN_CARDS } from './nations/medianaCampaign';
+import { MOUNTAIN_CAMPAIGN_CARDS } from './nations/mountainCampaign';
+import { PORTONORD_CAMPAIGN_CARDS } from './nations/portonordCampaign';
+import { STEPPE_CAMPAIGN_CARDS } from './nations/steppeCampaign';
+import { WEST_CAMPAIGN_CARDS } from './nations/westCampaign';
 
 const ALL_CARDS: Card[] = [
   ...ONBOARDING_CARDS,
@@ -27,7 +34,13 @@ const ALL_CARDS: Card[] = [
   ...WARFARE_CARDS,
   ...NEIGHBORS_CARDS,
   ...DOMESTIC_STORY_CARDS,
-  ...SECRET_OPS_CARDS
+  ...SECRET_OPS_CARDS,
+  ...MEDIANA_CAMPAIGN_CARDS,
+  ...STEPPE_CAMPAIGN_CARDS,
+  ...PORTONORD_CAMPAIGN_CARDS,
+  ...MOUNTAIN_CAMPAIGN_CARDS,
+  ...DRAGON_CAMPAIGN_CARDS,
+  ...WEST_CAMPAIGN_CARDS
 ];
 
 const cardsById: Record<string, Card> = {};
@@ -40,6 +53,7 @@ export const CONTENT_DB: ContentDatabase = {
   characters: CHARACTERS,
   leaders: PLAYABLE_LEADERS,
   nations: NATIONS,
+  megaprojects: MEGAPROJECTS,
   modifiers: MODIFIERS,
   trumps: TRUMPS,
   crises: CRISES,

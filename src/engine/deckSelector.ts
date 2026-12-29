@@ -3,6 +3,20 @@ import { nextRandom, pickWeighted } from './prng';
 import { clamp, DEFAULT_COOLDOWN_TURNS, METER_KEYS, willChoiceKill } from './rules';
 import type { Card, ContentDatabase, GameState, MetaState } from './types';
 
+function matchesNationCondition(
+  conditions: Card['conditions'],
+  nationId: string | null
+): boolean {
+  if (!conditions || !nationId) return false;
+  return conditions.some((c) => {
+    if (c.type === 'nation') return c.nationId === nationId;
+    if (c.type === 'and' || c.type === 'or') {
+      return matchesNationCondition(c.conditions, nationId);
+    }
+    return false;
+  });
+}
+
 export function getDisplayCharacterId(card: Card, state: GameState): string {
   if (card.kind === 'deepfake' && card.allowSelfDeepfake) {
     return state.leaderId;
@@ -132,8 +146,15 @@ export function pickNextCard(
   }
 
   // Tier 4: CRISIS_START
-  if (!state.activeCrisis && !state.electionActive && state.turn > 6 && state.turnsSinceLastCrisis >= 7) {
-    const pCrisis = clamp(0.09 + 0.045 * (state.turnsSinceLastCrisis - 7), 0, 0.5);
+  const isChaos = state.runModifier === 'chaos';
+  const minCrisisCooldown = isChaos ? 5 : 7;
+  if (!state.activeCrisis && !state.electionActive && state.turn > 6 && state.turnsSinceLastCrisis >= minCrisisCooldown) {
+    const baseCrisisChance = isChaos ? 0.16 : 0.09;
+    const pCrisis = clamp(
+      baseCrisisChance + 0.045 * (state.turnsSinceLastCrisis - minCrisisCooldown),
+      0,
+      isChaos ? 0.55 : 0.5
+    );
     const roll = nextRandom(prng);
     prng = roll.nextState;
     if (roll.value < pCrisis) {
@@ -182,8 +203,9 @@ export function pickNextCard(
     ) {
       return false;
     }
-    // Дипфейки активируются с Главы III
-    if (c.kind === 'deepfake' && state.turn < 19) return false;
+    // Дипфейки активируются с Главы III (чуть раньше в режиме «Хаос»)
+    const minDeepfakeTurn = state.runModifier === 'chaos' ? 14 : 19;
+    if (c.kind === 'deepfake' && state.turn < minDeepfakeTurn) return false;
 
     if (!c.chapterIds.includes('*') && !c.chapterIds.includes(state.chapterId)) return false;
     if (c.minTurn !== undefined && state.turn < c.minTurn) return false;
@@ -251,8 +273,19 @@ export function pickNextCard(
         if (leftKills && rightKills) mFairness = 0.05;
       }
 
-      // Повышенный шанс дипфейков в Главе III
-      const mDeepfake = card.kind === 'deepfake' && state.chapterId === 'ch3_algorithms' ? 2.1 : 1.0;
+      // Повышенный шанс дипфейков в Главе III и +0.1 в режиме «Хаос»
+      const baseDeepfakeMult =
+        card.kind === 'deepfake' && state.chapterId === 'ch3_algorithms' ? 2.1 : 1.0;
+      const mDeepfake =
+        card.kind === 'deepfake' && state.runModifier === 'chaos'
+          ? baseDeepfakeMult + 0.1
+          : baseDeepfakeMult;
+
+      // Усиление фирменных кампаний выбранной державы (×1.45)
+      const mNationCampaign =
+        state.mode === 'nation' && matchesNationCondition(card.conditions, state.nationId)
+          ? 1.45
+          : 1.0;
 
       return {
         item: card,
@@ -267,7 +300,8 @@ export function pickNextCard(
           mWorldContext *
           mTension *
           mFairness *
-          mDeepfake
+          mDeepfake *
+          mNationCampaign
       };
     });
 

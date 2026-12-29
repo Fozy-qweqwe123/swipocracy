@@ -3,10 +3,13 @@ import { CONTENT_DB, validateContentDb } from '../src/content/decks';
 import { getDisplayCharacterId, pickNextCard } from '../src/engine/deckSelector';
 import {
   activateTrump,
+  advanceMegaproject,
   createInitialMetaState,
   declareWarOnNation,
   dismissYearReport,
   performCabinetAction,
+  performMapAction,
+  purchaseMetaUnlock,
   resolveSwipe,
   resolveWarOffer,
   startRun
@@ -265,7 +268,7 @@ describe('Nations mode, War Theater, Cabinet, Reputation, Year Newspaper & World
     expect(peace.nextState.diplomacy['nation_portonord'].score).toBeGreaterThanOrEqual(0);
   });
 
-  it('executes all 4 Cabinet actions and respects the 7-turn cooldown', () => {
+  it('executes all 4 Cabinet actions and respects cooldown (7 base, 5 for Mediana state doctrine)', () => {
     const meta = createInitialMetaState(CONTENT_DB.leaders);
     const { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 303, {
       mode: 'nation',
@@ -273,9 +276,16 @@ describe('Nations mode, War Theater, Cabinet, Reputation, Year Newspaper & World
     });
     const adv = performCabinetAction(state, 'summon_advisor', 'char_general_gromov', CONTENT_DB, meta);
     expect(adv.executed).toBe(true);
-    expect(adv.nextState.cabinetActionCooldown).toBe(7);
+    expect(adv.nextState.cabinetActionCooldown).toBe(5);
     const blocked = performCabinetAction(adv.nextState, 'snap_drills', undefined, CONTENT_DB, meta);
     expect(blocked.executed).toBe(false);
+
+    const { state: steppe } = startRun('char_elvira_key', CONTENT_DB, meta, 304, {
+      mode: 'nation',
+      nationId: 'nation_steppe'
+    });
+    const advSteppe = performCabinetAction(steppe, 'summon_advisor', 'char_general_gromov', CONTENT_DB, meta);
+    expect(advSteppe.nextState.cabinetActionCooldown).toBe(7);
 
     const envoy = performCabinetAction(state, 'diplomatic_envoy', 'nation_west_bloc', CONTENT_DB, meta);
     expect(envoy.executed).toBe(true);
@@ -641,5 +651,105 @@ describe('Playable hero buffs & trumps (all 12 heroes)', () => {
     meta.deepfakesCaught = 2;
     const { unlockedLeaderIds } = checkLeaderUnlocks(meta, CONTENT_DB.leaders);
     expect(unlockedLeaderIds).toHaveLength(12);
+  });
+});
+
+describe('Swipocracy v2.0: 6 Nation Campaigns, State Trumps, Geopolitics 2.0 & Meta Shop', () => {
+  it('loads 397+ unique cards including 16 exclusive cards for every nation', () => {
+    expect(CONTENT_DB.cards.length).toBeGreaterThanOrEqual(397);
+    const prefixes = [
+      'card_nat_mediana_',
+      'card_nat_steppe_',
+      'card_nat_portonord_',
+      'card_nat_mountain_',
+      'card_nat_dragon_',
+      'card_nat_west_'
+    ];
+    for (const p of prefixes) {
+      expect(CONTENT_DB.cards.filter((c) => c.id.startsWith(p))).toHaveLength(16);
+    }
+    expect(CONTENT_DB.megaprojects).toHaveLength(6);
+    expect(Object.values(CONTENT_DB.characters).filter((c) => c.deepfakePortraitUrl)).toHaveLength(9);
+    expect(Object.values(CONTENT_DB.endings).filter((e) => e.artUrl)).toHaveLength(14);
+  });
+
+  it('activates all 6 unique State Trumps cleanly in nation mode', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    const trumpsSeen = new Set<string>();
+    for (const nation of CONTENT_DB.nations) {
+      const { state } = startRun(nation.defaultLeaderId, CONTENT_DB, meta, 2026, {
+        mode: 'nation',
+        nationId: nation.id
+      });
+      expect(trumpsSeen.has(state.activeTrump.trumpId)).toBe(false);
+      trumpsSeen.add(state.activeTrump.trumpId);
+      const res = activateTrump(state, CONTENT_DB, meta);
+      expect(res.activated).toBe(true);
+      expect(res.nextState.activeTrump.cooldownRemaining).toBeGreaterThan(0);
+    }
+    expect(trumpsSeen.size).toBe(6);
+  });
+
+  it('supports Map Actions, 3-stage Megaproject completion, and Autonomous Neighbor Pacts', () => {
+    let meta = createInitialMetaState(CONTENT_DB.leaders);
+    let { state } = startRun('char_vladimir_derzhavin', CONTENT_DB, meta, 777, {
+      mode: 'nation',
+      nationId: 'nation_mediana'
+    });
+    state.meters.economy = 60;
+
+    // Trade pact action
+    const trade = performMapAction(state, 'trade_pact', 'nation_steppe', CONTENT_DB, meta);
+    expect(trade.executed).toBe(true);
+    expect(trade.nextState.mapActionCooldown).toBe(5);
+    const blocked = performMapAction(trade.nextState, 'spy_network', 'nation_west_bloc', CONTENT_DB, meta);
+    expect(blocked.executed).toBe(false);
+
+    // Build Megaproject across 3 stages
+    let mpState = state;
+    let mpMeta = meta;
+    for (let s = 1; s <= 3; s++) {
+      mpState.megaprojectCooldown = 0;
+      mpState.meters.economy = 50;
+      const built = advanceMegaproject(mpState, 'mp_bridge', CONTENT_DB, mpMeta);
+      expect(built.executed).toBe(true);
+      mpState = built.nextState;
+      mpMeta = built.nextMeta;
+      expect(mpState.megaprojects.mp_bridge.stage).toBe(s);
+    }
+    expect(mpState.megaprojects.mp_bridge.completed).toBe(true);
+    expect(mpMeta.legacyPoints).toBe(meta.legacyPoints + 10);
+
+    // Autonomous neighbor pact fires at turn 5
+    let pactState = state;
+    let pactMeta = meta;
+    let sawPact = false;
+    for (let i = 0; i < 6 && pactState.status === 'playing'; i++) {
+      pactState.meters = { public: 50, economy: 50, security: 50, tech: 50 };
+      const r = resolveSwipe(pactState, 'left', CONTENT_DB, pactMeta);
+      pactState = r.nextState;
+      pactMeta = r.nextMeta;
+      if (r.events.didNeighborPact) sawPact = true;
+    }
+    expect(sawPact).toBe(true);
+    expect(pactState.neighborPacts.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports Meta-Shop purchases and Hardcore/Chaos difficulty modifiers', () => {
+    const meta = createInitialMetaState(CONTENT_DB.leaders);
+    meta.legacyPoints = 80;
+    const buy = purchaseMetaUnlock(meta, 'meta_gold_back');
+    expect(buy.purchased).toBe(true);
+    expect(buy.nextMeta.legacyPoints).toBe(55);
+    expect(buy.nextMeta.unlockedMetaItems).toContain('meta_gold_back');
+
+    const dup = purchaseMetaUnlock(buy.nextMeta, 'meta_gold_back');
+    expect(dup.purchased).toBe(false);
+
+    const hc = startRun('char_vladimir_derzhavin', CONTENT_DB, buy.nextMeta, 888, {
+      runModifier: 'hardcore'
+    }).state;
+    const d = computeEffectiveDeltas({ economy: -10 }, hc, CONTENT_DB, CONTENT_DB.cards[0], false);
+    expect(d.economy).toBeLessThanOrEqual(-12);
   });
 });

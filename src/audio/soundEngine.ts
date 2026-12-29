@@ -3,10 +3,11 @@ import { assetUrl } from '../utils/assetUrl';
 export type VoicePitch = 'bass' | 'baritone' | 'mid' | 'bright' | 'quirky';
 export type MusicMood = 'off' | 'calm' | 'tension' | 'war';
 
-type BgmTrackId = 'calm' | 'war';
+type BgmTrackId = 'calm' | 'tension' | 'war';
 
 const BGM_URLS: Record<BgmTrackId, string> = {
   calm: assetUrl('audio/bgm_calm.mp3'),
+  tension: assetUrl('audio/bgm_tension.mp3'),
   war: assetUrl('audio/bgm_war.mp3')
 };
 
@@ -16,12 +17,13 @@ const BGM_CROSSFADE_SECONDS = 0.8;
 
 const AMBIENT_TARGET_GAIN: Record<Exclude<MusicMood, 'off'>, number> = {
   calm: 0.028,
-  tension: 0.032,
-  war: 0.034
+  tension: 0.036,
+  war: 0.042
 };
 
 const CALM_PENTATONIC = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
-const TENSION_PULSE_NOTES = [110.0, 130.81, 98.0, 123.47];
+const TENSION_PULSE_NOTES = [110.0, 130.81, 103.83, 123.47];
+const WAR_BRASS_ROOTS = [65.41, 73.42, 65.41, 58.27];
 
 /**
  * Акустический гибридный движок в духе Reigns:
@@ -54,7 +56,7 @@ class SoundEngine {
 
   // Состояние опционального MP3 BGM (чтение tracks.json, при отсутствии — фолбэк на HEAD)
   private bgmProbeStarted = false;
-  private bgmAvailable: Record<BgmTrackId, boolean> = { calm: false, war: false };
+  private bgmAvailable: Record<BgmTrackId, boolean> = { calm: false, tension: false, war: false };
   private bgmHasFailed: Partial<Record<BgmTrackId, boolean>> = {};
   private bgmElements: Partial<Record<BgmTrackId, HTMLAudioElement>> = {};
   private bgmFadeTimer: number | null = null;
@@ -149,12 +151,17 @@ class SoundEngine {
         const manifestRes = await fetch(assetUrl('audio/tracks.json'));
         const contentType = (manifestRes.headers.get('content-type') || '').toLowerCase();
         if (manifestRes.ok && contentType.includes('json')) {
-          const data = (await manifestRes.json()) as { calm?: unknown; war?: unknown };
+          const data = (await manifestRes.json()) as {
+            calm?: unknown;
+            tension?: unknown;
+            war?: unknown;
+          };
           this.bgmAvailable = {
             calm: Boolean(data?.calm),
+            tension: Boolean(data?.tension),
             war: Boolean(data?.war)
           };
-          if (this.bgmAvailable.calm || this.bgmAvailable.war) {
+          if (this.bgmAvailable.calm || this.bgmAvailable.tension || this.bgmAvailable.war) {
             this.syncMusicState(BGM_CROSSFADE_SECONDS);
           }
           return;
@@ -164,16 +171,17 @@ class SoundEngine {
       }
 
       try {
-        const [hasCalm, hasWar] = await Promise.all([
+        const [hasCalm, hasTension, hasWar] = await Promise.all([
           this.checkAudioUrl(BGM_URLS.calm),
+          this.checkAudioUrl(BGM_URLS.tension),
           this.checkAudioUrl(BGM_URLS.war)
         ]);
-        this.bgmAvailable = { calm: hasCalm, war: hasWar };
-        if (hasCalm || hasWar) {
+        this.bgmAvailable = { calm: hasCalm, tension: hasTension, war: hasWar };
+        if (hasCalm || hasTension || hasWar) {
           this.syncMusicState(BGM_CROSSFADE_SECONDS);
         }
       } catch {
-        this.bgmAvailable = { calm: false, war: false };
+        this.bgmAvailable = { calm: false, tension: false, war: false };
       }
     })();
   }
@@ -181,11 +189,12 @@ class SoundEngine {
   private resolveBgmTrack(mood: MusicMood): BgmTrackId | null {
     if (mood === 'off') return null;
     if (mood === 'war') {
-      if (this.bgmAvailable.war && !this.bgmHasFailed.war) return 'war';
-      return null;
+      return this.bgmAvailable.war && !this.bgmHasFailed.war ? 'war' : null;
     }
-    if (this.bgmAvailable.calm && !this.bgmHasFailed.calm) return 'calm';
-    return null;
+    if (mood === 'tension') {
+      return this.bgmAvailable.tension && !this.bgmHasFailed.tension ? 'tension' : null;
+    }
+    return this.bgmAvailable.calm && !this.bgmHasFailed.calm ? 'calm' : null;
   }
 
   private ensureBgmElement(track: BgmTrackId): HTMLAudioElement | null {
@@ -290,6 +299,7 @@ class SoundEngine {
 
     const targets: Partial<Record<BgmTrackId, number>> = {
       calm: 0,
+      tension: 0,
       war: 0
     };
 
@@ -376,7 +386,7 @@ class SoundEngine {
     this.stopPatternTimer();
     if (typeof window === 'undefined') return;
 
-    const intervalMs = mood === 'calm' ? 3400 : mood === 'tension' ? 1400 : 900;
+    const intervalMs = mood === 'calm' ? 3400 : mood === 'tension' ? 720 : 960;
     this.activePatternMood = mood;
     this.patternStep = 0;
 
@@ -427,45 +437,135 @@ class SoundEngine {
     }
 
     if (mood === 'tension') {
-      const note = TENSION_PULSE_NOTES[step % TENSION_PULSE_NOTES.length];
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(note, now);
+      // 1) Приглушённый часовой тик (короткий bandpass-импульс)
+      const isMainTick = step % 2 === 0;
+      const tickLen = Math.max(1, Math.floor(ctx.sampleRate * 0.024));
+      const tickBuf = ctx.createBuffer(1, tickLen, ctx.sampleRate);
+      const tickData = tickBuf.getChannelData(0);
+      for (let i = 0; i < tickLen; i++) {
+        const env = 1 - i / tickLen;
+        tickData[i] = (Math.random() * 2 - 1) * env * env;
+      }
+      const tickSrc = ctx.createBufferSource();
+      tickSrc.buffer = tickBuf;
+      const tickFilter = ctx.createBiquadFilter();
+      tickFilter.type = 'bandpass';
+      tickFilter.frequency.setValueAtTime(isMainTick ? 2350 : 1820, now);
+      tickFilter.Q.setValueAtTime(4.2, now);
+      const tickGain = ctx.createGain();
+      tickGain.gain.setValueAtTime(0.0001, now);
+      tickGain.gain.linearRampToValueAtTime(isMainTick ? 0.24 : 0.15, now + 0.003);
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+      tickSrc.connect(tickFilter).connect(tickGain).connect(bus);
+      tickSrc.start(now);
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(420, now);
+      // 2) Мягкий минорный пульс
+      if (isMainTick) {
+        const pulseIdx = Math.floor(step / 2) % TENSION_PULSE_NOTES.length;
+        const note = TENSION_PULSE_NOTES[pulseIdx];
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(note, now);
 
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.68, now + 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(400, now);
 
-      osc.connect(filter).connect(gain).connect(bus);
-      osc.start(now);
-      osc.stop(now + 1.05);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.58, now + 0.085);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+        osc.connect(filter).connect(gain).connect(bus);
+        osc.start(now);
+        osc.stop(now + 1.25);
+      }
+
+      // 3) Низкий виолончельный бурдон на квинте (мягкое дыхание раз в такт)
+      if (step % 4 === 0) {
+        const root = step % 8 === 0 ? 73.42 : 65.41;
+        [root, root * 1.498].forEach((freq, idx) => {
+          const cello = ctx.createOscillator();
+          cello.type = 'triangle';
+          cello.frequency.setValueAtTime(freq, now);
+          cello.detune.setValueAtTime(idx === 0 ? -2.5 : 3.0, now);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(220, now);
+          lp.frequency.linearRampToValueAtTime(340, now + 0.75);
+          lp.frequency.exponentialRampToValueAtTime(190, now + 2.4);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.42 : 0.28, now + 0.55);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.65);
+
+          cello.connect(lp).connect(g).connect(bus);
+          cello.start(now);
+          cello.stop(now + 2.75);
+        });
+      }
       return;
     }
 
-    // war: низкий глухой барабанный пульс (sine pitch-drop 95→42 Hz)
+    // war: далёкий двойной ритм литавр (boom-boom) с динамическим акцентом
+    const isDownbeat = step % 4 === 0;
     const isAccent = step % 2 === 0;
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(isAccent ? 95 : 86, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.24);
+    const playTimpani = (offset: number, startFreq: number, peak: number, dur: number) => {
+      const t = now + offset;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(startFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(39, t + Math.min(0.28, dur * 0.7));
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(isAccent ? 220 : 170, now);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isDownbeat ? 250 : 195, t);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(isAccent ? 0.95 : 0.6, now + 0.014);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (isAccent ? 0.42 : 0.3));
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
-    osc.connect(filter).connect(gain).connect(bus);
-    osc.start(now);
-    osc.stop(now + 0.46);
+      osc.connect(filter).connect(gain).connect(bus);
+      osc.start(t);
+      osc.stop(t + dur + 0.04);
+    };
+
+    playTimpani(0, isDownbeat ? 102 : 90, isDownbeat ? 0.98 : isAccent ? 0.76 : 0.56, isDownbeat ? 0.48 : 0.36);
+    playTimpani(0.22, isDownbeat ? 88 : 80, isDownbeat ? 0.68 : isAccent ? 0.48 : 0.34, 0.34);
+
+    // Тревожный низкий медный (brass) swell на расстроенных фильтрованных triangle-волнах
+    if (step % 4 === 0) {
+      const root = WAR_BRASS_ROOTS[Math.floor(step / 4) % WAR_BRASS_ROOTS.length];
+      [
+        { f: root, detune: -5.5, peak: 0.34 },
+        { f: root, detune: 5.5, peak: 0.3 },
+        { f: root * 1.498, detune: 2.0, peak: 0.22 }
+      ].forEach(({ f, detune, peak }) => {
+        const horn = ctx.createOscillator();
+        horn.type = 'triangle';
+        horn.frequency.setValueAtTime(f, now);
+        horn.detune.setValueAtTime(detune, now);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.Q.setValueAtTime(1.1, now);
+        lp.frequency.setValueAtTime(175, now);
+        lp.frequency.linearRampToValueAtTime(460, now + 0.85);
+        lp.frequency.exponentialRampToValueAtTime(185, now + 2.9);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.55);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+
+        horn.connect(lp).connect(g).connect(bus);
+        horn.start(now);
+        horn.stop(now + 3.2);
+      });
+    }
   }
 
   private syncMusicState(rampSeconds = 0.45) {
@@ -517,8 +617,8 @@ class SoundEngine {
         this.musicMood === 'calm'
           ? { a: 110.0, b: 164.81, detune: 2.0, cutoff: 340 }
           : this.musicMood === 'tension'
-            ? { a: 98.0, b: 116.54, detune: 4.0, cutoff: 260 }
-            : { a: 73.42, b: 103.83, detune: 6.0, cutoff: 210 };
+            ? { a: 73.42, b: 110.0, detune: 3.5, cutoff: 300 }
+            : { a: 65.41, b: 98.0, detune: 5.5, cutoff: 235 };
 
       this.droneOscA.frequency.setTargetAtTime(moodCfg.a, now, 0.4);
       this.droneOscB.frequency.setTargetAtTime(moodCfg.b, now, 0.4);

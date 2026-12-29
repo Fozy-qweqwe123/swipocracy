@@ -22,7 +22,19 @@ export function BottomBar({ gameState }: BottomBarProps) {
   }, [gameState.turn, gameState.lastShiftId]);
 
   const leader = CONTENT_DB.leaders.find((l) => l.id === gameState.leaderId);
-  const buff = leader ? CONTENT_DB.modifiers[leader.selectionBuffModifierId] : null;
+  const nation = gameState.nationId
+    ? CONTENT_DB.nations.find((n) => n.id === gameState.nationId)
+    : undefined;
+  const activeBuffMod = gameState.activeModifiers
+    .map((m) => CONTENT_DB.modifiers[m.modifierId])
+    .find((m) => m?.kind === 'leader_buff');
+  const buff =
+    activeBuffMod ??
+    (gameState.mode === 'nation' && nation
+      ? CONTENT_DB.modifiers[nation.selectionBuffModifierId]
+      : leader
+        ? CONTENT_DB.modifiers[leader.selectionBuffModifierId]
+        : null);
   const trump = CONTENT_DB.trumps[gameState.activeTrump.trumpId];
   const cd = gameState.activeTrump.cooldownRemaining;
   const trumpReady = cd <= 0;
